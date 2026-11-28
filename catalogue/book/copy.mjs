@@ -40,11 +40,12 @@ export const SYSTEM = {
 export const STACK = {
   label: 'The open stack',
   title: 'How the parts connect',
-  lede: 'Smartify devices talk to Core, the hub, over Zigbee. Core connects them to the app and to your voice assistant.',
+  lede: 'Switches, panels, modules and sensors talk to Core, the hub, over Zigbee. Core connects them to the app and to your voice assistant.',
   parts: [
     ['TAC, TOQ, Layer and Aware', 'Switches, touch panels, modules and sensors. They talk to Core over Zigbee and form their own network, off your Wi-Fi.'],
     ['Core', 'The hub in your home, wired to your router. It connects your devices to the app, Alexa and Google Home.'],
     ['Core Matter', 'Core with Matter added. It presents your devices to Apple Home and other Matter apps. Your switches and devices stay the same.'],
+    ['Interface', 'Wall screens and scene controllers. Interface Scene uses Zigbee. The touchscreens use Wi-Fi and Zigbee.'],
     ['Reach', 'IR blasters for the AC and TV. They use your Wi-Fi and work with Alexa and Google Home.'],
   ],
   dg: {
@@ -72,7 +73,7 @@ export const COMPARE = {
   rows: {
     network: ['Your Wi-Fi', 'Zigbee devices form their own network and stay off your Wi-Fi.', 'Every panel joins your Wi-Fi. A full home has many devices, and carrying them all strains the router. Devices can drop off.'],
     internet: ['The internet', 'They work through the maker\'s cloud. When the internet or the maker\'s app goes away, they stop being smart.'],
-    brands: ['Brands', 'Zigbee and Matter are open standards, like UPI. Many brands make devices for them. If a device fails, you replace that device, not the whole system.', 'Tied to the maker\'s devices, app and cloud.'],
+    brands: ['Brands', 'Zigbee and Matter are open standards, like UPI. Many brands make devices for them. If a device fails, you replace that device, not the whole system.', 'Tied to the maker\'s devices and app.'],
   },
   offline: 'Without the internet',
   note: 'Wi-Fi is fine for a few gadgets, such as a smart plug. For a whole home, we use Zigbee.',
@@ -372,7 +373,7 @@ export const PRIVACY = {
   label: 'Privacy',
   title: 'Your home\'s data can stay in your home',
   lede: 'Most Wi-Fi smart panels need the maker\'s cloud to work. A Smartify home doesn\'t have to.',
-  body: 'Your switches and sensors talk to the hub in your home over Zigbee. They do not connect to the internet themselves.',
+  body: 'Your switches, modules and sensors talk to the hub over Zigbee, inside your home.',
   rows: { local: 'Local-only setup', hubs: 'Hubs that support it', offline: 'Without the internet', remote: 'Control from outside the home' },
   dg: { home: 'Your home', devices: ['Switches and sensors', 'Zigbee, inside the home'], hub: ['Core', 'the hub'], runs: 'Automations run here', cloud: 'Cloud account', link: 'Not needed in a local-only setup' },
 };

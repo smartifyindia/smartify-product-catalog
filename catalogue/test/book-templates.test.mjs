@@ -398,6 +398,9 @@ test('the book carries the open stack, the comparison, privacy (with its photo) 
     const priv = pageOf(html, 'explain privacy');
     assert.match(priv, /<svg class="dg/);
     assert.match(text(priv), /A Smartify home doesn't have to\./);
+    assert.match(text(priv), /talk to the hub over Zigbee, inside your home/);
+    assert.equal(/do not connect to the internet/i.test(text(priv)), false);
+    assert.match(text(stack), /Interface Scene uses Zigbee\. The touchscreens use Wi-Fi and Zigbee\./);
     const s = sections(html);
     assert.match(s[s.indexOf(priv) - 1], /^ photo[\s\S]*bedroom-night\.jpg/);
     assert.match(text(pageOf(html, 'warranty')), /Every Smartify product has a 5-year warranty/);

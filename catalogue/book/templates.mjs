@@ -341,9 +341,10 @@ export function privacy(book, o = {}) {
     fact(F, 'local_only', R.rows.local), factRow(F, 'local_only_hubs', R.rows.hubs),
     offline && { ...offline, value: offline.status === 'pending' ? offline.value : sentence(offline.value) }, factRow(F, 'local_only_remote', R.rows.remote),
   ].filter(Boolean), o.draft);
-  return section('explain privacy', `<div class="text"><div class="label">${esc(R.label)}</div><h2>${esc(R.title)}</h2><p class="lede">${esc(R.lede)}</p>${p(R.body)}
-    ${specList(rows)}</div>
-  <figure class="drawing card">${D.localFlow(R.dg)}</figure>`, R.label);
+  const cells = rows.map(r => `<div><dt>${esc(r.label)}</dt><dd${r.status === 'pending' ? ' class="pending"' : ''}>${esc(r.value)}</dd></div>`).join('');
+  return section('explain privacy', `<div class="text"><div class="label">${esc(R.label)}</div><h2>${esc(R.title)}</h2><p class="lede">${esc(R.lede)}</p>${p(R.body)}</div>
+  <figure class="drawing card">${D.localFlow(R.dg)}</figure>
+  <dl class="facts-row c${rows.length}">${cells}</dl>`, R.label);
 }
 
 /** "5 years" from the warranty fact, or null when the fact does not start with a length in years. */
@@ -360,7 +361,7 @@ export function warrantyPage(facts = {}, o = {}) {
   ];
   return section('warranty', `<div class="text"><div class="label">${esc(W.label)}</div><h2>${keep(W.title(m[1]))}</h2>${ext ? `<p class="lede${ext.status === 'pending' ? ' pending' : ''}">${keep(ext.value)}</p>` : ''}</div>
   <div class="years"><span class="n">${esc(m[1])} years</span><span class="on">${esc(m[2])}</span></div>
-  <div class="grid-q">${cards.map(([h, r]) => `<div class="card"><h3>${esc(h)}</h3><p class="${r.status === 'pending' ? 'pending' : ''}">${esc(r.value)}</p></div>`).join('')}</div>`, W.label);
+  <dl class="w-rows">${cards.map(([h, r]) => `<div><dt>${esc(h)}</dt><dd class="${r.status === 'pending' ? 'pending' : ''}">${esc(r.value)}</dd></div>`).join('')}</dl>`, W.label);
 }
 
 // --- Closing ---------------------------------------------------------------
