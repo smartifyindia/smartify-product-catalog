@@ -1,7 +1,7 @@
 // Product pages: a page per enabled product, after its range's explainer. Left: the render on a quiet band
-// (hidden hardware small), finish tiles for TAC. Right: what it does, a drawing of how it works, good for,
-// you need, a spec strip and the assistants it works with. Copy lives in product-copy.mjs.
-import { esc, section, shot, visible, specOf, productsOf, units, logos } from './ui.mjs';
+// (hidden hardware small), finish tiles for TAC; white hardware in place or on a warm material (leftPanel).
+// Right: what it does, a drawing of how it works, good for, you need, a spec strip and the assistants it works with. Copy lives in product-copy.mjs.
+import { esc, section, shot, visible, specOf, productsOf, units, logos, roomSrc, onMaterial } from './ui.mjs';
 import * as P from './product-copy.mjs';
 import * as D from './diagrams.mjs';
 
@@ -129,14 +129,45 @@ function finishBlock(prod, o) {
   return '';
 }
 
+// The 800 px half crop is centred in the 700 px left panel (styles.css .pp-left), so 50 px fall off each side.
+const PANEL_CROP = (800 - 700) / 2;
+
+/**
+ * The left panel. White hardware washes out on the grey band, so: sensors stand in their room with a close-up inset;
+ * Lume leads with the light it makes and shows the controller small on stone; other white casings sit on a warm
+ * material. Everything else keeps the band. Returns the extra page class and the panel's inner HTML.
+ */
+function leftPanel(prod, o) {
+  const placed = P.PLACEMENT[prod.name];
+  const room = placed && o.rooms?.[placed.room];
+  if (room?.half && room.detail) {
+    // A thin ring round the device in the photo, so a small sensor is easy to find.
+    const d = room.device;
+    const ring = d ? `<span class="pp-ring" style="left:${d.x - PANEL_CROP - d.d / 2}px;top:${d.y - d.d / 2}px;width:${d.d}px;height:${d.d}px"></span>` : '';
+    return [' placed', `<img class="pp-photo" src="${esc(roomSrc(room, o, true))}" alt="">${ring}
+    <figure class="pp-inset card"><img src="${esc(roomSrc({ image: room.detail }, o))}" alt="${esc(prod.name)}"><figcaption>${esc(placed.caption)}</figcaption></figure>`];
+  }
+  const out = P.OUTCOME[prod.name];
+  const plate = out && roomSrc(o.rooms?.[out.room], o, true);
+  if (plate) {
+    return [' outcome', `<img class="pp-photo" src="${esc(plate)}" alt="">
+    <div class="pp-tag">${esc(out.tag)}</div>
+    <figure class="pp-device card">${onMaterial(prod, o, 'stone')}<figcaption>${esc(P.OUT_OF_SIGHT)}</figcaption></figure>`];
+  }
+  const material = P.MATERIAL[prod.name];
+  if (material) return [` on-mat mat-${material}`, `${onMaterial(prod, o, material, 'pp-mat')}`];
+  return ['', `<div class="pp-stage">${shot(prod, 'pp-shot')}</div>`];
+}
+
 export function productPage(prod, o = {}) {
   const copy = P.PRODUCTS[prod.name];
   if (!copy) throw new Error(`No product-page copy for ${prod.name}`);
   const kind = diagramKind(prod);
   const list = items => `<ul>${items.map(i => `<li${i.pending ? ' class="pending"' : ''}>${esc(i.text ?? i)}</li>`).join('')}</ul>`;
   const small = HIDDEN.has(prod.family) ? ' small' : '';
-  return section(`product fam-${prod.family}${small}" data-product="${esc(prod.sku)}" data-diagram="${kind}`, `<div class="pp-left">
-    <div class="pp-stage">${shot(prod, 'pp-shot')}</div>
+  const [look, panel] = leftPanel(prod, o);
+  return section(`product fam-${prod.family}${small}${look}" data-product="${esc(prod.sku)}" data-diagram="${kind}`, `<div class="pp-left">
+    ${panel}
     ${finishBlock(prod, o)}
   </div>
   <div class="pp-right">

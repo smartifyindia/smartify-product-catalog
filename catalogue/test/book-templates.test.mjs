@@ -254,7 +254,8 @@ test('every enabled product has exactly one product page, and no product page ho
     const sku = page.match(/data-product="([^"]+)"/)[1];
     const names = [...page.matchAll(/<h2 class="pp-name">([^<]+)<\/h2>/g)].map(m => m[1]);
     assert.deepEqual(names, [book.products.get(sku).name.replace(/&/g, '&amp;')]);
-    assert.equal((page.match(/class="shot pp-shot"/g) ?? []).length, 1, 'a single render per page');
+    // The render on the band, the render on a material, or the sensor's close-up in its room: exactly one.
+    assert.equal((page.match(/class="shot pp-shot"|class="mat mat-\w+(?: pp-mat)?"|class="pp-inset card"/g) ?? []).length, 1, 'a single render per page');
   }
 });
 
@@ -400,7 +401,7 @@ test('opening: open-standards cover, a quiet page 2 on a room photo with no bran
   assert.equal(/class="shot/.test(s[1]), false, 'no product renders on page 2');
   assert.match(s[2], /^ photo[\s\S]*living\.jpg/);
   assert.match(s[3], /^ contents/);
-  assert.equal((s[3].match(/class="shot ix-shot"/g) ?? []).length, 8, 'the ranges appear as thumbnails on the contents page');
+  assert.equal((s[3].match(/class="(?:shot|mat mat-stone) ix-shot"/g) ?? []).length, 8, 'the ranges appear as thumbnails on the contents page');
   assert.match(s[4], /^ split summary[\s\S]*<img class="half"/);
   const sum = text(s[4]);
   for (const t of ['Works with Alexa, Google Home and Apple Home', 'not tied to any brand', 'A local-only setup is available', 'Warranty: 5 years on every Smartify product',

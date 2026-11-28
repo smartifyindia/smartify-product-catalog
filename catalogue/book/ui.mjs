@@ -26,6 +26,16 @@ export function shot(p, cls = '') {
   return `<div class="shot ${cls}"><div class="ph">${esc(p?.name ?? '')}</div></div>`;
 }
 
+/** Warm materials for white hardware: a pale render on the grey band or white paper washes out. */
+export const MATERIALS = { stone: 'stone-warm', oak: 'oak-texture' };
+
+/** A material texture: the manifest plate when the rooms have it, else its file under rooms/. */
+export const materialSrc = (o, material = 'stone') => roomSrc(o.rooms?.[MATERIALS[material]], o) ?? asset(o, `rooms/${MATERIALS[material]}.jpg`);
+
+/** The render on a warm material tile with a soft shadow, so a white casing reads. */
+export const onMaterial = (p, o, material = 'stone', cls = '') =>
+  `<div class="mat mat-${material}${cls ? ` ${cls}` : ''}"><img class="tex" src="${esc(materialSrc(o, material))}" alt="">${shot(p)}</div>`;
+
 /** Rows a build may print: pending rows read "Confirming" in drafts and are left out otherwise. */
 export const visible = (rows, draft) => (rows ?? []).filter(r => r && (r.status !== 'pending' || draft))
   .map(r => (r.status === 'pending' ? { ...r, value: 'Confirming' } : r));

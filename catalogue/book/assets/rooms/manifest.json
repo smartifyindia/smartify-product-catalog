@@ -278,6 +278,11 @@
       "y": 162,
       "w": 91,
       "h": 51
+    },
+    "half_device": {
+      "x": 450,
+      "y": 188,
+      "d": 50
     }
   },
   {
@@ -309,6 +314,11 @@
       "y": 171,
       "w": 112,
       "h": 63
+    },
+    "half_device": {
+      "x": 400,
+      "y": 202,
+      "d": 62
     }
   },
   {
@@ -340,6 +350,11 @@
       "y": 475,
       "w": 345,
       "h": 194
+    },
+    "half_device": {
+      "x": 584,
+      "y": 572,
+      "d": 90
     }
   },
   {
@@ -371,6 +386,11 @@
       "y": 211,
       "w": 82,
       "h": 46
+    },
+    "half_device": {
+      "x": 362,
+      "y": 234,
+      "d": 45
     }
   },
   {
@@ -402,6 +422,11 @@
       "y": 375,
       "w": 93,
       "h": 52
+    },
+    "half_device": {
+      "x": 688,
+      "y": 401,
+      "d": 51
     }
   },
   {
@@ -465,6 +490,18 @@
     "width": 1600,
     "height": 900,
     "source": "src/stone-warm.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "oak-texture.jpg",
+    "id": "oak-texture",
+    "generated": true,
+    "prompt": "Spike plate: vertical light oak slat wall with soft leaf shadow, daylight from the left (the oak plate before any product was placed on it).",
+    "productImage": null,
+    "scale_note": "Material texture for white hardware cut-outs (pair with stone-warm). Same source as oak.jpg, without the switch.",
+    "width": 1024,
+    "height": 1024,
+    "source": "src/oak.jpg",
     "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
   }
 ]

@@ -1,10 +1,11 @@
 // Page templates for the customer catalogue, a magazine in the Smartify Pro look. Every page function returns
 // one `<section class="page ...">` string. Prose lives in copy.mjs; product text comes from the book model.
 import { readFileSync } from 'node:fs';
-import { esc, asset, section, mark, roomSrc, shot, visible, specRow, specList, factRow, specOf, productsOf, named, unique, units, logos, pageRef, rangeIndex } from './ui.mjs';
+import { esc, asset, section, mark, roomSrc, shot, onMaterial, visible, specRow, specList, factRow, specOf, productsOf, named, unique, units, logos, pageRef, rangeIndex } from './ui.mjs';
 import * as C from './copy.mjs';
 import * as D from './diagrams.mjs';
 import { productPages, rangeProducts } from './product-pages.mjs';
+import { PLACEMENT, WHITE_CASING } from './product-copy.mjs';
 
 export { esc } from './ui.mjs';
 
@@ -33,9 +34,13 @@ export function photoPage(room, o = {}, { tag, title, body, folio = null } = {})
   return section('photo', `<img class="bleed" src="${esc(src)}" alt="">\n  ${caption}`, folio);
 }
 
+/** A small render; a white casing goes on a stone tile so it does not wash out on white paper. */
+const thumb = (x, o, cls) => (WHITE_CASING.has(x.name) ? onMaterial(x, o, 'stone', cls) : shot(x, cls));
+
 /** Hidden hardware: small renders in a quiet grid, never a hero. */
-function quietGrid(items, o, label, cols = 4) {
-  const cells = items.map(([prod, line]) => (prod ? `<figure class="qc">${shot(prod)}<figcaption><b>${esc(prod.name)}</b><span>${esc(line ?? '')}</span>${pageRef(prod.sku)}</figcaption></figure>` : ''));
+function quietGrid(items, o, label, cols = 4, material = null) {
+  const art = prod => (material ? onMaterial(prod, o, material, 'qc-mat') : shot(prod));
+  const cells = items.map(([prod, line]) => (prod ? `<figure class="qc">${art(prod)}<figcaption><b>${esc(prod.name)}</b><span>${esc(line ?? '')}</span>${pageRef(prod.sku)}</figcaption></figure>` : ''));
   return `<div class="quiet"><div class="label">${esc(label)}</div><div class="qgrid c${cols}">${cells.join('')}</div></div>`;
 }
 
@@ -83,7 +88,7 @@ export function chapterPages(pages) {
 export function contents(book, o = {}) {
   const T = C.CONTENTS;
   const thumbs = Object.fromEntries(Object.entries(T.thumbs).map(([id, name]) => [id, named(book, [name])[0]]));
-  const rows = T.chapters.map(([id, h, line]) => `<li class="ix" data-ch="${id}"><span class="ix-art">${thumbs[id] ? shot(thumbs[id], 'ix-shot') : ''}</span><span class="ix-t"><b>${esc(h)}</b><span>${esc(line)}</span></span><span class="cref" data-ch="${id}"></span></li>`).join('');
+  const rows = T.chapters.map(([id, h, line]) => `<li class="ix" data-ch="${id}"><span class="ix-art">${thumbs[id] ? thumb(thumbs[id], o, 'ix-shot') : ''}</span><span class="ix-t"><b>${esc(h)}</b><span>${esc(line)}</span></span><span class="cref" data-ch="${id}"></span></li>`).join('');
   return section('contents', `<div class="label">${esc(T.label)}</div><h2>${esc(T.title)}</h2>
   <ol class="ixl">${rows}</ol>`, T.label);
 }
@@ -132,7 +137,7 @@ function happens(rows) {
 function usedIn(scene, book, o) {
   const rows = scene.used.map(([n, line]) => [named(book, [n])[0], line]).filter(([x]) => x);
   if (!rows.length) return '';
-  return `<div class="used"><div class="label">In this scene</div><div class="row">${rows.map(([x, line]) => `<div class="card">${shot(x, 'tiny')}<div><div class="n">${esc(x.name)}</div><div class="d">${esc(line)}</div></div></div>`).join('')}</div></div>`;
+  return `<div class="used"><div class="label">In this scene</div><div class="row">${rows.map(([x, line]) => `<div class="card">${thumb(x, o, 'tiny')}<div><div class="n">${esc(x.name)}</div><div class="d">${esc(line)}</div></div></div>`).join('')}</div></div>`;
 }
 
 /** Good morning: a strip photo across the top, the scene below. */
@@ -242,7 +247,7 @@ export function layerPick(book, o = {}) {
   const rows = P.rows.map(([job, name, note]) => {
     const x = named1(book, name);
     if (!x) return '';
-    return `<tr><td class="job">${esc(job)}</td><td class="mod"><div class="modc">${shot(x, 'thumb')}<b>${esc(x.name)}</b>${pageRef(x.sku)}</div></td><td>${cell(specValue(x, 'Load', o) ?? specValue(x, 'Output', o))}</td><td>${cell(specValue(x, 'Size', o))}</td><td class="note">${esc(note)}</td></tr>`;
+    return `<tr><td class="job">${esc(job)}</td><td class="mod"><div class="modc">${onMaterial(x, o, 'oak', 'thumb')}<b>${esc(x.name)}</b>${pageRef(x.sku)}</div></td><td>${cell(specValue(x, 'Load', o) ?? specValue(x, 'Output', o))}</td><td>${cell(specValue(x, 'Size', o))}</td><td class="note">${esc(note)}</td></tr>`;
   }).join('');
   const layer = familyProducts(book, 'layer');
   const depth = visible([factRow(book.facts, 'layer_box_depth', P.check.depth)], o.draft);
@@ -272,7 +277,7 @@ export function lumeStrips(book, o = {}) {
     if (!x) return '';
     const rows = [['Channels', specValue(x, 'Channels', o)], ['Output per channel', specValue(x, 'Load', o)], ['Max strip length', specValue(x, 'Max strip length', o)]]
       .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${v.pending ? ' class="pending"' : ''}>${esc(v.value)}</dd></div>`).join('');
-    return `<figure class="lc">${shot(x)}<figcaption><b>${esc(x.name)}</b>${pageRef(x.sku)}<span class="for">${esc(kind)}</span>${p(line)}<div class="outs">${D.outputsMini(L.outputs[name])}</div><dl class="mini">${rows}</dl></figcaption></figure>`;
+    return `<figure class="lc">${onMaterial(x, o, 'stone', 'lc-mat')}<figcaption><b>${esc(x.name)}</b>${pageRef(x.sku)}<span class="for">${esc(kind)}</span>${p(line)}<div class="outs">${D.outputsMini(L.outputs[name])}</div><dl class="mini">${rows}</dl></figcaption></figure>`;
   }).join('');
   return section('explain strips', `<div class="text"><div class="label">${esc(L.label)}</div><h2>${esc(L.title)}</h2><p class="lede">${esc(L.lede)}</p></div>
   <div class="quiet lume"><div class="label">${esc(L.gridLabel)}</div><div class="lcells">${cells}</div></div>
@@ -312,7 +317,9 @@ export function sensors(book, o = {}) {
       return x ? `<li><b>${esc(n)}</b> ${esc(line)}${r ? ` Range ${esc(r.value)}.` : ''}</li>` : '';
     }).join('');
     const uses = (ty.uses ?? []).map(u => `<li>${esc(u)}</li>`).join('');
-    return `<div class="sense"><div class="sh">${prods.map(x => shot(x, 'sensor')).join('')}</div>
+    // Each sensor where it goes (the close-up of its room plate); on stone when there is no plate.
+    const art = x => { const d = o.rooms?.[PLACEMENT[x.name]?.room]?.detail; return d ? `<img class="det" src="${esc(roomSrc({ image: d }, o))}" alt="${esc(x.name)}">` : onMaterial(x, o, 'stone', 'det'); };
+    return `<div class="sense"><div class="sh n${prods.length}">${prods.map(art).join('')}</div>
       <div class="how">${esc(ty.how)}</div><h3>${esc(ty.kind)}</h3><div class="names">${prods.map(x => `${esc(x.name)} ${pageRef(x.sku)}`).join(' · ')}</div>${p(ty.body)}
       ${variants ? `<ul class="vars">${variants}</ul>` : ''}${uses ? `<ul class="vars">${uses}</ul>` : ''}<dl class="mini">${rows}</dl></div>`;
   }).join('');
@@ -338,7 +345,7 @@ export function coreRange(book, o = {}) {
   return rangePage('core', {
     label: C.CORE.label, name: C.CORE.title, lede: C.CORE.lede, cols: C.CORE.cols, folio: 'Core',
     extra: `<div class="ww"><div class="label">Works with</div>${logos(o)}</div>`,
-    right: `${specList(rows)}${quietGrid(items.map(([x, l]) => [x, lines[x.name] ?? l]), o, C.CORE.gridLabel, 3)}`,
+    right: `${specList(rows)}${quietGrid(items.map(([x, l]) => [x, lines[x.name] ?? l]), o, C.CORE.gridLabel, 3, 'stone')}`,
   });
 }
 

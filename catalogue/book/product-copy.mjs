@@ -28,6 +28,31 @@ export const ORDER = {
   core: ['Core LAN', 'Core Matter', 'Convergia', 'Core VRV', 'Core DALI'],
 };
 
+// The left panel for white hardware, which washes out on the grey band.
+// Sensors are shown where they go: the room plate, with a close-up inset so the device is legible.
+export const PLACEMENT = {
+  'Aware Motion': { room: 'aware-motion', caption: 'Aware Motion high in a corridor corner' },
+  'Aware Wave': { room: 'aware-wave', caption: 'Aware Wave on the wall above a study desk, on USB power' },
+  'Aware Wave Pro': { room: 'aware-wave-pro', caption: 'Aware Wave Pro in the living-room ceiling' },
+  'Aware Contact': { room: 'aware-contact', caption: 'Aware Contact on the main door frame' },
+  'Aware Vibration': { room: 'aware-vibration', caption: 'Aware Vibration on a wardrobe door' },
+};
+// Hidden hardware led by what it does: the light it makes, with the device small on a material tile.
+export const OUTCOME = {
+  'Lume CV Dim': { room: 'lume-cv-dim', tag: 'A fixed-colour strip under a shelf, dimmed to a glow' },
+  'Lume CV RGB+': { room: 'lume-rgb', tag: 'A soft colour behind the TV' },
+  'Lume CC-CCT': { room: 'lume-cct', tag: 'Daytime white from a linear ceiling fixture' },
+};
+export const OUT_OF_SIGHT = 'The controller, out of sight';
+// Other white casings: the render on a warm material instead of the grey band. Dark products stay on the band.
+export const MATERIAL = {
+  'Interface Scene': 'stone',
+  'Layer Relay 1 HL': 'oak', 'Layer Dimmer Analog': 'oak', 'Layer Shutter': 'oak',
+  'Core LAN': 'stone', 'Core Matter': 'stone', 'Core VRV': 'stone', 'Core DALI': 'stone',
+};
+/** Every white casing in the book: small thumbnails of these sit on stone too (contents, scenes). */
+export const WHITE_CASING = new Set([...Object.keys(PLACEMENT), ...Object.keys(OUTCOME), ...Object.keys(MATERIAL)]);
+
 export const HEAD = { how: 'How it works', goodFor: 'Good for', need: 'You need', worksWith: 'Works with', finishes: 'Finishes', warranty: 'Warranty' };
 export const FINISH_LINE = { tac: 'Shown in White, Grey and Gold.', toq: 'Glass in White or Black. Frame in Silver, Gold or Black.', combos: 'Combinations' };
 export const APPLE_NOTE = 'Apple Home via Core Matter.';

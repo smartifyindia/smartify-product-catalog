@@ -40,10 +40,10 @@ export async function composite({ roomPath, productPath, box, shadow = {} }) {
     .toBuffer();
 }
 
-/** Read rooms/manifest.json into the shape bookHtml expects: { app?, tac?, toq?, interface?, <id>? for the newer plates } with image (and half, the 800x900 single-page crop, when there is one) relative to the asset base. */
+/** Read rooms/manifest.json into the shape bookHtml expects: { app?, tac?, toq?, interface?, <id>? for the newer plates } with image (and half, the 800x900 single-page crop, detail, the 800x450 close-up, and device, where the product sits in the half crop, when there are ones) relative to the asset base. */
 export async function loadRooms(dir) {
   const manifest = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'));
   const rooms = {};
-  for (const e of manifest) rooms[e.family ?? e.id] = { image: `rooms/${e.file}`, ...(e.half ? { half: `rooms/${e.half}` } : {}), ...(e.line ? { line: e.line } : {}) };
+  for (const e of manifest) rooms[e.family ?? e.id] = { image: `rooms/${e.file}`, ...(e.half ? { half: `rooms/${e.half}` } : {}), ...(e.detail ? { detail: `rooms/${e.detail}` } : {}), ...(e.half_device ? { device: e.half_device } : {}), ...(e.line ? { line: e.line } : {}) };
   return rooms;
 }

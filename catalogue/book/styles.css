@@ -253,7 +253,6 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .pick td.mod .modc { display: flex; align-items: center; gap: 12px; }
 .pick td.mod .pref { margin-left: auto; }
 .pick td.mod b { font-weight: 500; }
-.pick .shot.thumb { width: 40px; height: 40px; flex: none; }
 .pick td.note { color: var(--body); font-size: 13.5px; }
 .pick .pending { color: var(--cap); font-style: italic; }
 .check { position: absolute; left: 120px; right: 120px; bottom: 70px; background: var(--band); border-radius: 12px; padding: 20px 26px 22px; }
@@ -291,8 +290,7 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .hubnote { margin-top: 12px; font-size: 15px; color: var(--ink); padding-left: 14px; border-left: 2px solid var(--accent); line-height: 1.5; }
 .senses { position: absolute; left: 120px; right: 120px; top: 290px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .sense { padding: 20px 22px 22px; }
-.sense .sh { display: flex; gap: 10px; height: 88px; align-items: center; }
-.sense .shot.sensor { width: 88px; height: 88px; }
+.sense .sh { display: flex; gap: 6px; align-items: center; }
 .sense .how { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 14px; }
 .sense h3 { font-size: 20px; margin-top: 4px; }
 .sense .names { font-size: 13px; color: var(--cap); margin-top: 2px; }
@@ -405,6 +403,25 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .pp-ww .logos img { width: 15px; height: 15px; }
 .pp-ww .caption { font-size: 12px; }
 .pp-ww .pending { font-size: 13px; }
+/* White hardware: a warm material tile with a soft shadow, or the device in its room */
+.mat { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.mat > .tex { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mat > .shot { position: relative; width: 70%; height: 70%; }
+.mat > .shot img { filter: drop-shadow(0 6px 9px rgba(42, 32, 24, .32)) drop-shadow(0 1px 2px rgba(42, 32, 24, .25)); }
+.product .pp-mat { position: absolute; inset: 0; }
+.product .pp-mat > .shot { width: 250px; height: 250px; margin-top: -60px; }
+.product.small .pp-mat > .shot { width: 210px; height: 210px; }
+.product .pp-mat > .shot img { filter: drop-shadow(0 16px 22px rgba(42, 32, 24, .34)) drop-shadow(0 3px 5px rgba(42, 32, 24, .28)); }
+.pp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pp-ring { position: absolute; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .18), 0 2px 8px rgba(15, 23, 42, .18); }
+.pp-inset { position: absolute; left: 40px; bottom: 40px; width: 360px; padding: 8px 8px 12px; }
+.pp-inset img { display: block; width: 100%; height: auto; border-radius: 7px; }
+.pp-inset figcaption { font-size: 13px; line-height: 1.4; color: var(--ink); margin: 10px 6px 0; }
+.pp-tag { position: absolute; left: 40px; top: 40px; max-width: 420px; padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--ink); border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.pp-device { position: absolute; left: 40px; bottom: 40px; width: 280px; padding: 8px 8px 12px; }
+.pp-device .mat { height: 170px; border-radius: 7px; }
+.pp-device .mat > .shot { width: 62%; height: 62%; }
+.pp-device figcaption { font-size: 13px; color: var(--ink); margin: 10px 6px 0; }
 .product .folio { left: auto !important; right: 88px !important; bottom: 32px; }
 .dg .ghost-node { fill: #fff; stroke: var(--cap); stroke-width: 1.1; stroke-dasharray: 4 3; }
 
@@ -498,3 +515,15 @@ ol.ixl { list-style: none; margin-top: 34px; display: grid; grid-template-column
 .ix-t b { display: block; font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
 .ix-t span { display: block; font-size: 14px; color: var(--cap); margin-top: 2px; }
 .cref { text-align: right; font-size: 18px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* Explainers: white hardware on a material tile, sensors in place */
+.qc .qc-mat { width: 56px; height: 52px; flex: none; border-radius: 7px; }
+.qc .qc-mat > .shot { width: 78%; height: 78%; }
+.pick .mat.thumb { width: 52px; height: 40px; flex: none; border-radius: 6px; }
+.pick .mat.thumb > .shot { width: 80%; height: 80%; }
+.lc .lc-mat { height: 76px; border-radius: 7px; }
+.lc .lc-mat > .shot { width: 60%; height: 66%; }
+.sense .sh .det { display: block; flex: 1; min-width: 0; height: 120px; object-fit: cover; border-radius: 8px; }
+.ix-art .mat.ix-shot { width: 48px; height: 44px; border-radius: 6px; }
+.ix-art .mat.ix-shot > .shot, .used .mat.tiny > .shot { width: 76%; height: 76%; }
+.used .mat.tiny { width: 56px; height: 56px; flex: none; border-radius: 8px; }
