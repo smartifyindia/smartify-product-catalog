@@ -48,21 +48,18 @@ export function cover(o = {}) {
   <div class="title"><h1>${C.COVER.title.map(esc).join('<br>')}</h1><div class="label">${esc(C.COVER.label)}</div></div>`, null);
 }
 
-/** Page 2: what Smartify covers across the home, as a tidy grid of real renders with a plain line each, and the proof line. */
-export function promise(facts = {}, o = {}, book = null) {
+/** Page 2: a full-bleed room with a short, quiet block of type. No brand name, no products. */
+export function promise(facts = {}, o = {}) {
   const P = C.PROMISE;
-  const warranty = visible([factRow(facts, 'warranty', 'Warranty')], o.draft)[0];
-  const figures = visible(['founded', 'homes', 'cities', 'google_rating'].map(f => factRow(facts, f, f)), o.draft).map(r => r.value);
-  const proof = [...figures, warranty && `Warranty: ${warranty.value}`].filter(Boolean);
-  const tiles = P.ranges.map(([range, name, line]) => {
-    const x = book && named(book, [name])[0];
-    return x ? `<div class="rt">${shot(x, ['layer', 'lume', 'core'].includes(x.family) ? 'rt-shot small' : 'rt-shot')}<div><b>${esc(range)}</b><span>${esc(line)}</span></div></div>` : '';
-  }).join('');
-  return section('open', `<div class="label">${esc(P.label)}</div>
-  <h2>${esc(P.title)}</h2>
-  <p class="lede">${esc(P.lede)}</p><p class="sub">${esc(P.sub)}</p>
-  <div class="ranges">${tiles}</div>
-  <div class="proof">${proof.map((x, i) => (i === 0 ? `<b>${esc(x)}</b>` : esc(x))).join(' &nbsp;·&nbsp; ')}</div>`, P.label);
+  const src = roomSrc(o.rooms?.[P.photo], o);
+  return section('open', `${src ? `<img class="bleed" src="${esc(src)}" alt="">` : ''}
+  <div class="quiet-type"><h2>${esc(P.title)}</h2><p class="lede">${esc(P.lede)}</p></div>`, null);
+}
+
+/** The proof figures as a quiet line: since, homes, cities and rating, from facts.json (the warranty has its own line above). */
+function proofLine(facts, o) {
+  const proof = visible(['founded', 'homes', 'cities', 'google_rating'].map(f => factRow(facts, f, f)), o.draft).map(r => r.value);
+  return proof.length ? `<div class="proof">${proof.map((x, i) => (i === 0 ? `<b>${esc(x)}</b>` : esc(x))).join(' &nbsp;·&nbsp; ')}</div>` : '';
 }
 
 /** Which page each chapter starts on: the first page matching the chapter, or the photo page just before it. */
@@ -85,7 +82,7 @@ export function chapterPages(pages) {
 /** The contents page: chapter, a plain line and the page number, filled in by bookHtml. Entries with no page are dropped. */
 export function contents(book, o = {}) {
   const T = C.CONTENTS;
-  const thumbs = Object.fromEntries(C.PROMISE.ranges.map(([r, name]) => [r.toLowerCase(), named(book, [name])[0]]));
+  const thumbs = Object.fromEntries(Object.entries(T.thumbs).map(([id, name]) => [id, named(book, [name])[0]]));
   const rows = T.chapters.map(([id, h, line]) => `<li class="ix" data-ch="${id}"><span class="ix-art">${thumbs[id] ? shot(thumbs[id], 'ix-shot') : ''}</span><span class="ix-t"><b>${esc(h)}</b><span>${esc(line)}</span></span><span class="cref" data-ch="${id}"></span></li>`).join('');
   return section('contents', `<div class="label">${esc(T.label)}</div><h2>${esc(T.title)}</h2>
   <ol class="ixl">${rows}</ol>`, T.label);
@@ -122,7 +119,8 @@ export function summary(facts = {}, o = {}) {
   ].filter(([, t]) => t);
   return section('split summary', `${src ? `<img class="half" src="${esc(src)}" alt="">` : ''}
   <div class="side"><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2>
-    <ul class="glance">${lines.map(([art, t]) => `<li><div class="art">${art}</div><p>${keep(t)}</p></li>`).join('')}</ul></div>`, C.PROMISE.label);
+    <ul class="glance">${lines.map(([art, t]) => `<li><div class="art">${art}</div><p>${keep(t)}</p></li>`).join('')}</ul>
+    ${proofLine(facts, o)}</div>`, S.label);
 }
 
 // --- Scenes ----------------------------------------------------------------
@@ -519,7 +517,7 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
   const o = { draft, assetBase, rooms, finishes, editionDate, validUntil, families: book.families, facts: book.facts };
   const photo = (id, opts) => photoPage(rooms[id], o, opts);
   const pages = [
-    cover(o), promise(book.facts, o, book), photo('living', { title: C.LIVING.title, body: C.LIVING.body }), contents(book, o), summary(book.facts, o),
+    cover(o), promise(book.facts, o), photo('living', { title: C.LIVING.title, body: C.LIVING.body }), contents(book, o), summary(book.facts, o),
     photo(SCENE.morning.photo, { tag: SCENE.morning.tag }), sceneStrip(SCENE.morning, book, o),
     sceneHalf(SCENE.leaving, book, o), sceneHalf(SCENE.movie, book, o),
     sceneHalf(SCENE.night, book, o), triggers(o),

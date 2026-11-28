@@ -86,7 +86,7 @@ test('a product with no photo renders a placeholder frame, a photo renders as a 
 
 test('pages are numbered and assets use the asset base', async () => {
   const html = await fullBook('b', true, { assetBase: 'x/assets' });
-  assert.match(html, /<span class="pn">2<\/span>/);
+  assert.match(html, /<span class="pn">4<\/span>/);
   assert.match(html, /src="x\/assets\/mark\.png"/);
   assert.match(html, /src="x\/assets\/logos\/zigbee\.svg"/);
   assert.match(html, /src="x\/assets\/rooms\/cover\.jpg"/);
@@ -386,25 +386,25 @@ test('a 0–10 V controller shows its signal as Output, not Load', async () => {
 
 const pageOf = (html, cls) => sections(html).find(x => x.startsWith(` ${cls}"`) || x.startsWith(` ${cls} `)) ?? '';
 
-test('opening: open-standards cover, the whole-home page with real range renders and the proof line, a photo, contents, then the summary', async () => {
+test('opening: open-standards cover, a quiet page 2 on a room photo with no brand or products, a photo, contents, then the summary', async () => {
   const html = await fullBook('b');
   const s = sections(html);
   assert.match(text(s[0]), /Turn your whole home smart, on open standards/);
-  assert.match(s[1], /^ open/);
+  assert.match(s[1], /^ open[\s\S]*<img class="bleed"[^>]*cove-light\.jpg/);
   const p2 = text(s[1]);
-  assert.match(p2, /Smartify covers the whole home/);
-  assert.match(p2, /Switches, touch panels, screens, sensors, lighting, curtains, AC and the hub that connects them, designed together for your home\./);
-  for (const r of ['TAC', 'TOQ', 'Interface', 'Layer', 'Lume', 'Reach', 'Aware', 'Core']) assert.match(s[1], new RegExp(`<b>${r}</b>`), r);
-  assert.equal((s[1].match(/class="rt"/g) ?? []).length, 8);
-  assert.equal((s[1].match(/class="shot rt-shot/g) ?? []).length, 8, 'each range shows its render');
-  for (const f of ['Since 2016', '500+ homes', '50+ cities', '4.9 on Google', 'Warranty: 5 years on every Smartify product']) assert.ok(p2.includes(f), f);
-  assert.equal((s[1].match(/class="shot rt-shot small"/g) ?? []).length, 3, 'hidden hardware (Layer, Lume, Core) stays small');
+  assert.match(p2, /Light, air and quiet, set the way you live\./);
+  assert.match(p2, /Lights, curtains, fans and AC answer to the wall, your phone and your voice\. Built on open standards, so your home is not tied to a brand\./);
+  assert.equal(/Smartify/.test(p2), false, 'no brand name on page 2');
+  const book = await realBook();
+  for (const x of book.products.values()) assert.equal(new RegExp(`\\b${x.name.replace(/[+()]/g, '\\$&')}\\b`).test(p2), false, x.name);
+  assert.equal(/class="shot/.test(s[1]), false, 'no product renders on page 2');
   assert.match(s[2], /^ photo[\s\S]*living\.jpg/);
   assert.match(s[3], /^ contents/);
+  assert.equal((s[3].match(/class="shot ix-shot"/g) ?? []).length, 8, 'the ranges appear as thumbnails on the contents page');
   assert.match(s[4], /^ split summary[\s\S]*<img class="half"/);
   const sum = text(s[4]);
-  for (const t of ['Works with Alexa, Google Home and Apple Home', 'not tied to any brand', 'A local-only setup is available', 'Warranty: 5 years on every Smartify product'])
-    assert.ok(sum.includes(t), t);
+  for (const t of ['Works with Alexa, Google Home and Apple Home', 'not tied to any brand', 'A local-only setup is available', 'Warranty: 5 years on every Smartify product',
+    'Since 2016', '500+ homes', '50+ cities', '4.9 on Google']) assert.ok(sum.includes(t), t);
   assert.equal(/<svg class="dg|<table/.test(s[4]), false, 'the summary has no diagram or table');
 });
 
@@ -504,7 +504,7 @@ test('warranty wording comes from facts.json: proof line, summary, warranty page
   assert.equal(book.facts.warranty.value, '5 years on every Smartify product');
   const facts = { ...book.facts, warranty: { value: '7 years on every Smartify product', status: 'confirmed' } };
   const html = bookHtml({ ...book, facts }, { variant: 'b', draft: true, rooms: await loadRooms(ROOMS), finishes: await finishes() });
-  assert.match(text(pageOf(html, 'open')), /Warranty: 7 years on every Smartify product/);
+
   assert.match(text(pageOf(html, 'split summary')), /Warranty: 7 years on every Smartify product\. You can extend it with an add-on\./);
   assert.match(text(pageOf(html, 'photo warranty')), /7-year warranty on every Smartify product/);
   assert.match(text(pageOf(html, 'split whatif')), /It is covered by the warranty: 7 years on every Smartify product\. You can extend it with an add-on\./);

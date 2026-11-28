@@ -8,27 +8,18 @@ export const EDITION = 'Catalogue 2026–27';
 
 export const COVER = { title: ['Turn your whole home smart,', 'on open standards'], label: `Smartify Home · ${EDITION}` };
 
+// Page 2: a quiet, abstract page about the home, on a full-bleed room. No product names and no brand name.
 export const PROMISE = {
-  label: 'Smartify Home',
-  title: 'Smartify covers the whole home',
-  lede: 'Switches, touch panels, screens, sensors, lighting, curtains, AC and the hub that connects them, designed together for your home.',
-  sub: 'A vetted local partner installs it. Your quote, warranty and support stay with Smartify.',
-  // The ranges across the home: a real render of each, by product name, with a plain line.
-  ranges: [
-    ['TAC', 'TAC 6+', 'Switches, with scene names engraved on the buttons'],
-    ['TOQ', 'TOQ 10T', 'Glass touch panels'],
-    ['Interface', 'Interface 10', 'Wall screens and scene controllers'],
-    ['Layer', 'Layer Relay 1', 'Modules behind the switches you already have'],
-    ['Lume', 'Lume CV RGB+', 'Dimming and LED strip control'],
-    ['Reach', 'Reach IR', 'AC and TV control'],
-    ['Aware', 'Aware Wave Pro', 'Motion, presence, door and vibration sensors'],
-    ['Core', 'Core Matter', 'The hub that connects everything'],
-  ],
+  photo: 'cove-light',
+  title: 'Light, air and quiet, set the way you live.',
+  lede: 'Lights, curtains, fans and AC answer to the wall, your phone and your voice. Built on open standards, so your home is not tied to a brand.',
 };
 
 // Contents: chapters and the page each starts on, computed from the assembled book (bookHtml).
 export const CONTENTS = {
   label: 'Contents',
+  // A small render beside each range chapter, by product name.
+  thumbs: { tac: 'TAC 6+', toq: 'TOQ 10T', interface: 'Interface 10', layer: 'Layer Relay 1', lume: 'Lume CV RGB+', reach: 'Reach IR', aware: 'Aware Wave Pro', core: 'Core Matter' },
   title: 'In this catalogue',
   chapters: [
     ['scenes', 'Scenes', 'Morning, leaving home, movie night, good night'],

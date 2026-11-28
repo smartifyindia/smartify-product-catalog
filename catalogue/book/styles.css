@@ -91,16 +91,10 @@ dl.mini dd { color: var(--ink); }
 .cover .label { margin-top: 28px; }
 
 /* Promise */
-.open { padding: 104px 120px 0; }
-.open h2 { font-size: 60px; width: 1000px; margin-top: 22px; }
-.open .lede { margin-top: 22px; width: 900px; color: var(--ink); }
-.open .sub { margin-top: 10px; width: 900px; font-size: 16px; }
 .cards3 { position: absolute; left: 120px; right: 120px; top: 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .cards3 .card { padding: 30px 30px 32px; }
 .cards3 h3 { font-size: 22px; margin-bottom: 10px; }
 .cards3 p { font-size: 16px; }
-.open .proof { position: absolute; left: 120px; bottom: 40px; font-size: 13px; color: var(--cap); }
-.open .proof b { color: var(--ink); font-weight: 600; }
 
 .ww .caption { font-size: 12.5px; margin-top: 14px; }
 
@@ -487,14 +481,13 @@ p.being { font-size: 14px; margin-top: 20px; }
 .lc { background: none; border-radius: 0; border-top: 1px solid var(--ink); padding: 14px 0 0; }
 .triggers img.half { object-position: 100% 50%; }
 
-/* Page 2: the ranges across the home, real renders on the band */
-.ranges { position: absolute; left: 120px; right: 120px; top: 372px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.rt { display: flex; flex-direction: column; gap: 14px; background: var(--band); border-radius: 12px; padding: 18px 20px 20px; height: 208px; }
-.rt .shot { width: 100%; height: 104px; flex: none; }
-.rt .shot.small img { max-width: 64%; max-height: 64%; }
-.rt b { display: block; font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
-.rt span { display: block; font-size: 14px; line-height: 1.45; color: var(--body); margin-top: 4px; }
-.open .proof { bottom: 56px; font-size: 14px; }
+/* Page 2: a quiet type block on a full-bleed room */
+.open { padding: 0; }
+.open .quiet-type { position: absolute; left: 120px; top: 270px; width: 760px; }
+.open .quiet-type h2 { font-size: 60px; line-height: 1.06; letter-spacing: -0.035em; margin: 0; width: auto; }
+.open .quiet-type .lede { margin-top: 28px; width: 660px; font-size: 20px; line-height: 1.55; color: var(--ink); }
+.summary .proof { margin-top: 30px; font-size: 13px; line-height: 1.6; color: var(--cap); }
+.summary .proof b { color: var(--ink); font-weight: 600; }
 
 /* Contents */
 .contents { padding: 92px 120px 0; }
