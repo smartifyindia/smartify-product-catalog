@@ -101,22 +101,6 @@ dl.mini dd { color: var(--ink); }
 .open .proof { position: absolute; left: 120px; bottom: 40px; font-size: 13px; color: var(--cap); }
 .open .proof b { color: var(--ink); font-weight: 600; }
 
-/* How it works */
-.system { padding: 88px 120px 0; }
-.system .intro { display: flex; justify-content: space-between; align-items: flex-end; }
-.system .intro p { width: 470px; font-size: 16.5px; }
-.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
-.part { padding: 26px 28px 28px; }
-.part .art { height: 74px; display: flex; align-items: flex-end; gap: 14px; margin-bottom: 20px; }
-.part .art .shot { width: 44px; height: 64px; }
-.part .art .shot.hub { width: 76px; height: 64px; }
-.part h3 { margin-bottom: 8px; }
-.part p { font-size: 15px; line-height: 1.55; }
-.part svg, .ways svg { stroke: var(--ink); stroke-width: 1.4; fill: none; width: 30px; height: 30px; }
-.upi { position: absolute; left: 120px; right: 120px; top: 548px; height: 248px; background: var(--band); border-radius: 12px; display: grid; grid-template-columns: 1fr 330px; gap: 36px; padding: 34px 36px; }
-.upi h3 { font-size: 26px; line-height: 1.15; margin: 12px 0; }
-.upi p { font-size: 15.5px; line-height: 1.6; max-width: 660px; }
-.upi .ww { padding: 22px 24px; }
 .ww .caption { font-size: 12.5px; margin-top: 14px; }
 
 /* Scenes */
@@ -142,13 +126,6 @@ dl.mini dd { color: var(--ink); }
 .scene-half .used .card { padding: 10px 16px; }
 .scene-half .folio, .back .folio { left: auto !important; right: 100px !important; }
 
-.triggers { padding: 100px 120px 0; }
-.triggers h2 { width: 1060px; }
-.triggers > p { width: 760px; margin-top: 22px; font-size: 18px; }
-.ways { position: absolute; left: 120px; right: 120px; top: 440px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
-.ways .card { padding: 28px 26px 30px; min-height: 250px; }
-.ways h3 { font-size: 18px; margin: 22px 0 8px; }
-.ways p { font-size: 14.5px; line-height: 1.55; }
 
 /* TAC opener */
 .range-open { padding: 100px 120px 0; }
@@ -343,25 +320,6 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .key p { font-size: 13.5px; line-height: 1.45; margin-top: 2px; }
 .sensor-plan .folio { left: auto !important; right: 100px !important; }
 
-/* What if */
-.whatif { padding: 100px 120px 0; }
-.whatif > p { margin-top: 18px; width: 760px; font-size: 18px; }
-.grid-q { position: absolute; left: 120px; right: 120px; top: 330px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.grid-q .card { padding: 26px 28px 28px; min-height: 170px; }
-.grid-q p { font-size: 16px; margin-top: 10px; }
-
-/* How we work */
-.steps { padding: 100px 120px 0; }
-.steps h2 { width: 1000px; }
-.track { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 96px; }
-.track li { border-top: 1px solid var(--line); padding-top: 26px; position: relative; }
-.track li::before { content: ''; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.track h3 { font-size: 22px; }
-.track p { font-size: 16.5px; margin-top: 12px; }
-.steps .partner { position: absolute; left: 120px; right: 120px; bottom: 100px; background: var(--band); border-radius: 12px; padding: 34px 36px; }
-.steps .partner h3 { font-size: 24px; }
-.steps .partner p { margin-top: 10px; width: 980px; font-size: 16px; }
-
 /* Specifications */
 .specs-page { padding: 88px 120px 0; }
 .specs-page h2 { font-size: 40px; margin-top: 14px; }
@@ -455,20 +413,13 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .product .folio { left: auto !important; right: 88px !important; bottom: 32px; }
 .dg .ghost-node { fill: #fff; stroke: var(--cap); stroke-width: 1.1; stroke-dasharray: 4 3; }
 
-/* The open stack and privacy: text on the left, a drawing on the right */
-.stack .text, .privacy .text { position: absolute; left: 120px; top: 92px; width: 520px; }
+/* The open stack: text on the left, an open drawing on the right (no frame) */
+.stack .text { position: absolute; left: 120px; top: 92px; width: 520px; }
 .stack .drawing { left: 690px; right: 90px; top: 120px; height: 640px; }
-.privacy .drawing { left: 720px; right: 100px; top: 92px; height: 520px; }
-.facts-row { position: absolute; left: 120px; right: 100px; bottom: 96px; display: grid; gap: 28px; border-top: 1px solid var(--ink); padding-top: 18px; }
-.facts-row.c1 { grid-template-columns: 1fr; } .facts-row.c2 { grid-template-columns: repeat(2, 1fr); } .facts-row.c3 { grid-template-columns: repeat(3, 1fr); } .facts-row.c4 { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
-.facts-row dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--cap); font-weight: 500; }
-.facts-row dd { font-size: 16px; line-height: 1.5; color: var(--ink); margin-top: 8px; }
-.facts-row dd.pending { color: var(--cap); font-style: italic; }
 dl.parts-v { margin-top: 30px; }
 .parts-v > div { padding: 13px 0; border-top: 1px solid var(--line); }
 .parts-v dt { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
 .parts-v dd { font-size: 14.5px; line-height: 1.5; margin-top: 3px; }
-.privacy .text > p:not(.lede) { font-size: 17px; margin-top: 18px; }
 
 /* Zigbee and Matter compared with Wi-Fi cloud panels */
 .nw { white-space: nowrap; }
@@ -486,15 +437,56 @@ table.cmp { width: 100%; border-collapse: collapse; margin-top: 44px; table-layo
 .compare .choice .logos { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; margin-top: 0; }
 .compare .choice p { font-size: 15px; line-height: 1.5; }
 
-/* Warranty */
-.warranty .text { position: absolute; left: 120px; top: 100px; width: 900px; }
-.warranty .text .lede { margin-top: 18px; }
-.warranty .years { position: absolute; right: 100px; top: 100px; bottom: 96px; width: 420px; background: var(--band); border-radius: 12px; padding: 36px 36px; display: flex; flex-direction: column; justify-content: flex-end; }
-.warranty .years .n { font-size: 88px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
-.warranty .years .on { font-size: 16px; color: var(--cap); margin-top: 14px; }
-.w-rows { position: absolute; left: 120px; width: 900px; bottom: 96px; }
-.w-rows > div { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 22px 0; border-top: 1px solid var(--line); }
-.w-rows > div:first-child { border-top-color: var(--ink); }
-.w-rows dt { font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
-.w-rows dd { font-size: 16.5px; line-height: 1.55; }
-.w-rows dd.pending { color: var(--cap); font-style: italic; }
+/* Unframed drawings and unboxed explainers: hairlines instead of cards */
+.drawing.card, .drawing { border: 0; background: none; }
+.kind { border: 0; border-radius: 0; border-top: 1px solid var(--line); padding: 14px 0; }
+.kinds { gap: 0; }
+.kinds .kind:last-child { border-bottom: 1px solid var(--line); }
+.sense { border: 0; border-radius: 0; border-top: 1px solid var(--ink); padding: 20px 4px 0 0; }
+.ask { border: 0; border-radius: 0; border-top: 1px solid var(--ink); padding: 14px 0 0; }
+
+/* Promise card anchors */
+.cards3 .anchor { height: 110px; margin: -30px -30px 22px; border-radius: 12px 12px 0 0; overflow: hidden; background: var(--band); }
+.cards3 .anchor > img { width: 100%; height: 100%; object-fit: cover; }
+.cards3 .anchor.logos-a { display: flex; align-items: center; padding: 0 30px; }
+.cards3 .anchor.logos-a .logos { grid-template-columns: repeat(2, auto); gap: 10px 28px; margin: 0; }
+.cards3 { top: 430px; }
+
+/* Split pages: a room photo on the left half, a light list on the right */
+.split .side { position: absolute; left: 900px; right: 100px; top: 96px; }
+.split h2 { font-size: 46px; margin-top: 14px; }
+.split .side > p { font-size: 17px; margin-top: 14px; }
+.split .folio { left: auto !important; right: 100px !important; }
+ul.glance { list-style: none; margin-top: 30px; }
+.glance li { display: grid; grid-template-columns: 72px 1fr; gap: 18px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line); }
+.glance li:last-child { border-bottom: 1px solid var(--line); }
+.glance .art { display: flex; align-items: center; min-height: 26px; }
+.glance .art svg { stroke: var(--ink); stroke-width: 1.4; fill: none; width: 26px; height: 26px; }
+.glance .art .logos { display: flex; flex-direction: row; gap: 6px; margin: 0; }
+.glance .art .logos span { font-size: 0; gap: 0; }
+.glance .art .logos img, .glance .glyph { width: 18px; height: 18px; opacity: .8; }
+.glance p { font-size: 16.5px; line-height: 1.55; color: var(--ink); }
+.glance h3 { font-size: 17px; }
+.glance h3 + p { font-size: 15px; color: var(--body); margin-top: 3px; }
+.triggers h2 { font-size: 40px; }
+.triggers .glance li { padding: 12px 0; }
+dl.answers { margin-top: 30px; }
+.answers > div { padding: 18px 0; border-top: 1px solid var(--line); }
+.answers > div:last-child { border-bottom: 1px solid var(--line); }
+.answers dt { font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.answers dd { font-size: 16px; line-height: 1.55; margin-top: 4px; }
+p.being { font-size: 14px; margin-top: 20px; }
+
+/* Photo-led info pages: privacy and warranty, a card over a full-bleed room */
+.photo .overlay { position: absolute; left: 64px; bottom: 96px; width: 600px; padding: 34px 38px 36px; }
+.photo .overlay h2 { font-size: 40px; line-height: 1.1; margin-top: 12px; }
+.photo .overlay .lede { font-size: 18.5px; margin-top: 16px; color: var(--ink); }
+.photo .overlay p { font-size: 16px; margin-top: 12px; }
+.photo .overlay p.being { font-size: 13.5px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.photo.warranty .overlay { left: auto; right: 64px; }
+.photo .folio { color: var(--ink); }
+
+.quiet.lume { background: none; padding: 0; }
+.quiet.lume .lcells { gap: 24px; }
+.lc { background: none; border-radius: 0; border-top: 1px solid var(--ink); padding: 14px 0 0; }
+.triggers img.half { object-position: 100% 50%; }

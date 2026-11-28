@@ -121,8 +121,6 @@
  { "sku": "*", "field": "zigbee_indoor_range", "value": "Confirming", "status": "pending" },
  { "sku": "*", "field": "local_only_hubs", "value": "Confirming", "status": "pending" },
  { "sku": "*", "field": "local_only_remote", "value": "Confirming", "status": "pending" },
- { "sku": "*", "field": "service_turnaround", "value": "Confirming", "status": "pending" },
- { "sku": "*", "field": "spares", "value": "Confirming", "status": "pending" },
  { "sku": "*", "field": "lume_protocol", "value": "Confirming", "status": "pending" },
  { "sku": "38687599521", "field": "photo_cleared", "value": "Aware Motion photo shows a third-party embossed brand", "status": "pending" },
  { "sku": "38686106442", "field": "power", "value": "Confirming", "status": "pending" },

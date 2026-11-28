@@ -48,6 +48,13 @@ export function cover(o = {}) {
   <div class="title"><h1>${C.COVER.title.map(esc).join('<br>')}</h1><div class="label">${esc(C.COVER.label)}</div></div>`, null);
 }
 
+/** The small visual on a promise card: a crop of a room plate, or the works-with logos. */
+function promiseAnchor(anchor, o) {
+  if (anchor === 'logos') return `<div class="anchor logos-a">${logos(o, ['amazonalexa', 'googlehome', 'apple', 'zigbee'])}</div>`;
+  const src = roomSrc(o.rooms?.[anchor], o);
+  return src ? `<div class="anchor"><img src="${esc(src)}" alt=""></div>` : '';
+}
+
 export function promise(facts = {}, o = {}) {
   const warranty = visible([factRow(facts, 'warranty', 'Warranty')], o.draft)[0];
   const figures = visible(['founded', 'homes', 'cities', 'google_rating'].map(f => factRow(facts, f, f)), o.draft).map(r => r.value);
@@ -55,7 +62,7 @@ export function promise(facts = {}, o = {}) {
   return section('open', `<div class="label">${esc(C.PROMISE.label)}</div>
   <h2>${esc(C.PROMISE.title)}</h2>
   <p class="lede">${esc(C.PROMISE.lede)}</p>
-  <div class="cards3">${C.PROMISE.cards.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>
+  <div class="cards3">${C.PROMISE.cards.map(([h, t, anchor]) => `<div class="card">${promiseAnchor(anchor, o)}<h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>
   <div class="proof">${proof.map((x, i) => (i === 0 ? `<b>${esc(x)}</b>` : esc(x))).join(' &nbsp;·&nbsp; ')}</div>`, C.PROMISE.label);
 }
 
@@ -64,21 +71,33 @@ const ICONS = {
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>',
   voice: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><rect x="10" y="14" width="4" height="6"/>',
+  shield: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/>',
   sensor: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>',
 };
 const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;
 
-export function system(book, o = {}) {
-  const [tac, wave, contact, core] = ['TAC 1', 'Aware Wave', 'Aware Contact', 'Core Matter'].map(n => named(book, [n])[0]);
-  const art = [
-    [tac, wave, contact].filter(Boolean).map(x => shot(x, 'art-i')).join(''),
-    core ? shot(core, 'art-i hub') : '',
-    ['wall', 'phone', 'voice', 'clock'].map(icon).join(''),
-  ];
-  return section('system', `<div class="intro"><div><div class="label">${esc(C.SYSTEM.label)}</div><h2>${esc(C.SYSTEM.title)}</h2></div>${p(C.SYSTEM.intro)}</div>
-  <div class="parts">${C.SYSTEM.parts.map(([h, t], i) => `<div class="part card"><div class="art">${art[i]}</div><h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>
-  <div class="upi"><div><div class="label">${esc(C.SYSTEM.open.label)}</div><h3>${esc(C.SYSTEM.open.title)}</h3>${p(C.SYSTEM.open.body)}</div>
-    <div class="ww card"><div class="label">Works with</div>${logos(o)}<div class="caption">${esc(C.SYSTEM.worksWithNote)}</div></div></div>`, C.SYSTEM.label);
+/** Book-wide facts as plain sentences: the warranty with its add-on line, and the local-only setup. */
+const warrantyLine = facts => {
+  const w = facts?.warranty?.status === 'confirmed' ? facts.warranty.value : null;
+  const ext = fact(facts, 'warranty_extendable', 'ext');
+  return w ? `Warranty: ${w}.${ext && ext.status !== 'pending' ? ` ${sentence(ext.value)}` : ''}` : '';
+};
+const localLine = facts => (facts?.local_only?.status === 'confirmed' ? sentence(facts.local_only.value) : '');
+
+/** A short summary after the promise: a room photo on the left, a few plain lines on the right. No diagram, no table. */
+export function summary(facts = {}, o = {}) {
+  const S = C.SUMMARY;
+  const src = roomSrc(o.rooms?.[S.photo], o, true);
+  const lines = [
+    [`${logos(o, ['amazonalexa', 'googlehome', 'apple'])}`, S.works],
+    [`<img class="glyph" src="${esc(asset(o, 'logos/zigbee.svg'))}" alt="">`, S.open],
+    [icon('home'), localLine(facts)],
+    [icon('shield'), warrantyLine(facts)],
+  ].filter(([, t]) => t);
+  return section('split summary', `${src ? `<img class="half" src="${esc(src)}" alt="">` : ''}
+  <div class="side"><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2>
+    <ul class="glance">${lines.map(([art, t]) => `<li><div class="art">${art}</div><p>${keep(t)}</p></li>`).join('')}</ul></div>`, C.PROMISE.label);
 }
 
 // --- Scenes ----------------------------------------------------------------
@@ -109,8 +128,11 @@ export function sceneHalf(scene, book, o = {}) {
 }
 
 export function triggers(o = {}) {
-  return section('triggers', `<div class="label">${esc(C.TRIGGERS.label)}</div><h2>${esc(C.TRIGGERS.title)}</h2>${p(C.TRIGGERS.body)}
-  <div class="ways">${C.TRIGGERS.ways.map(([id, h, t]) => `<div class="card">${icon(id)}<h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>`, 'Scenes');
+  const T = C.TRIGGERS;
+  const src = roomSrc(o.rooms?.[T.photo], o, true);
+  return section('split triggers', `${src ? `<img class="half" src="${esc(src)}" alt="">` : ''}
+  <div class="side"><div class="label">${esc(T.label)}</div><h2>${esc(T.title)}</h2>${p(T.body)}
+    <ul class="glance">${T.ways.map(([id, h, t]) => `<li><div class="art">${icon(id)}</div><div><h3>${esc(h)}</h3>${p(t)}</div></li>`).join('')}</ul></div>`, 'Scenes');
 }
 
 // --- Ranges ----------------------------------------------------------------
@@ -189,7 +211,7 @@ export function layerHow(book, o = {}) {
   return section('explain layer-how', `<div class="text"><div class="label">${esc(L.label)}</div><h2>${esc(L.title)}</h2><p class="lede">${esc(L.lede)}</p>
     <ol class="steps-v">${L.steps.map(([h, t]) => `<li><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>
     <p class="note">${esc(L.note)}</p></div>
-  <figure class="drawing card">${D.cutaway(L.diagram)}</figure>`, 'Layer');
+  <figure class="drawing">${D.cutaway(L.diagram)}</figure>`, 'Layer');
 }
 
 export function layerPick(book, o = {}) {
@@ -214,7 +236,7 @@ export function layerPick(book, o = {}) {
 
 export function dimming(book, o = {}) {
   const M = C.DIMMING;
-  const rows = M.kinds.map(k => `<div class="kind card"><div class="kt"><h3>${esc(k.title)}</h3><p class="what">${esc(k.what)}</p><p class="ctl">${esc(k.controller)}</p></div>${D.dimChain(k, M.app)}</div>`).join('');
+  const rows = M.kinds.map(k => `<div class="kind"><div class="kt"><h3>${esc(k.title)}</h3><p class="what">${esc(k.what)}</p><p class="ctl">${esc(k.controller)}</p></div>${D.dimChain(k, M.app)}</div>`).join('');
   return section('explain dimming', `<div class="head2"><div><div class="label">${esc(M.label)}</div><h2>${esc(M.title)}</h2></div><p class="lede">${esc(M.lede)}</p></div>
   <div class="kinds">${rows}</div>
   <p class="caption foot">${esc(M.appNote)}</p>`, 'Dimming');
@@ -231,7 +253,7 @@ export function lumeStrips(book, o = {}) {
   }).join('');
   return section('explain strips', `<div class="text"><div class="label">${esc(L.label)}</div><h2>${esc(L.title)}</h2><p class="lede">${esc(L.lede)}</p></div>
   <div class="quiet lume"><div class="label">${esc(L.gridLabel)}</div><div class="lcells">${cells}</div></div>
-  <div class="ask card"><div class="label">${esc(L.ask.label)}</div>${L.ask.items.map(([q, a]) => `<div class="qa"><h3>${esc(q)}</h3>${p(a)}</div>`).join('')}<p class="caption">${esc(L.dali)}</p></div>`, 'Lume');
+  <div class="ask"><div class="label">${esc(L.ask.label)}</div>${L.ask.items.map(([q, a]) => `<div class="qa"><h3>${esc(q)}</h3>${p(a)}</div>`).join('')}<p class="caption">${esc(L.dali)}</p></div>`, 'Lume');
 }
 
 export function reachPage(book, o = {}) {
@@ -267,7 +289,7 @@ export function sensors(book, o = {}) {
       return x ? `<li><b>${esc(n)}</b> ${esc(line)}${r ? ` Range ${esc(r.value)}.` : ''}</li>` : '';
     }).join('');
     const uses = (ty.uses ?? []).map(u => `<li>${esc(u)}</li>`).join('');
-    return `<div class="sense card"><div class="sh">${prods.map(x => shot(x, 'sensor')).join('')}</div>
+    return `<div class="sense"><div class="sh">${prods.map(x => shot(x, 'sensor')).join('')}</div>
       <div class="how">${esc(ty.how)}</div><h3>${esc(ty.kind)}</h3><div class="names">${prods.map(x => `${esc(x.name)} ${pageRef(x.sku)}`).join(' · ')}</div>${p(ty.body)}
       ${variants ? `<ul class="vars">${variants}</ul>` : ''}${uses ? `<ul class="vars">${uses}</ul>` : ''}<dl class="mini">${rows}</dl></div>`;
   }).join('');
@@ -309,7 +331,7 @@ export function openStack(book, o = {}) {
   const logoSrc = Object.fromEntries(Object.entries(LOGO_FOR).map(([name, id]) => [name, asset(o, `logos/${id}.svg`)]));
   return section('explain stack', `<div class="text"><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2><p class="lede">${esc(S.lede)}</p>
     <dl class="parts-v">${S.parts.map(([h, t]) => `<div><dt>${esc(h)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl></div>
-  <figure class="drawing card">${D.stackFlow({ ...S.dg, devices: [...S.dg.devices, ...lumeRow] }, logoSrc)}</figure>`, C.SYSTEM.label);
+  <figure class="drawing">${D.stackFlow({ ...S.dg, devices: [...S.dg.devices, ...lumeRow] }, logoSrc)}</figure>`, C.HOW.label);
 }
 
 /** Zigbee and Matter next to Wi-Fi cloud panels, from the explainer script. Offline behaviour comes from the facts. */
@@ -329,65 +351,63 @@ export function compare(book, o = {}) {
     + `<tr class="note"><th></th><td></td><td><p class="caption">${esc(M.note)}</p></td></tr>`;
   return section('explain compare', `<div class="head2"><div><div class="label">${esc(M.label)}</div><h2>${esc(M.title)}</h2></div><p class="lede">${esc(M.lede)}</p></div>
   <table class="cmp"><colgroup><col style="width:190px"><col><col></colgroup><thead><tr><th></th><th class="us">${esc(M.head[0])}</th><th>${esc(M.head[1])}</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="choice"><div class="label">${esc(M.choice.label)}</div>${logos(o, ['amazonalexa', 'googlehome', 'apple'])}<p>${esc(M.choice.body)}</p></div>`, M.label);
+  <div class="choice"><div class="label">${esc(M.choice.label)}</div>${logos(o, ['amazonalexa', 'googlehome', 'apple'])}<p>${esc(M.choice.body)}</p></div>`, C.HOW.label);
 }
 
-/** Privacy and the local-only setup. Which hubs, offline behaviour and remote access read "Confirming" until confirmed. */
+/** Unconfirmed facts named in one quiet line ("Being confirmed: a, b and c."), shown in drafts only. */
+function pendingLine(facts, names, o) {
+  const open = Object.entries(names).filter(([f]) => facts?.[f]?.status === 'pending').map(([, say]) => say);
+  if (!open.length || !o.draft) return '';
+  const list = open.length > 1 ? `${open.slice(0, -1).join(', ')} and ${open.at(-1)}` : open[0];
+  return `<p class="being pending">${esc(C.BEING_CONFIRMED)}: ${esc(list)}.</p>`;
+}
+
+/** A full-bleed room photo with an overlay card: the photo-led layout for privacy and warranty. */
+const photoCard = (cls, src, body, folio) => section(`photo ${cls}`, `${src ? `<img class="bleed" src="${esc(src)}" alt="">` : ''}
+  <div class="overlay card">${body}</div>`, folio);
+
+/** Privacy and the local-only setup, on a calm room photo. Which hubs, offline behaviour and remote access wait in one quiet line. */
 export function privacy(book, o = {}) {
   const R = C.PRIVACY;
-  const F = book.facts;
-  const offline = factRow(F, 'offline', R.rows.offline);
-  const rows = visible([
-    fact(F, 'local_only', R.rows.local), factRow(F, 'local_only_hubs', R.rows.hubs),
-    offline && { ...offline, value: offline.status === 'pending' ? offline.value : sentence(offline.value) }, factRow(F, 'local_only_remote', R.rows.remote),
-  ].filter(Boolean), o.draft);
-  const cells = rows.map(r => `<div><dt>${esc(r.label)}</dt><dd${r.status === 'pending' ? ' class="pending"' : ''}>${esc(r.value)}</dd></div>`).join('');
-  return section('explain privacy', `<div class="text"><div class="label">${esc(R.label)}</div><h2>${esc(R.title)}</h2><p class="lede">${esc(R.lede)}</p>${p(R.body)}</div>
-  <figure class="drawing card">${D.localFlow(R.dg)}</figure>
-  <dl class="facts-row c${rows.length}">${cells}</dl>`, R.label);
+  const local = localLine(book.facts);
+  return photoCard('privacy', roomSrc(o.rooms?.[R.photo], o), `<div class="label">${esc(R.label)}</div><h2>${esc(R.title)}</h2>
+    <p class="lede">${esc(R.lede)}</p>${local ? `<p>${keep(local)}</p>` : ''}<p>${esc(R.body)}</p>${pendingLine(book.facts, R.pending, o)}`, R.label);
 }
 
-/** "5 years" from the warranty fact, or null when the fact does not start with a length in years. */
+/** "5" and "on every Smartify product" from the warranty fact, or null when it does not start with a length in years. */
 export const warrantyYears = facts => (facts?.warranty?.status === 'confirmed' ? facts.warranty.value.match(/^(\d+) years?\b\s*(.*)$/) : null);
 
+/** The warranty, said once, on the gold TAC on oak. */
 export function warrantyPage(facts = {}, o = {}) {
   const W = C.WARRANTY;
   const m = warrantyYears(facts);
   if (!m) return '';
-  const ext = visible([fact(facts, 'warranty_extendable', 'ext')], o.draft)[0];
-  const cards = [
-    [W.cards.who[0], { value: W.cards.who[1], status: 'confirmed' }],
-    ...visible([factRow(facts, 'service_turnaround', W.cards.turnaround), factRow(facts, 'spares', W.cards.spares)].filter(Boolean), o.draft).map(r => [r.label, r]),
-  ];
-  return section('warranty', `<div class="text"><div class="label">${esc(W.label)}</div><h2>${keep(W.title(m[1]))}</h2>${ext ? `<p class="lede${ext.status === 'pending' ? ' pending' : ''}">${keep(ext.value)}</p>` : ''}</div>
-  <div class="years"><span class="n">${esc(m[1])} years</span><span class="on">${esc(m[2])}</span></div>
-  <dl class="w-rows">${cards.map(([h, r]) => `<div><dt>${esc(h)}</dt><dd class="${r.status === 'pending' ? 'pending' : ''}">${esc(r.value)}</dd></div>`).join('')}</dl>`, W.label);
+  const ext = fact(facts, 'warranty_extendable', 'ext');
+  return photoCard('warranty', roomSrc(o.rooms?.[W.photo], o), `<div class="label">${esc(W.label)}</div><h2>${keep(W.title(m[1], m[2]))}</h2>
+    ${ext && ext.status !== 'pending' ? `<p class="lede">${keep(sentence(ext.value))}</p>` : ''}<p>${esc(W.who)}</p>`, W.label);
 }
 
 // --- Closing ---------------------------------------------------------------
 
+/** What if: a room photo and a light list of the answered questions; the open ones wait in one quiet line. */
 export function whatIf(facts = {}, o = {}) {
+  const Q = C.WHAT_IF;
   const warranty = factRow(facts, 'warranty', 'warranty');
   const ext = fact(facts, 'warranty_extendable', 'ext');
   const extLine = ext && ext.status !== 'pending' ? ` ${sentence(ext.value)}` : '';
   const matter = factRow(facts, 'matter', 'matter');
-  const answer = (row, say) => (row ? { status: row.status, value: row.status === 'pending' ? 'Confirming' : say(row.value) } : { status: 'pending', value: 'Confirming' });
+  const confirmed = row => row && row.status !== 'pending';
   const items = [
-    ['The internet goes down', answer(factRow(facts, 'offline'), sentence)],
-    ['The hub goes down', answer(factRow(facts, 'hub_offline'), sentence)],
-    ['The power goes off', answer(factRow(facts, 'power_cut'), sentence)],
-    ['A device fails', answer(warranty, v => `It is covered by the warranty: ${v}.${extLine}`)],
-    ['You add rooms later', { status: 'confirmed', value: 'New rooms join the same app.' }],
-    ['You want Apple Home', answer(matter, () => 'Your switches and devices stay the same. Apple Home works through Core Matter.')],
-  ].filter(([, a]) => a.status !== 'pending' || o.draft);
-  return section('whatif', `<div class="label">${esc(C.WHAT_IF.label)}</div><h2>${esc(C.WHAT_IF.title)}</h2>${p(C.WHAT_IF.lede)}
-  <div class="grid-q">${items.map(([q, a]) => `<div class="card"><h3>${esc(q)}</h3><p class="${a.status === 'pending' ? 'pending' : ''}">${keep(a.value)}</p></div>`).join('')}</div>`, C.WHAT_IF.label);
-}
-
-export function howWeWork(o = {}) {
-  return section('steps', `<div class="label">${esc(C.STEPS.label)}</div><h2>${esc(C.STEPS.title)}</h2>
-  <ol class="track">${C.STEPS.steps.map(([h, t]) => `<li><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>
-  <div class="band partner"><h3>${esc(C.STEPS.partner.title)}</h3>${p(C.STEPS.partner.body)}</div>`, C.STEPS.label);
+    ...Object.entries(Q.asked).filter(([f]) => confirmed(factRow(facts, f))).map(([f, q]) => [q, sentence(facts[f].value)]),
+    confirmed(warranty) && ['A device fails', `It is covered by the warranty: ${warranty.value}.${extLine}`],
+    ['You add rooms later', 'New rooms join the same app.'],
+    confirmed(matter) && ['You want Apple Home', 'Your switches and devices stay the same. Apple Home works through Core Matter.'],
+  ].filter(Boolean);
+  const src = roomSrc(o.rooms?.[Q.photo], o, true);
+  return section('split whatif', `${src ? `<img class="half" src="${esc(src)}" alt="">` : ''}
+  <div class="side"><div class="label">${esc(Q.label)}</div><h2>${esc(Q.title)}</h2>${p(Q.lede)}
+    <dl class="answers">${items.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${keep(a)}</dd></div>`).join('')}</dl>
+    ${pendingLine(facts, Q.pending, o)}</div>`, Q.label);
 }
 
 const SPEC_COLUMNS = [['Channels', ['Channels']], ['Load', ['Load', 'Output']], ['Size', ['Plate', 'Size', 'Box modules', 'Wall box']], ['Neutral', ['Neutral']], ['Installation', ['Installation']]];
@@ -474,8 +494,7 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
   const o = { draft, assetBase, rooms, finishes, editionDate, validUntil, families: book.families, facts: book.facts };
   const photo = (id, opts) => photoPage(rooms[id], o, opts);
   const pages = [
-    cover(o), promise(book.facts, o),
-    system(book, o), openStack(book, o), compare(book, o), photo('living', { title: C.LIVING.title, body: C.LIVING.body }),
+    cover(o), promise(book.facts, o), photo('living', { title: C.LIVING.title, body: C.LIVING.body }), summary(book.facts, o),
     photo(SCENE.morning.photo, { tag: SCENE.morning.tag }), sceneStrip(SCENE.morning, book, o),
     sceneHalf(SCENE.leaving, book, o), sceneHalf(SCENE.movie, book, o),
     sceneHalf(SCENE.night, book, o), triggers(o),
@@ -486,9 +505,11 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
     photo('cove-light', { title: C.DIMMING.photoTitle, body: C.DIMMING.photoBody }), dimming(book, o), lumeStrips(book, o), ...productPages(book, 'lume', o),
     reachPage(book, o), ...productPages(book, 'reach', o),
     photo('hallway', { title: C.AWARE.photoTitle, body: C.AWARE.photoBody }), sensors(book, o), sensorPlan(book, o), ...productPages(book, 'aware', o),
+    // How it works: each detail page follows a photo page.
+    photo(C.HOW.stackPhoto[0], { tag: C.HOW.stackPhoto[1] }), openStack(book, o),
+    photo(C.HOW.comparePhoto[0], { tag: C.HOW.comparePhoto[1] }), compare(book, o),
     photo('router-shelf', { tag: C.CORE.photoTag }), coreRange(book, o), ...productPages(book, 'core', o),
-    photo('bedroom-night', { title: C.PRIVACY.photoTitle, body: C.PRIVACY.photoBody }), privacy(book, o),
-    whatIf(book.facts, o), warrantyPage(book.facts, o), howWeWork(o),
+    privacy(book, o), whatIf(book.facts, o), warrantyPage(book.facts, o),
     ...specStrips(book.families.flatMap(f => productsOf(f.groups.flatMap(g => g.skus), book.products)), o),
     ...(variant === 'a' ? priceList(book.families, book.products, o) : []),
     back(variant, o),

@@ -6,34 +6,34 @@
 
 export const EDITION = 'Catalogue 2026–27';
 
-export const COVER = { title: ['Smart home systems', 'for Indian homes'], label: `Smartify Home · ${EDITION}` };
+export const COVER = { title: ['Your whole home, from the wall,', 'your phone or your voice'], label: `Smartify Home · ${EDITION}` };
 
 export const PROMISE = {
   label: 'Smartify Home',
   title: 'Your lights, fans, curtains and AC, working together',
   lede: 'Smartify designs the system for your home. A vetted local partner installs it. Your quote, warranty and support stay with us.',
+  // Each card has a small visual anchor: a room-plate crop, or the works-with logos.
   cards: [
-    ['Keep your switches in a finished home', 'Your switches stay. A small module goes in the box behind them and makes them smart.'],
-    ['New or old homes', 'Building now or already living in it. Do some rooms now and add the rest later. New rooms join the same app.'],
-    ['We choose the device for each room, including other brands', 'Works with Alexa, Google Home and Apple Home. Built on Zigbee and Matter, the open standards for home devices.'],
+    ['Keep your switches in a finished home', 'Your switches stay. A small module goes in the box behind them and makes them smart.', 'switchboard'],
+    ['New or old homes', 'Building now or already living in it. Do some rooms now and add the rest later. New rooms join the same app.', 'foyer'],
+    ['We choose the device for each room, including other brands', 'Works with Alexa, Google Home and Apple Home. Built on Zigbee and Matter, the open standards for home devices.', 'logos'],
   ],
 };
 
-export const SYSTEM = {
+// The short summary after the promise: a photo and a few plain lines. Local-only and warranty lines come from facts.json.
+export const SUMMARY = {
+  photo: 'media-room',
+  label: 'In short',
+  title: 'What you get with Smartify',
+  works: 'Works with Alexa, Google Home and Apple Home. Apple Home works through Core Matter.',
+  open: 'Built on Zigbee and Matter, open standards that many brands make devices for. Your home is not tied to any brand.',
+};
+
+// How it works, later in the book: a photo page, then the detail page.
+export const HOW = {
   label: 'How it works',
-  title: 'What goes into a Smartify home',
-  intro: 'Devices do the work. The hub connects them. You control them from the wall, your phone or your voice.',
-  parts: [
-    ['The devices', 'Switches, touch panels, sensors and modules. Keep your switches with a module behind the board, or choose TAC or TOQ plates.'],
-    ['The hub', 'Core sits on a shelf by your Wi-Fi router. Switches, panels and sensors talk to it over Zigbee, which keeps them off your Wi-Fi.'],
-    ['How you control it', 'Wall switches work as they always have. Add the app, your voice and routines, like lights that come on when you walk in at night.'],
-  ],
-  open: {
-    label: 'Open standards',
-    title: 'Open, the way UPI is open',
-    body: 'Any UPI app can pay any shop, because UPI is an open standard. Zigbee and Matter are open standards for home devices, and many brands make products for them. Smartify is built on them, so your home is not tied to a closed app. Mixing brands still needs checking: Zigbee on its own does not promise that every brand works together.',
-  },
-  worksWithNote: 'Apple Home via Core Matter. The switches and devices stay the same.',
+  stackPhoto: ['foyer', 'TAC scene switch in Grey, by the door'],
+  comparePhoto: ['living-evening', 'TOQ touch panel in Black, by the sofa'],
 };
 
 // The open stack: what each part does and how it connects. Lume shows only once its protocol is confirmed (lume_protocol).
@@ -73,7 +73,7 @@ export const COMPARE = {
   rows: {
     network: ['Your Wi-Fi', 'Zigbee devices form their own network and stay off your Wi-Fi.', 'Every panel joins your Wi-Fi. A full home has many devices, and carrying them all strains the router. Devices can drop off.'],
     internet: ['The internet', 'They work through the maker\'s cloud. When the internet or the maker\'s app goes away, they stop being smart.'],
-    brands: ['Brands', 'Zigbee and Matter are open standards, like UPI. Many brands make devices for them. If a device fails, you replace that device, not the whole system.', 'Tied to the maker\'s devices and app.'],
+    brands: ['Brands', 'Zigbee and Matter are open standards. Many brands make devices for them. If a device fails, you replace that device, not the whole system.', 'Tied to the maker\'s devices and app.'],
   },
   offline: 'Without the internet',
   note: 'Wi-Fi is fine for a few gadgets, such as a smart plug. For a whole home, we use Zigbee.',
@@ -111,6 +111,7 @@ export const SCENES = [
 ];
 
 export const TRIGGERS = {
+  photo: 'cover',
   label: 'Scenes',
   title: 'Start a scene from the wall, your phone, your voice or the clock',
   body: 'We set up your scenes when the system is installed. You can rename them, change them and add more in the app later.',
@@ -336,27 +337,6 @@ export const CORE = {
   gridLabel: 'Hubs and gateways',
 };
 
-export const WHAT_IF = {
-  label: 'What if',
-  title: 'When something goes wrong',
-  lede: 'How the system behaves when something fails.',
-};
-
-export const STEPS = {
-  label: 'How we work',
-  title: 'From your message on WhatsApp to a finished home',
-  steps: [
-    ['Message us on WhatsApp', 'Tell us about your home and what you would like to automate.'],
-    ['We understand your home', 'We look at your layout, how you live and your budget.'],
-    ['We design your solution', 'A room-by-room design with an itemised quote.'],
-    ['We install and set it up', 'Our partner installs it and sets up your app and scenes.'],
-  ],
-  partner: {
-    title: 'Installed by people we vouch for',
-    body: 'Smartify designs your home and stays responsible for it. A vetted local partner does the installation, trained on our systems. Your quote, warranty and support stay with us.',
-  },
-};
-
 export const BACK = {
   label: 'Smartify Home',
   title: 'Book a free consultation',
@@ -366,28 +346,35 @@ export const BACK = {
   note: 'Rooms in this catalogue are generated illustrations. The products in them are real product photos.',
 };
 
-// Privacy and local-only. Which hubs, what works offline and remote access stay "Confirming" until the facts are set.
+// Privacy: a full-bleed photo with a card. Unconfirmed details go in one quiet line, never a table of "Confirming".
 export const PRIVACY = {
-  photoTitle: 'Automations that run at home',
-  photoBody: 'In a local-only setup, your automations run on the hub in your home.',
+  photo: 'bedroom-night',
   label: 'Privacy',
   title: 'Your home\'s data can stay in your home',
   lede: 'Most Wi-Fi smart panels need the maker\'s cloud to work. A Smartify home doesn\'t have to.',
   body: 'Your switches, modules and sensors talk to the hub over Zigbee, inside your home.',
-  rows: { local: 'Local-only setup', hubs: 'Hubs that support it', offline: 'Without the internet', remote: 'Control from outside the home' },
-  dg: { home: 'Your home', devices: ['Switches and sensors', 'Zigbee, inside the home'], hub: ['Core', 'the hub'], runs: 'Automations run here', cloud: 'Cloud account', link: 'Not needed in a local-only setup' },
+  pending: { local_only_hubs: 'which hubs support local-only', offline: 'what works without the internet', local_only_remote: 'control from outside the home' },
 };
 
-// Warranty. The length and the add-on come from facts.json; turnaround and spares stay "Confirming".
-export const WARRANTY = {
-  label: 'Warranty',
-  title: years => `Every Smartify product has a ${years}-year warranty`,
-  cards: {
-    who: ['Who you deal with', 'Your quote, warranty and support stay with Smartify. A vetted local partner installs your system.'],
-    turnaround: 'Service turnaround',
-    spares: 'Spare parts',
-  },
+// What if: a room photo and a light list of answered questions; unanswered ones are grouped in one quiet line.
+export const WHAT_IF = {
+  photo: 'hallway',
+  label: 'What if',
+  title: 'When something goes wrong',
+  lede: 'How the system behaves when something fails.',
+  pending: { offline: 'when the internet goes down', hub_offline: 'when the hub goes down', power_cut: 'when the power goes off' },
+  asked: { offline: 'The internet goes down', hub_offline: 'The hub goes down', power_cut: 'The power goes off' },
 };
+
+// Warranty: the gold TAC on oak, full bleed, with the warranty said once.
+export const WARRANTY = {
+  photo: 'oak',
+  label: 'Warranty',
+  title: (years, rest) => `${years}-year warranty ${rest}`,
+  who: 'Your quote, warranty and support stay with Smartify. A vetted local partner installs your system.',
+};
+
+export const BEING_CONFIRMED = 'Being confirmed';
 
 // Confirmed facts reworded to the copy rule. Used only while the fact still reads exactly as below,
 // so a changed fact prints as written rather than silently keeping old wording.
