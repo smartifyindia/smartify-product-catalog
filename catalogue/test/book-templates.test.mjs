@@ -104,7 +104,7 @@ test('page flow: four scenes, then TAC before TOQ and the other ranges, then the
   const at = cls => s.findIndex(x => x.startsWith(` ${cls}`));
   const scenes = s.map(x => x.match(/<h2>([^<]+)<\/h2>/)?.[1]).filter(h => ['Good morning', 'Leaving home', 'Movie night', 'Good night'].includes(h));
   assert.deepEqual(scenes, ['Good morning', 'Leaving home', 'Movie night', 'Good night']);
-  const order = ['cover', 'open', 'split summary', 'scene-strip', 'split triggers', 'range-open', 'product fam-tac', 'range toq', 'product fam-toq', 'range-wide', 'product fam-interface', 'explain layer-how', 'explain layer-pick', 'explain dimming', 'explain strips', 'light', 'explain sensors', 'explain sensor-plan', 'explain stack', 'explain compare', 'range core', 'photo privacy', 'split whatif', 'photo warranty', 'specs-page', 'prices', 'back'];
+  const order = ['cover', 'open', 'contents', 'split summary', 'scene-strip', 'split triggers', 'range-open', 'product fam-tac', 'range toq', 'product fam-toq', 'range-wide', 'product fam-interface', 'explain layer-how', 'explain layer-pick', 'explain dimming', 'explain strips', 'light', 'explain sensors', 'explain sensor-plan', 'explain stack', 'explain compare', 'range core', 'photo privacy', 'split whatif', 'photo warranty', 'specs-page', 'prices', 'back'];
   const idx = order.map(at);
   for (const [i, n] of idx.entries()) assert.ok(n >= 0, `${order[i]} is in the book`);
   for (let i = 1; i < idx.length; i++) assert.ok(idx[i] > idx[i - 1], `${order[i]} comes after ${order[i - 1]}`);
@@ -331,7 +331,9 @@ test('TAC pages show finish tiles where a render exists, and the combinations li
 });
 
 test('variants A and B differ only by the price list', async () => {
-  const strip = html => sections(html).filter(x => !x.startsWith(' prices')).map(x => x.replace(/CAT-[AB]/g, 'CAT-X').replace(/CAT-[AB]/g, 'CAT-X'));
+  // The contents page differs only by the price-list entry (and the page number of the back page after it).
+  const strip = html => sections(html).filter(x => !x.startsWith(' prices')).map(x => x.replace(/CAT-[AB]/g, 'CAT-X')
+    .replace(/<li class="ix" data-ch="prices">[\s\S]*?<\/li>/, '').replace(/(data-ch="back">[\s\S]*?<span class="cref">)\d+/, '$1N'));
   const [a, b] = [await fullBook('a'), await fullBook('b')];
   assert.deepEqual(strip(a), strip(b));
 });
@@ -384,18 +386,68 @@ test('a 0–10 V controller shows its signal as Output, not Load', async () => {
 
 const pageOf = (html, cls) => sections(html).find(x => x.startsWith(` ${cls}"`) || x.startsWith(` ${cls} `)) ?? '';
 
-test('opening: new cover line, the promise with visual anchors and a facing photo, then a photo-led summary', async () => {
+test('opening: open-standards cover, the whole-home page with real range renders and the proof line, a photo, contents, then the summary', async () => {
   const html = await fullBook('b');
   const s = sections(html);
-  assert.match(text(s[0]), /Your whole home, from the wall, your phone or your voice/);
+  assert.match(text(s[0]), /Turn your whole home smart, on open standards/);
   assert.match(s[1], /^ open/);
-  assert.equal((s[1].match(/class="anchor/g) ?? []).length, 3);
+  const p2 = text(s[1]);
+  assert.match(p2, /Smartify covers the whole home/);
+  assert.match(p2, /Switches, touch panels, screens, sensors, lighting, curtains, AC and the hub that connects them, designed together for your home\./);
+  for (const r of ['TAC', 'TOQ', 'Interface', 'Layer', 'Lume', 'Reach', 'Aware', 'Core']) assert.match(s[1], new RegExp(`<b>${r}</b>`), r);
+  assert.equal((s[1].match(/class="rt"/g) ?? []).length, 8);
+  assert.equal((s[1].match(/class="shot rt-shot/g) ?? []).length, 8, 'each range shows its render');
+  for (const f of ['Since 2016', '500+ homes', '50+ cities', '4.9 on Google', 'Warranty: 5 years on every Smartify product']) assert.ok(p2.includes(f), f);
+  assert.equal((s[1].match(/class="shot rt-shot small"/g) ?? []).length, 3, 'hidden hardware (Layer, Lume, Core) stays small');
   assert.match(s[2], /^ photo[\s\S]*living\.jpg/);
-  assert.match(s[3], /^ split summary[\s\S]*<img class="half"/);
-  const sum = text(s[3]);
+  assert.match(s[3], /^ contents/);
+  assert.match(s[4], /^ split summary[\s\S]*<img class="half"/);
+  const sum = text(s[4]);
   for (const t of ['Works with Alexa, Google Home and Apple Home', 'not tied to any brand', 'A local-only setup is available', 'Warranty: 5 years on every Smartify product'])
     assert.ok(sum.includes(t), t);
-  assert.equal(/<svg class="dg|<table/.test(s[3]), false, 'the summary has no diagram or table');
+  assert.equal(/<svg class="dg|<table/.test(s[4]), false, 'the summary has no diagram or table');
+});
+
+const contentsOf = html => Object.fromEntries([...sections(html).find(x => x.startsWith(' contents')).matchAll(/data-ch="([a-z]+)">[\s\S]*?<span class="cref">(\d+)<\/span>/g)].map(m => [m[1], Number(m[2])]));
+const CHAPTER_PAGE = { scenes: /^ photo"/, tac: /^ photo"/, toq: /^ photo"/, interface: /^ photo"/, layer: /^ photo"/, lume: /^ photo"/, reach: /^ light/, aware: /^ photo"/, how: /^ photo"/, core: /^ photo"/, privacy: /^ photo privacy/, specs: /^ specs-page/, prices: /^ prices/, back: /^ back/ };
+const NEXT_PAGE = { scenes: / scene-strip/, tac: / range-open/, toq: / range toq/, interface: / range-wide/, layer: / explain layer-how/, lume: / explain dimming/, aware: / explain sensors/, how: / explain stack/, core: / range core/ };
+
+test('contents: every chapter points at the page it starts on; the price list only in A; B numbers match B', async () => {
+  for (const variant of ['a', 'b']) {
+    const html = await fullBook(variant);
+    const s = sections(html);
+    const ix = contentsOf(html);
+    assert.equal('prices' in ix, variant === 'a', `prices entry in ${variant}`);
+    assert.equal(Object.keys(ix).length, variant === 'a' ? 14 : 13);
+    for (const [id, n] of Object.entries(ix)) {
+      assert.match(s[n - 1], CHAPTER_PAGE[id], `${variant} ${id} -> p${n}`);
+      if (NEXT_PAGE[id]) assert.match(s[n], NEXT_PAGE[id], `${variant} ${id}: the chapter opener follows its photo`);
+    }
+    assert.equal(ix.back, s.length);
+    const nums = Object.values(ix);
+    assert.deepEqual(nums, [...nums].sort((x, y) => x - y), 'contents run in page order');
+  }
+});
+
+test('contents numbers match the built PDFs (run after npm run book:build)', async t => {
+  const { existsSync } = await import('node:fs');
+  const files = { a: 'Smartify-Catalogue-2026-27-A.pdf', b: 'Smartify-Catalogue-2026-27-B.pdf' };
+  const dir = fileURLToPath(new URL('catalogue/.verify/book/', root));
+  if (!Object.values(files).every(f => existsSync(dir + f))) return t.skip('no built PDFs');
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  for (const [variant, file] of Object.entries(files)) {
+    const html = await fullBook(variant);
+    const s = sections(html);
+    const doc = await getDocument({ data: new Uint8Array(readFileSync(dir + file)), useSystemFonts: true }).promise;
+    assert.equal(doc.numPages, s.length, `${variant}: the PDF has a page per section`);
+    const pageText = async n => (await (await doc.getPage(n)).getTextContent()).items.map(x => x.str).join(' ').replace(/\s+/g, ' ');
+    for (const [id, n] of Object.entries(contentsOf(html))) {
+      const want = text((s[n - 1].match(/<h[12][^>]*>[\s\S]*?<\/h[12]>|<div class="photo-tag">[^<]+|<h3>[^<]+/) ?? [''])[0]).trim();
+      assert.ok(want.length > 3, `${variant} ${id}: a heading to look for`);
+      const got = await pageText(n);
+      assert.ok(got.replace(/\s/g, '').includes(want.replace(/\s/g, '')), `${variant} ${id}: PDF p${n} shows "${want}"`);
+    }
+  }
 });
 
 test('no UPI analogy and no process page anywhere in the book', async () => {

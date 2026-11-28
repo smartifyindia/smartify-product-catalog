@@ -48,22 +48,47 @@ export function cover(o = {}) {
   <div class="title"><h1>${C.COVER.title.map(esc).join('<br>')}</h1><div class="label">${esc(C.COVER.label)}</div></div>`, null);
 }
 
-/** The small visual on a promise card: a crop of a room plate, or the works-with logos. */
-function promiseAnchor(anchor, o) {
-  if (anchor === 'logos') return `<div class="anchor logos-a">${logos(o, ['amazonalexa', 'googlehome', 'apple', 'zigbee'])}</div>`;
-  const src = roomSrc(o.rooms?.[anchor], o);
-  return src ? `<div class="anchor"><img src="${esc(src)}" alt=""></div>` : '';
-}
-
-export function promise(facts = {}, o = {}) {
+/** Page 2: what Smartify covers across the home, as a tidy grid of real renders with a plain line each, and the proof line. */
+export function promise(facts = {}, o = {}, book = null) {
+  const P = C.PROMISE;
   const warranty = visible([factRow(facts, 'warranty', 'Warranty')], o.draft)[0];
   const figures = visible(['founded', 'homes', 'cities', 'google_rating'].map(f => factRow(facts, f, f)), o.draft).map(r => r.value);
   const proof = [...figures, warranty && `Warranty: ${warranty.value}`].filter(Boolean);
-  return section('open', `<div class="label">${esc(C.PROMISE.label)}</div>
-  <h2>${esc(C.PROMISE.title)}</h2>
-  <p class="lede">${esc(C.PROMISE.lede)}</p>
-  <div class="cards3">${C.PROMISE.cards.map(([h, t, anchor]) => `<div class="card">${promiseAnchor(anchor, o)}<h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>
-  <div class="proof">${proof.map((x, i) => (i === 0 ? `<b>${esc(x)}</b>` : esc(x))).join(' &nbsp;·&nbsp; ')}</div>`, C.PROMISE.label);
+  const tiles = P.ranges.map(([range, name, line]) => {
+    const x = book && named(book, [name])[0];
+    return x ? `<div class="rt">${shot(x, ['layer', 'lume', 'core'].includes(x.family) ? 'rt-shot small' : 'rt-shot')}<div><b>${esc(range)}</b><span>${esc(line)}</span></div></div>` : '';
+  }).join('');
+  return section('open', `<div class="label">${esc(P.label)}</div>
+  <h2>${esc(P.title)}</h2>
+  <p class="lede">${esc(P.lede)}</p><p class="sub">${esc(P.sub)}</p>
+  <div class="ranges">${tiles}</div>
+  <div class="proof">${proof.map((x, i) => (i === 0 ? `<b>${esc(x)}</b>` : esc(x))).join(' &nbsp;·&nbsp; ')}</div>`, P.label);
+}
+
+/** Which page each chapter starts on: the first page matching the chapter, or the photo page just before it. */
+const CHAPTER_START = {
+  scenes: ' scene-strip', tac: ' range-open', toq: ' range toq', interface: ' range-wide', layer: ' explain layer-how',
+  lume: ' explain dimming', reach: ' light', aware: ' explain sensors', how: ' explain stack', core: ' range core',
+  privacy: ' photo privacy', specs: ' specs-page', prices: ' prices', back: ' back',
+};
+export function chapterPages(pages) {
+  const cls = pages.map(h => h.slice(h.indexOf('class="page') + 11));
+  const out = {};
+  for (const [id, start] of Object.entries(CHAPTER_START)) {
+    const i = cls.findIndex(c => c.startsWith(start));
+    if (i < 0) continue;
+    out[id] = (cls[i - 1]?.startsWith(' photo"') ? i : i + 1);
+  }
+  return out;
+}
+
+/** The contents page: chapter, a plain line and the page number, filled in by bookHtml. Entries with no page are dropped. */
+export function contents(book, o = {}) {
+  const T = C.CONTENTS;
+  const thumbs = Object.fromEntries(C.PROMISE.ranges.map(([r, name]) => [r.toLowerCase(), named(book, [name])[0]]));
+  const rows = T.chapters.map(([id, h, line]) => `<li class="ix" data-ch="${id}"><span class="ix-art">${thumbs[id] ? shot(thumbs[id], 'ix-shot') : ''}</span><span class="ix-t"><b>${esc(h)}</b><span>${esc(line)}</span></span><span class="cref" data-ch="${id}"></span></li>`).join('');
+  return section('contents', `<div class="label">${esc(T.label)}</div><h2>${esc(T.title)}</h2>
+  <ol class="ixl">${rows}</ol>`, T.label);
 }
 
 const ICONS = {
@@ -494,7 +519,7 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
   const o = { draft, assetBase, rooms, finishes, editionDate, validUntil, families: book.families, facts: book.facts };
   const photo = (id, opts) => photoPage(rooms[id], o, opts);
   const pages = [
-    cover(o), promise(book.facts, o), photo('living', { title: C.LIVING.title, body: C.LIVING.body }), summary(book.facts, o),
+    cover(o), promise(book.facts, o, book), photo('living', { title: C.LIVING.title, body: C.LIVING.body }), contents(book, o), summary(book.facts, o),
     photo(SCENE.morning.photo, { tag: SCENE.morning.tag }), sceneStrip(SCENE.morning, book, o),
     sceneHalf(SCENE.leaving, book, o), sceneHalf(SCENE.movie, book, o),
     sceneHalf(SCENE.night, book, o), triggers(o),
@@ -515,6 +540,10 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
     back(variant, o),
   ].filter(Boolean);
 
+  const chapters = chapterPages(pages);
+  const filled = pages.map(html => html
+    .replace(/<li class="ix" data-ch="([^"]+)">[\s\S]*?<\/li>/g, (li, id) => (chapters[id] ? li.replace(`<span class="cref" data-ch="${id}"></span>`, `<span class="cref">${chapters[id]}</span>`) : '')));
+  pages.splice(0, pages.length, ...filled);
   const pageOf = new Map(pages.flatMap((html, i) => [...html.matchAll(/data-product="([^"]+)"/g)].map(m => [m[1], i + 1])));
   const numbered = pages.map((html, i) => html.replace('<span class="pn"></span>', `<span class="pn">${i + 1}</span>`)
     .replace(/<span class="pref" data-ref="([^"]+)"><\/span>/g, (_, sku) => (pageOf.has(sku) ? `<span class="pref">p. ${pageOf.get(sku)}</span>` : '')));

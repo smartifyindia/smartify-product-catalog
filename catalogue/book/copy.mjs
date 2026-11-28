@@ -6,17 +6,45 @@
 
 export const EDITION = 'Catalogue 2026–27';
 
-export const COVER = { title: ['Your whole home, from the wall,', 'your phone or your voice'], label: `Smartify Home · ${EDITION}` };
+export const COVER = { title: ['Turn your whole home smart,', 'on open standards'], label: `Smartify Home · ${EDITION}` };
 
 export const PROMISE = {
   label: 'Smartify Home',
-  title: 'Your lights, fans, curtains and AC, working together',
-  lede: 'Smartify designs the system for your home. A vetted local partner installs it. Your quote, warranty and support stay with us.',
-  // Each card has a small visual anchor: a room-plate crop, or the works-with logos.
-  cards: [
-    ['Keep your switches in a finished home', 'Your switches stay. A small module goes in the box behind them and makes them smart.', 'switchboard'],
-    ['New or old homes', 'Building now or already living in it. Do some rooms now and add the rest later. New rooms join the same app.', 'foyer'],
-    ['We choose the device for each room, including other brands', 'Works with Alexa, Google Home and Apple Home. Built on Zigbee and Matter, the open standards for home devices.', 'logos'],
+  title: 'Smartify covers the whole home',
+  lede: 'Switches, touch panels, screens, sensors, lighting, curtains, AC and the hub that connects them, designed together for your home.',
+  sub: 'A vetted local partner installs it. Your quote, warranty and support stay with Smartify.',
+  // The ranges across the home: a real render of each, by product name, with a plain line.
+  ranges: [
+    ['TAC', 'TAC 6+', 'Switches, with scene names engraved on the buttons'],
+    ['TOQ', 'TOQ 10T', 'Glass touch panels'],
+    ['Interface', 'Interface 10', 'Wall screens and scene controllers'],
+    ['Layer', 'Layer Relay 1', 'Modules behind the switches you already have'],
+    ['Lume', 'Lume CV RGB+', 'Dimming and LED strip control'],
+    ['Reach', 'Reach IR', 'AC and TV control'],
+    ['Aware', 'Aware Wave Pro', 'Motion, presence, door and vibration sensors'],
+    ['Core', 'Core Matter', 'The hub that connects everything'],
+  ],
+};
+
+// Contents: chapters and the page each starts on, computed from the assembled book (bookHtml).
+export const CONTENTS = {
+  label: 'Contents',
+  title: 'In this catalogue',
+  chapters: [
+    ['scenes', 'Scenes', 'Morning, leaving home, movie night, good night'],
+    ['tac', 'TAC', 'Switches'],
+    ['toq', 'TOQ', 'Glass touch panels'],
+    ['interface', 'Interface', 'Wall screens and scene controllers'],
+    ['layer', 'Layer', 'Keep your switches'],
+    ['lume', 'Dimming and Lume', 'Dimmers and LED strip control'],
+    ['reach', 'Reach', 'AC and TV'],
+    ['aware', 'Aware', 'Sensors'],
+    ['how', 'How it works', 'How the parts connect, and why Zigbee and Matter'],
+    ['core', 'Core', 'The hub'],
+    ['privacy', 'Privacy, what if and warranty', 'Local-only setup, failures and the warranty'],
+    ['specs', 'Specifications', 'Every product, side by side'],
+    ['prices', 'Price list', 'Prices including GST'],
+    ['back', 'Book a consultation', 'Message us on WhatsApp'],
   ],
 };
 
