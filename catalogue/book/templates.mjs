@@ -20,6 +20,8 @@ const fact = (facts, field, label) => {
 };
 const sentence = v => (/[.!?]$/.test(v) ? v : `${v}.`);
 const p = text => (text ? `<p>${esc(text)}</p>` : '');
+/** Escaped text with hyphenated words ("add-on", "5-year") kept on one line. */
+const keep = text => esc(text).replace(/[\w.]+(?:-[\w.]+)+/g, w => `<span class="nw">${w}</span>`);
 
 /** A full-bleed photo page, with a small tag or a card in the corner. */
 export function photoPage(room, o = {}, { tag, title, body, folio = null } = {}) {
@@ -295,22 +297,90 @@ export function coreRange(book, o = {}) {
   });
 }
 
+// --- Open stack, open standards compared, privacy and warranty ---------------------------------
+
+const LOGO_FOR = { Alexa: 'amazonalexa', 'Google Home': 'googlehome', 'Apple Home': 'apple' };
+
+/** What each part does and how it connects. Lume joins the Zigbee column only once its protocol is confirmed as Zigbee. */
+export function openStack(book, o = {}) {
+  const S = C.STACK;
+  const lume = visible([factRow(book.facts, 'lume_protocol', 'Lume')], o.draft)[0];
+  const lumeRow = !lume ? [] : lume.status === 'pending' ? [[S.dg.lume[0], 'Network: Confirming', true]] : /zigbee/i.test(lume.value) ? [S.dg.lume] : [];
+  const logoSrc = Object.fromEntries(Object.entries(LOGO_FOR).map(([name, id]) => [name, asset(o, `logos/${id}.svg`)]));
+  return section('explain stack', `<div class="text"><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2><p class="lede">${esc(S.lede)}</p>
+    <dl class="parts-v">${S.parts.map(([h, t]) => `<div><dt>${esc(h)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl></div>
+  <figure class="drawing card">${D.stackFlow({ ...S.dg, devices: [...S.dg.devices, ...lumeRow] }, logoSrc)}</figure>`, C.SYSTEM.label);
+}
+
+/** Zigbee and Matter next to Wi-Fi cloud panels, from the explainer script. Offline behaviour comes from the facts. */
+export function compare(book, o = {}) {
+  const M = C.COMPARE;
+  const local = factRow(book.facts, 'local_only', 'local');
+  const offline = visible([factRow(book.facts, 'offline', M.offline)], o.draft)[0];
+  const internet = [
+    local && local.status !== 'pending' ? p(sentence(local.value)) : '',
+    offline ? `<p class="sub">${esc(M.offline)}: <span${offline.status === 'pending' ? ' class="pending"' : ''}>${esc(offline.status === 'pending' ? offline.value : sentence(offline.value))}</span></p>` : '',
+  ].join('');
+  const rows = [
+    [M.rows.network[0], p(M.rows.network[1]), M.rows.network[2]],
+    [M.rows.internet[0], internet, M.rows.internet[1]],
+    [M.rows.brands[0], p(M.rows.brands[1]), M.rows.brands[2]],
+  ].map(([k, us, them]) => `<tr><th>${esc(k)}</th><td class="us">${us}</td><td>${p(them)}</td></tr>`).join('')
+    + `<tr class="note"><th></th><td></td><td><p class="caption">${esc(M.note)}</p></td></tr>`;
+  return section('explain compare', `<div class="head2"><div><div class="label">${esc(M.label)}</div><h2>${esc(M.title)}</h2></div><p class="lede">${esc(M.lede)}</p></div>
+  <table class="cmp"><colgroup><col style="width:190px"><col><col></colgroup><thead><tr><th></th><th class="us">${esc(M.head[0])}</th><th>${esc(M.head[1])}</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="choice"><div class="label">${esc(M.choice.label)}</div>${logos(o, ['amazonalexa', 'googlehome', 'apple'])}<p>${esc(M.choice.body)}</p></div>`, M.label);
+}
+
+/** Privacy and the local-only setup. Which hubs, offline behaviour and remote access read "Confirming" until confirmed. */
+export function privacy(book, o = {}) {
+  const R = C.PRIVACY;
+  const F = book.facts;
+  const offline = factRow(F, 'offline', R.rows.offline);
+  const rows = visible([
+    fact(F, 'local_only', R.rows.local), factRow(F, 'local_only_hubs', R.rows.hubs),
+    offline && { ...offline, value: offline.status === 'pending' ? offline.value : sentence(offline.value) }, factRow(F, 'local_only_remote', R.rows.remote),
+  ].filter(Boolean), o.draft);
+  return section('explain privacy', `<div class="text"><div class="label">${esc(R.label)}</div><h2>${esc(R.title)}</h2><p class="lede">${esc(R.lede)}</p>${p(R.body)}
+    ${specList(rows)}</div>
+  <figure class="drawing card">${D.localFlow(R.dg)}</figure>`, R.label);
+}
+
+/** "5 years" from the warranty fact, or null when the fact does not start with a length in years. */
+export const warrantyYears = facts => (facts?.warranty?.status === 'confirmed' ? facts.warranty.value.match(/^(\d+) years?\b\s*(.*)$/) : null);
+
+export function warrantyPage(facts = {}, o = {}) {
+  const W = C.WARRANTY;
+  const m = warrantyYears(facts);
+  if (!m) return '';
+  const ext = visible([fact(facts, 'warranty_extendable', 'ext')], o.draft)[0];
+  const cards = [
+    [W.cards.who[0], { value: W.cards.who[1], status: 'confirmed' }],
+    ...visible([factRow(facts, 'service_turnaround', W.cards.turnaround), factRow(facts, 'spares', W.cards.spares)].filter(Boolean), o.draft).map(r => [r.label, r]),
+  ];
+  return section('warranty', `<div class="text"><div class="label">${esc(W.label)}</div><h2>${keep(W.title(m[1]))}</h2>${ext ? `<p class="lede${ext.status === 'pending' ? ' pending' : ''}">${keep(ext.value)}</p>` : ''}</div>
+  <div class="years"><span class="n">${esc(m[1])} years</span><span class="on">${esc(m[2])}</span></div>
+  <div class="grid-q">${cards.map(([h, r]) => `<div class="card"><h3>${esc(h)}</h3><p class="${r.status === 'pending' ? 'pending' : ''}">${esc(r.value)}</p></div>`).join('')}</div>`, W.label);
+}
+
 // --- Closing ---------------------------------------------------------------
 
 export function whatIf(facts = {}, o = {}) {
   const warranty = factRow(facts, 'warranty', 'warranty');
+  const ext = fact(facts, 'warranty_extendable', 'ext');
+  const extLine = ext && ext.status !== 'pending' ? ` ${sentence(ext.value)}` : '';
   const matter = factRow(facts, 'matter', 'matter');
   const answer = (row, say) => (row ? { status: row.status, value: row.status === 'pending' ? 'Confirming' : say(row.value) } : { status: 'pending', value: 'Confirming' });
   const items = [
     ['The internet goes down', answer(factRow(facts, 'offline'), sentence)],
     ['The hub goes down', answer(factRow(facts, 'hub_offline'), sentence)],
     ['The power goes off', answer(factRow(facts, 'power_cut'), sentence)],
-    ['A device fails', answer(warranty, v => `It is covered by the warranty: ${v}.`)],
+    ['A device fails', answer(warranty, v => `It is covered by the warranty: ${v}.${extLine}`)],
     ['You add rooms later', { status: 'confirmed', value: 'New rooms join the same app.' }],
     ['You want Apple Home', answer(matter, () => 'Your switches and devices stay the same. Apple Home works through Core Matter.')],
   ].filter(([, a]) => a.status !== 'pending' || o.draft);
   return section('whatif', `<div class="label">${esc(C.WHAT_IF.label)}</div><h2>${esc(C.WHAT_IF.title)}</h2>${p(C.WHAT_IF.lede)}
-  <div class="grid-q">${items.map(([q, a]) => `<div class="card"><h3>${esc(q)}</h3><p class="${a.status === 'pending' ? 'pending' : ''}">${esc(a.value)}</p></div>`).join('')}</div>`, C.WHAT_IF.label);
+  <div class="grid-q">${items.map(([q, a]) => `<div class="card"><h3>${esc(q)}</h3><p class="${a.status === 'pending' ? 'pending' : ''}">${keep(a.value)}</p></div>`).join('')}</div>`, C.WHAT_IF.label);
 }
 
 export function howWeWork(o = {}) {
@@ -404,7 +474,7 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
   const photo = (id, opts) => photoPage(rooms[id], o, opts);
   const pages = [
     cover(o), promise(book.facts, o),
-    system(book, o), photo('living', { title: C.LIVING.title, body: C.LIVING.body }),
+    system(book, o), openStack(book, o), compare(book, o), photo('living', { title: C.LIVING.title, body: C.LIVING.body }),
     photo(SCENE.morning.photo, { tag: SCENE.morning.tag }), sceneStrip(SCENE.morning, book, o),
     sceneHalf(SCENE.leaving, book, o), sceneHalf(SCENE.movie, book, o),
     sceneHalf(SCENE.night, book, o), triggers(o),
@@ -416,7 +486,8 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
     reachPage(book, o), ...productPages(book, 'reach', o),
     photo('hallway', { title: C.AWARE.photoTitle, body: C.AWARE.photoBody }), sensors(book, o), sensorPlan(book, o), ...productPages(book, 'aware', o),
     photo('router-shelf', { tag: C.CORE.photoTag }), coreRange(book, o), ...productPages(book, 'core', o),
-    whatIf(book.facts, o), howWeWork(o),
+    photo('bedroom-night', { title: C.PRIVACY.photoTitle, body: C.PRIVACY.photoBody }), privacy(book, o),
+    whatIf(book.facts, o), warrantyPage(book.facts, o), howWeWork(o),
     ...specStrips(book.families.flatMap(f => productsOf(f.groups.flatMap(g => g.skus), book.products)), o),
     ...(variant === 'a' ? priceList(book.families, book.products, o) : []),
     back(variant, o),

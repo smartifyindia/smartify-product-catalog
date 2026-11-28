@@ -36,6 +36,49 @@ export const SYSTEM = {
   worksWithNote: 'Apple Home via Core Matter. The switches and devices stay the same.',
 };
 
+// The open stack: what each part does and how it connects. Lume shows only once its protocol is confirmed (lume_protocol).
+export const STACK = {
+  label: 'The open stack',
+  title: 'How the parts connect',
+  lede: 'Smartify devices talk to Core, the hub, over Zigbee. Core connects them to the app and to your voice assistant.',
+  parts: [
+    ['TAC, TOQ, Layer and Aware', 'Switches, touch panels, modules and sensors. They talk to Core over Zigbee and form their own network, off your Wi-Fi.'],
+    ['Core', 'The hub in your home, wired to your router. It connects your devices to the app, Alexa and Google Home.'],
+    ['Core Matter', 'Core with Matter added. It presents your devices to Apple Home and other Matter apps. Your switches and devices stay the same.'],
+    ['Reach', 'IR blasters for the AC and TV. They use your Wi-Fi and work with Alexa and Google Home.'],
+  ],
+  dg: {
+    devicesLabel: 'Smartify devices',
+    devices: [['TAC', 'Switches'], ['TOQ', 'Touch panels'], ['Layer', 'Behind your switches'], ['Aware', 'Sensors']],
+    lume: ['Lume', 'LED strips'],
+    via: 'Zigbee',
+    hub: ['Core', 'the hub in your home'],
+    outs: ['The app', 'Alexa', 'Google Home'],
+    matterLabel: 'With Core Matter',
+    matterOuts: ['Apple Home', 'Matter apps'],
+    reach: ['Reach', 'IR for AC and TV'],
+    wifi: 'Wi-Fi',
+    router: 'Your Wi-Fi router',
+    reachTo: 'App, Alexa and Google Home',
+  },
+};
+
+// Zigbee and Matter compared with Wi-Fi cloud panels. Every point is from the owner-approved explainer script.
+export const COMPARE = {
+  label: 'Open standards',
+  title: 'Why we build on Zigbee and Matter',
+  lede: 'Compared with Wi-Fi smart panels that run through the maker\'s cloud.',
+  head: ['Zigbee and Matter, in a Smartify home', 'Wi-Fi panels that run through the maker\'s cloud'],
+  rows: {
+    network: ['Your Wi-Fi', 'Zigbee devices form their own network and stay off your Wi-Fi.', 'Every panel joins your Wi-Fi. A full home has many devices, and carrying them all strains the router. Devices can drop off.'],
+    internet: ['The internet', 'They work through the maker\'s cloud. When the internet or the maker\'s app goes away, they stop being smart.'],
+    brands: ['Brands', 'Zigbee and Matter are open standards, like UPI. Many brands make devices for them. If a device fails, you replace that device, not the whole system.', 'Tied to the maker\'s devices, app and cloud.'],
+  },
+  offline: 'Without the internet',
+  note: 'Wi-Fi is fine for a few gadgets, such as a smart plug. For a whole home, we use Zigbee.',
+  choice: { label: 'Works with', body: 'Alexa and Google Home work through Core. Apple Home works through Core Matter. The switches and devices stay the same.' },
+};
+
 export const LIVING = { title: 'Room by room, or the whole home', body: 'Automate the living room now and the bedrooms later. Rooms you add join the same app.' };
 
 // Scenes: what happens, and the products that make it happen (by name; missing products are skipped).
@@ -322,9 +365,34 @@ export const BACK = {
   note: 'Rooms in this catalogue are generated illustrations. The products in them are real product photos.',
 };
 
+// Privacy and local-only. Which hubs, what works offline and remote access stay "Confirming" until the facts are set.
+export const PRIVACY = {
+  photoTitle: 'Automations that run at home',
+  photoBody: 'In a local-only setup, your automations run on the hub in your home.',
+  label: 'Privacy',
+  title: 'Your home\'s data can stay in your home',
+  lede: 'Most Wi-Fi smart panels need the maker\'s cloud to work. A Smartify home doesn\'t have to.',
+  body: 'Your switches and sensors talk to the hub in your home over Zigbee. They do not connect to the internet themselves.',
+  rows: { local: 'Local-only setup', hubs: 'Hubs that support it', offline: 'Without the internet', remote: 'Control from outside the home' },
+  dg: { home: 'Your home', devices: ['Switches and sensors', 'Zigbee, inside the home'], hub: ['Core', 'the hub'], runs: 'Automations run here', cloud: 'Cloud account', link: 'Not needed in a local-only setup' },
+};
+
+// Warranty. The length and the add-on come from facts.json; turnaround and spares stay "Confirming".
+export const WARRANTY = {
+  label: 'Warranty',
+  title: years => `Every Smartify product has a ${years}-year warranty`,
+  cards: {
+    who: ['Who you deal with', 'Your quote, warranty and support stay with Smartify. A vetted local partner installs your system.'],
+    turnaround: 'Service turnaround',
+    spares: 'Spare parts',
+  },
+};
+
 // Confirmed facts reworded to the copy rule. Used only while the fact still reads exactly as below,
 // so a changed fact prints as written rather than silently keeping old wording.
 export const FACT_WORDING = {
   hub_coverage: ['One Core per 1,000 sq ft per floor', 'A Core for every 1,000 sq ft on each floor'],
   matter: ['Devices stay the same; Matter needs Core Matter', 'Devices stay the same. Apple Home and Matter need Core Matter.'],
+  warranty_extendable: ['Extendable with an add-on', 'You can extend it with an add-on.'],
+  local_only: ['A local-only setup is available: automations run on the hub in your home, with no cloud account', 'Available. Automations run on the hub in your home, with no cloud account.'],
 };

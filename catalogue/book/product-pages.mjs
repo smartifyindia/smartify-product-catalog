@@ -70,7 +70,10 @@ const IN_NEEDS = new Set(['Wall box', 'Box modules', 'Neutral']);
 function specStrip(prod, o) {
   const rows = visible(prod.specs, o.draft).filter(r => !IN_NEEDS.has(r.label));
   const rank = r => { const i = SPEC_ORDER.indexOf(r.label); return i === -1 ? SPEC_ORDER.length : i; };
-  const picked = [...rows].sort((a, b) => rank(a) - rank(b)).slice(0, SPEC_MAX);
+  // A short warranty row ("5 years") from the book-wide fact, always kept in the strip.
+  const years = o.facts?.warranty?.status === 'confirmed' ? o.facts.warranty.value.match(/^\d+ years?\b/)?.[0] : null;
+  const warranty = years ? [{ label: P.HEAD.warranty, value: years, status: 'confirmed' }] : [];
+  const picked = [...[...rows].sort((a, b) => rank(a) - rank(b)).slice(0, SPEC_MAX - warranty.length), ...warranty];
   return `<dl class="pp-specs">${picked.map(r => `<div><dt>${esc(r.label)}</dt><dd${r.status === 'pending' ? ' class="pending"' : ''}>${esc(r.status === 'pending' ? r.value : units(r.value))}</dd></div>`).join('')}</dl>`;
 }
 

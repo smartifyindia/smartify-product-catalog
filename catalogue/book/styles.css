@@ -453,3 +453,40 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .pp-ww .caption { font-size: 12px; }
 .pp-ww .pending { font-size: 13px; }
 .product .folio { left: auto !important; right: 88px !important; bottom: 32px; }
+.dg .ghost-node { fill: #fff; stroke: var(--cap); stroke-width: 1.1; stroke-dasharray: 4 3; }
+
+/* The open stack and privacy: text on the left, a drawing on the right */
+.stack .text, .privacy .text { position: absolute; left: 120px; top: 92px; width: 520px; }
+.stack .drawing { left: 690px; right: 90px; top: 120px; height: 640px; }
+.privacy .drawing { left: 720px; right: 100px; top: 150px; height: 560px; }
+dl.parts-v { margin-top: 30px; }
+.parts-v > div { padding: 13px 0; border-top: 1px solid var(--line); }
+.parts-v dt { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.parts-v dd { font-size: 14.5px; line-height: 1.5; margin-top: 3px; }
+.privacy .text > p:not(.lede) { font-size: 16px; margin-top: 16px; }
+.privacy dl.specs > div { grid-template-columns: 200px 1fr; }
+
+/* Zigbee and Matter compared with Wi-Fi cloud panels */
+.nw { white-space: nowrap; }
+table.cmp { width: 100%; border-collapse: collapse; margin-top: 44px; table-layout: fixed; }
+.cmp thead th { text-align: left; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--cap); font-weight: 500; padding: 0 36px 12px 0; border-bottom: 1px solid var(--ink); }
+.cmp thead th.us { color: var(--accent); }
+.cmp tbody th { text-align: left; vertical-align: top; font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; padding: 22px 20px 22px 0; border-bottom: 1px solid var(--line); }
+.cmp td { vertical-align: top; padding: 22px 36px 22px 0; border-bottom: 1px solid var(--line); }
+.cmp td p { font-size: 16.5px; line-height: 1.55; }
+.cmp td.us p { color: var(--ink); }
+.cmp td p.sub { font-size: 14.5px; color: var(--cap); margin-top: 8px; }
+.cmp tr.note th, .cmp tr.note td { border-bottom: 0; padding-top: 14px; }
+.cmp tr.note p.caption { font-size: 13.5px; }
+.compare .choice { position: absolute; left: 120px; right: 120px; bottom: 90px; background: var(--band); border-radius: 12px; padding: 22px 28px; display: grid; grid-template-columns: 130px 420px 1fr; gap: 28px; align-items: center; }
+.compare .choice .logos { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; margin-top: 0; }
+.compare .choice p { font-size: 15px; line-height: 1.5; }
+
+/* Warranty */
+.warranty .text { position: absolute; left: 120px; top: 100px; width: 860px; }
+.warranty .text .lede { margin-top: 18px; }
+.warranty .years { position: absolute; right: 120px; top: 100px; width: 400px; height: 230px; background: var(--band); border-radius: 12px; padding: 30px 32px; display: flex; flex-direction: column; justify-content: flex-end; }
+.warranty .years .n { font-size: 76px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
+.warranty .years .on { font-size: 15px; color: var(--cap); margin-top: 12px; }
+.warranty .grid-q { top: 450px; }
+.warranty .grid-q .card { min-height: 200px; }

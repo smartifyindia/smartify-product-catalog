@@ -75,7 +75,7 @@ test('draft shows Confirming for pending facts; a non-draft build hides them', a
   assert.ok(draft.includes('Confirming'));
   const final = whatIf(book.facts, { draft: false });
   assert.equal(final.includes('The internet goes down'), false);
-  assert.match(final, /5 years on devices/);
+  assert.match(text(final), /5 years on every Smartify product\. You can extend it with an add-on\./);
 });
 
 test('a product with no photo renders a placeholder frame, a photo renders as a file URL', () => {
@@ -105,7 +105,7 @@ test('page flow: four scenes, then TAC before TOQ and the other ranges, then the
   const at = cls => s.findIndex(x => x.startsWith(` ${cls}`));
   const scenes = s.map(x => x.match(/<h2>([^<]+)<\/h2>/)?.[1]).filter(h => ['Good morning', 'Leaving home', 'Movie night', 'Good night'].includes(h));
   assert.deepEqual(scenes, ['Good morning', 'Leaving home', 'Movie night', 'Good night']);
-  const order = ['cover', 'open', 'system', 'scene-strip', 'range-open', 'product fam-tac', 'range toq', 'product fam-toq', 'range-wide', 'product fam-interface', 'explain layer-how', 'explain layer-pick', 'explain dimming', 'explain strips', 'light', 'explain sensors', 'explain sensor-plan', 'range core', 'whatif', 'steps', 'specs-page', 'prices', 'back'];
+  const order = ['cover', 'open', 'system', 'explain stack', 'explain compare', 'scene-strip', 'range-open', 'product fam-tac', 'range toq', 'product fam-toq', 'range-wide', 'product fam-interface', 'explain layer-how', 'explain layer-pick', 'explain dimming', 'explain strips', 'light', 'explain sensors', 'explain sensor-plan', 'range core', 'explain privacy', 'whatif', 'warranty', 'steps', 'specs-page', 'prices', 'back'];
   const idx = order.map(at);
   for (const [i, n] of idx.entries()) assert.ok(n >= 0, `${order[i]} is in the book`);
   for (let i = 1; i < idx.length; i++) assert.ok(idx[i] > idx[i - 1], `${order[i]} comes after ${order[i - 1]}`);
@@ -122,7 +122,7 @@ test('hidden hardware (Layer, Lume, Core) only appears small: never in a product
 });
 
 const BANNED = [/\bzero\b/i, /\bone\b/i, /\btwo\b/i, /\bthree\b/i, /\bsingle\b/i, /all-in-one/i, /seamless/i, /effortless/i, /magical/i,
-  /smart haven/i, /designed around/i, /already knows/i, /straight answers/i, /start with one room/i, /!/, /\?/];
+  /smart haven/i, /superior/i, /\bbest\b/i, /designed around/i, /already knows/i, /straight answers/i, /start with one room/i, /!/, /\?/];
 const strings = v => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 
 test('every copy string follows the owner rule: no counting words, slogans, fluff, questions or exclamations', async () => {
@@ -379,4 +379,74 @@ test('a 0–10 V controller shows its signal as Output, not Load', async () => {
   const x = [...book.products.values()].find(p => p.name === 'Layer Dimmer Analog');
   assert.equal(x.specs.some(r => r.label === 'Load'), false);
   assert.ok(x.specs.some(r => r.label === 'Output' && /control signal/.test(r.value)));
+});
+
+// --- Task 8e: open stack, Zigbee and Matter vs Wi-Fi cloud panels, privacy, warranty --------------------
+
+const pageOf = (html, cls) => sections(html).find(x => x.startsWith(` ${cls}"`) || x.startsWith(` ${cls} `)) ?? '';
+
+test('the book carries the open stack, the comparison, privacy (with its photo) and warranty pages', async () => {
+  for (const variant of ['a', 'b']) {
+    const html = await fullBook(variant);
+    const stack = pageOf(html, 'explain stack');
+    assert.match(stack, /<svg class="dg/);
+    for (const s of ['TAC', 'TOQ', 'Layer', 'Aware', 'Zigbee', 'Core', 'Alexa', 'Google Home', 'Apple Home', 'Matter apps', 'Reach', 'Wi-Fi']) assert.ok(text(stack).includes(s), `stack: ${s}`);
+    assert.match(text(stack), /Apple Home and other Matter apps\. Your switches and devices stay the same/);
+    const cmp = pageOf(html, 'explain compare');
+    assert.equal((cmp.split('<tbody>')[1].match(/<tr><th>/g) ?? []).length, 3);
+    for (const s of ['Why we build on Zigbee and Matter', 'stay off your Wi-Fi', 'strains the router', 'stop being smart', 'open standards, like UPI', 'Apple Home works through Core Matter']) assert.ok(text(cmp).includes(s), `compare: ${s}`);
+    const priv = pageOf(html, 'explain privacy');
+    assert.match(priv, /<svg class="dg/);
+    assert.match(text(priv), /A Smartify home doesn't have to\./);
+    const s = sections(html);
+    assert.match(s[s.indexOf(priv) - 1], /^ photo[\s\S]*bedroom-night\.jpg/);
+    assert.match(text(pageOf(html, 'warranty')), /Every Smartify product has a 5-year warranty/);
+  }
+});
+
+test('warranty wording comes from facts.json: proof line, warranty page, what-if and product pages', async () => {
+  const book = await realBook();
+  assert.equal(book.facts.warranty.value, '5 years on every Smartify product');
+  const facts = { ...book.facts, warranty: { value: '7 years on every Smartify product', status: 'confirmed' }, warranty_extendable: { value: 'Extendable with an add-on', status: 'confirmed' } };
+  const html = bookHtml({ ...book, facts }, { variant: 'b', draft: true, rooms: await loadRooms(ROOMS), finishes: await finishes() });
+  const body = text(html);
+  assert.match(text(pageOf(html, 'open')), /Warranty: 7 years on every Smartify product/);
+  assert.match(text(pageOf(html, 'warranty')), /Every Smartify product has a 7-year warranty You can extend it with an add-on\. 7 years on every Smartify product/);
+  assert.match(text(pageOf(html, 'whatif')), /It is covered by the warranty: 7 years on every Smartify product\. You can extend it with an add-on\./);
+  const product = sections(html).find(x => x.startsWith(' product'));
+  assert.match(text(product), /Warranty 7 years/);
+  assert.equal(/5 years|5-year/.test(body), false);
+  const none = bookHtml({ ...book, facts: { ...book.facts, warranty: undefined } }, { variant: 'b', draft: true, rooms: await loadRooms(ROOMS) });
+  assert.equal(pageOf(none, 'warranty'), '');
+  assert.equal(/Warranty/.test(text(sections(none).find(x => x.startsWith(' product')))), false);
+});
+
+test('no competitor brand names anywhere in the rendered A and B books', async () => {
+  const brands = ['Aqara', 'Tuya', 'Sonoff', 'Wipro', 'Havells', 'Legrand', 'Schneider', 'Philips Hue', 'Keus'];
+  for (const variant of ['a', 'b']) for (const draft of [true, false]) {
+    const body = text(await fullBook(variant, draft));
+    for (const b of brands) assert.equal(body.toLowerCase().includes(b.toLowerCase()), false, `${b} in ${variant}`);
+  }
+});
+
+test('local-only, service and Lume mechanics read Confirming in drafts, block --final, and leave final pages', async () => {
+  const book = await realBook();
+  for (const f of ['local_only_hubs', 'local_only_remote', 'service_turnaround', 'spares', 'lume_protocol', 'offline', 'hub_offline'])
+    assert.ok(book.pending.some(p => p.sku === '*' && p.field === f), `${f} blocks a final build`);
+  for (const f of ['warranty', 'warranty_extendable', 'local_only']) assert.equal(book.facts[f].status, 'confirmed', f);
+  const draft = await fullBook('b', true);
+  const priv = text(pageOf(draft, 'explain privacy'));
+  for (const s of ['Local-only setup Available. Automations run on the hub in your home, with no cloud account.', 'Hubs that support it Confirming', 'Without the internet Confirming', 'Control from outside the home Confirming'])
+    assert.ok(priv.includes(s), s);
+  assert.match(text(pageOf(draft, 'explain compare')), /Without the internet: Confirming/);
+  assert.match(text(pageOf(draft, 'warranty')), /Service turnaround Confirming Spare parts Confirming/);
+  assert.match(text(pageOf(draft, 'explain stack')), /Lume LED strips|Lume Network: Confirming/);
+  const final = await fullBook('b', false);
+  for (const cls of ['explain stack', 'explain compare', 'explain privacy', 'warranty']) {
+    const body = text(pageOf(final, cls));
+    assert.ok(body.length > 100, `${cls} prints in a final build`);
+    assert.equal(body.includes('Confirming'), false, cls);
+  }
+  assert.equal(text(pageOf(final, 'explain stack')).includes('Lume'), false);
+  assert.match(text(pageOf(final, 'explain privacy')), /Local-only setup Available/);
 });

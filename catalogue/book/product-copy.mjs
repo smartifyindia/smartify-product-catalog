@@ -28,7 +28,7 @@ export const ORDER = {
   core: ['Core LAN', 'Core Matter', 'Convergia', 'Core VRV', 'Core DALI'],
 };
 
-export const HEAD = { how: 'How it works', goodFor: 'Good for', need: 'You need', worksWith: 'Works with', finishes: 'Finishes' };
+export const HEAD = { how: 'How it works', goodFor: 'Good for', need: 'You need', worksWith: 'Works with', finishes: 'Finishes', warranty: 'Warranty' };
 export const FINISH_LINE = { tac: 'Shown in White, Grey and Gold.', toq: 'Glass in White or Black. Frame in Silver, Gold or Black.', combos: 'Combinations' };
 export const APPLE_NOTE = 'Apple Home via Core Matter.';
 export const APPLE_THROUGH = 'Apple Home works through Core Matter.';

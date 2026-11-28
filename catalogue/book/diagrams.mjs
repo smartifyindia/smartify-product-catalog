@@ -463,3 +463,56 @@ export function outputsMini({ outs, to }) {
   const lines = outs.map((o, i) => `<path d="M42 ${cy} C70 ${cy} 70 ${ys[i]} 110 ${ys[i]} H170" class="wire on"/>${t(174, ys[i] + 4, o, 'a')}`).join('');
   return svg(230, H, `<rect x="4" y="${cy - 14}" width="38" height="28" rx="5" class="hl"/>${lines}${t(4, H - 4, `To: ${to}`, '')}`);
 }
+
+// --- Book-wide drawings: the open stack and the local-only home ---------------------------------
+
+/** A small mark before a name on the right of the stack drawing: a logo image when there is one, else a phone or a dot. */
+const mark = (x, y, src, phone) => (src ? `<image href="${esc(src)}" x="${x - 9}" y="${y - 9}" width="18" height="18" opacity=".8"/>`
+  : phone ? ICON.phone(x, y) : `<circle cx="${x}" cy="${y}" r="4" class="ink"/>`);
+
+/**
+ * The open stack: Smartify devices talk Zigbee to Core; Core reaches the app, Alexa and Google Home; Core Matter adds
+ * Apple Home and Matter apps; Reach uses Wi-Fi. `logos` maps an output name to a logo URL.
+ */
+export function stackFlow(d, logos = {}) {
+  const Wd = 800, n = d.devices.length, gap = 62, top = 44;
+  const cy = top + (n * gap - 12) / 2;
+  const devs = d.devices.map(([name, sub, pending], i) => {
+    const y = top + i * gap;
+    return `${box(20, y, 172, 50, [name, sub], pending ? 'ghost-node' : 'node')}${dashed(192, y + 25, 318, cy)}`;
+  }).join('');
+  const out = (name, y, cls) => `<path d="M480 ${cy} H540 V${y} H${592 - 6}" class="${cls}"/>${tip(592, y, cls)}${mark(612, y, logos[name], name === d.outs[0])}${t(632, y + 4.5, name, 'b')}`;
+  const ysA = d.outs.map((_, i) => cy - 96 + i * 44);
+  const ysB = d.matterOuts.map((_, i) => cy + 70 + i * 40);
+  const ry = cy + n * gap / 2 + 96;
+  return svg(Wd, ry + 60, `
+  ${t(20, 22, d.devicesLabel, 'm')}
+  ${devs}${t(255, 32, d.via, 'a', 'middle')}
+  ${box(318, cy - 36, 162, 72, d.hub, 'hl')}
+  ${ysA.map((y, i) => out(d.outs[i], y, 'wire')).join('')}
+  ${t(632, ysB[0] - 26, d.matterLabel, 'a')}
+  ${ysB.map((y, i) => out(d.matterOuts[i], y, 'wire on')).join('')}
+  <path d="M20 ${ry - 44} H${Wd}" class="ghost"/>
+  ${box(20, ry - 25, 172, 50, d.reach)}
+  <path d="M192 ${ry} H${336 - 6}" class="wire"/>${tip(336, ry)}${t(262, ry - 10, d.wifi, 'b', 'middle')}
+  ${ICON.router(370, ry)}${t(370, ry + 34, d.router, '', 'middle')}
+  <path d="M400 ${ry} H${592 - 6}" class="wire"/>${tip(592, ry)}${t(612, ry + 4.5, d.reachTo, 'b')}`);
+}
+
+/** Local-only: devices and the hub inside the home; the cloud account outside, not needed. */
+export function localFlow(d) {
+  const cloud = (x, y) => `<path d="M${x - 34} ${y + 14} a14 14 0 0 1 2 -28 a20 20 0 0 1 38 -8 a16 16 0 0 1 28 14 a11 11 0 0 1 -2 22 Z" class="ink"/>`;
+  return svg(720, 440, `
+  <path d="M20 430 V150 L250 40 L480 150 V430 Z" class="plate"/>
+  ${t(44, 414, d.home.toUpperCase(), 'm')}
+  ${ICON.plate(84, 222)}${ICON.sensor(84, 292)}
+  ${pair(60, 340, d.devices)}
+  ${dashed(102, 222, 270, 255)}${dashed(100, 292, 270, 265)}
+  ${box(270, 228, 150, 64, d.hub, 'hl')}
+  ${t(345, 316, d.runs, 'a', 'middle')}
+  <path d="M420 260 H${590}" class="ln dash"/>
+  <path d="M498 252 l16 16 M514 252 l-16 16" class="ln"/>
+  ${cloud(618, 262)}
+  ${t(618, 300, d.cloud, 'b', 'middle')}
+  ${t(618, 318, d.link, '', 'middle')}`);
+}
