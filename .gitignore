@@ -17,3 +17,7 @@ checksums.txt
 catalogue/dist/
 catalogue/.verify/
 dist/
+
+# Catalogue book: downloaded photo and font caches
+catalogue/.photos/
+catalogue/.fonts/

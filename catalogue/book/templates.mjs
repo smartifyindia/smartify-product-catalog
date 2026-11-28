@@ -1,0 +1,445 @@
+// Page templates for the customer catalogue, a magazine in the Smartify Pro look. Every page function returns
+// one `<section class="page ...">` string. Prose lives in copy.mjs; product text comes from the book model.
+import { readFileSync } from 'node:fs';
+import { esc, asset, section, mark, roomSrc, shot, visible, specRow, specList, factRow, specOf, productsOf, named, unique, units, logos, pageRef, rangeIndex } from './ui.mjs';
+import * as C from './copy.mjs';
+import * as D from './diagrams.mjs';
+import { productPages, rangeProducts } from './product-pages.mjs';
+
+export { esc } from './ui.mjs';
+
+const STYLES = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';
+const WHATSAPP = 'https://wa.me/917949121212?text=';
+
+/** A book-wide fact row, in the copy rule's wording when the fact still reads as expected. */
+const fact = (facts, field, label) => {
+  const row = factRow(facts, field, label);
+  const [was, now] = C.FACT_WORDING[field] ?? [];
+  return row && row.status !== 'pending' && row.value === was ? { ...row, value: now } : row;
+};
+const sentence = v => (/[.!?]$/.test(v) ? v : `${v}.`);
+const p = text => (text ? `<p>${esc(text)}</p>` : '');
+
+/** A full-bleed photo page, with a small tag or a card in the corner. */
+export function photoPage(room, o = {}, { tag, title, body, folio = null } = {}) {
+  const src = roomSrc(room, o);
+  if (!src) return '';
+  const caption = title
+    ? `<div class="photo-card card"><h3>${esc(title)}</h3>${p(body)}</div>`
+    : tag ? `<div class="photo-tag">${esc(tag)}</div>` : '';
+  return section('photo', `<img class="bleed" src="${esc(src)}" alt="">\n  ${caption}`, folio);
+}
+
+/** Hidden hardware: small renders in a quiet grid, never a hero. */
+function quietGrid(items, o, label, cols = 4) {
+  const cells = items.map(([prod, line]) => (prod ? `<figure class="qc">${shot(prod)}<figcaption><b>${esc(prod.name)}</b><span>${esc(line ?? '')}</span>${pageRef(prod.sku)}</figcaption></figure>` : ''));
+  return `<div class="quiet"><div class="label">${esc(label)}</div><div class="qgrid c${cols}">${cells.join('')}</div></div>`;
+}
+
+// --- Opening ---------------------------------------------------------------
+
+export function cover(o = {}) {
+  const src = roomSrc(o.rooms?.cover, o);
+  return section('cover', `${src ? `<img class="bleed" src="${esc(src)}" alt="">` : ''}
+  ${mark(o)}
+  <div class="title"><h1>${C.COVER.title.map(esc).join('<br>')}</h1><div class="label">${esc(C.COVER.label)}</div></div>`, null);
+}
+
+export function promise(facts = {}, o = {}) {
+  const warranty = visible([factRow(facts, 'warranty', 'Warranty')], o.draft)[0];
+  const figures = visible(['founded', 'homes', 'cities', 'google_rating'].map(f => factRow(facts, f, f)), o.draft).map(r => r.value);
+  const proof = [...figures, warranty && `Warranty: ${warranty.value}`].filter(Boolean);
+  return section('open', `<div class="label">${esc(C.PROMISE.label)}</div>
+  <h2>${esc(C.PROMISE.title)}</h2>
+  <p class="lede">${esc(C.PROMISE.lede)}</p>
+  <div class="cards3">${C.PROMISE.cards.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>
+  <div class="proof">${proof.map((x, i) => (i === 0 ? `<b>${esc(x)}</b>` : esc(x))).join(' &nbsp;·&nbsp; ')}</div>`, C.PROMISE.label);
+}
+
+const ICONS = {
+  wall: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><rect x="9" y="7" width="6" height="10" rx=".8"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>',
+  voice: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sensor: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>',
+};
+const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;
+
+export function system(book, o = {}) {
+  const [tac, wave, contact, core] = ['TAC 1', 'Aware Wave', 'Aware Contact', 'Core Matter'].map(n => named(book, [n])[0]);
+  const art = [
+    [tac, wave, contact].filter(Boolean).map(x => shot(x, 'art-i')).join(''),
+    core ? shot(core, 'art-i hub') : '',
+    ['wall', 'phone', 'voice', 'clock'].map(icon).join(''),
+  ];
+  return section('system', `<div class="intro"><div><div class="label">${esc(C.SYSTEM.label)}</div><h2>${esc(C.SYSTEM.title)}</h2></div>${p(C.SYSTEM.intro)}</div>
+  <div class="parts">${C.SYSTEM.parts.map(([h, t], i) => `<div class="part card"><div class="art">${art[i]}</div><h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>
+  <div class="upi"><div><div class="label">${esc(C.SYSTEM.open.label)}</div><h3>${esc(C.SYSTEM.open.title)}</h3>${p(C.SYSTEM.open.body)}</div>
+    <div class="ww card"><div class="label">Works with</div>${logos(o)}<div class="caption">${esc(C.SYSTEM.worksWithNote)}</div></div></div>`, C.SYSTEM.label);
+}
+
+// --- Scenes ----------------------------------------------------------------
+
+function happens(rows) {
+  return `<ul class="happens card">${rows.map(([k, v]) => `<li><span>${esc(k)}</span>${esc(v)}</li>`).join('')}</ul>`;
+}
+
+function usedIn(scene, book, o) {
+  const rows = scene.used.map(([n, line]) => [named(book, [n])[0], line]).filter(([x]) => x);
+  if (!rows.length) return '';
+  return `<div class="used"><div class="label">In this scene</div><div class="row">${rows.map(([x, line]) => `<div class="card">${shot(x, 'tiny')}<div><div class="n">${esc(x.name)}</div><div class="d">${esc(line)}</div></div></div>`).join('')}</div></div>`;
+}
+
+/** Good morning: a strip photo across the top, the scene below. */
+export function sceneStrip(scene, book, o = {}) {
+  const strip = roomSrc(o.rooms?.[scene.strip], o);
+  return section('scene-strip', `${strip ? `<img class="strip" src="${esc(strip)}" alt="">` : ''}
+  <div class="body"><div><div class="label">Scene</div><h2>${esc(scene.title)}</h2><p class="trigger">${esc(scene.trigger)}</p></div>${happens(scene.happens)}</div>
+  ${usedIn(scene, book, o)}`, 'Scenes');
+}
+
+/** A scene on one page: the room on the left half, what happens on the right. */
+export function sceneHalf(scene, book, o = {}) {
+  const src = roomSrc(o.rooms?.[scene.photo], o, true);
+  return section('scene-half', `${src ? `<img class="half" src="${esc(src)}" alt="">` : ''}
+  <div class="side"><div class="label">Scene</div><h2>${esc(scene.title)}</h2><p class="trigger">${esc(scene.trigger)}</p>${happens(scene.happens)}${usedIn(scene, book, o)}</div>`, 'Scenes');
+}
+
+export function triggers(o = {}) {
+  return section('triggers', `<div class="label">${esc(C.TRIGGERS.label)}</div><h2>${esc(C.TRIGGERS.title)}</h2>${p(C.TRIGGERS.body)}
+  <div class="ways">${C.TRIGGERS.ways.map(([id, h, t]) => `<div class="card">${icon(id)}<h3>${esc(h)}</h3>${p(t)}</div>`).join('')}</div>`, 'Scenes');
+}
+
+// --- Ranges ----------------------------------------------------------------
+
+export function tacOpener(book, o = {}) {
+  const tiles = C.TAC.finishTiles.map(([id, name, on]) => {
+    const src = roomSrc(o.rooms?.[id], o);
+    return src ? `<figure><img src="${esc(src)}" alt=""><figcaption>${esc(name)}<small>${esc(on)}</small></figcaption></figure>` : '';
+  }).join('');
+  const note = o.finishes?.tac?.status === 'pending' && o.draft ? '<p class="finish-note">More finishes: <span class="pending">Confirming</span></p>' : '';
+  const detail = asset(o, 'details/tac-engraved.jpg');
+  return section('range-open', `<div class="label">${esc(C.TAC.label)}</div>
+  <h2 class="name">TAC</h2>
+  <p class="lede">${esc(C.TAC.lede)}</p>
+  <div class="cols">${C.TAC.cols.map(p).join('')}</div>
+  <div class="lineup">${tiles}${note}</div>
+  ${detail ? `<figure class="detail card"><img src="${esc(detail)}" alt=""><figcaption class="caption">${esc(C.TAC.detail)}</figcaption></figure>` : ''}
+  ${rangeIndex(rangeProducts(book, 'tac').map(x => [x, C.TAC.index[x.name]]), o, 2, C.TAC.indexLabel)}`, 'TAC');
+}
+
+/** A range page: text on the left, the products on the right. */
+function rangePage(cls, { label, name, lede, cols, extra = '', right, folio }) {
+  return section(`range ${cls}`, `<div class="text"><div class="label">${esc(label)}</div><h2 class="name">${esc(name)}</h2><p class="lede">${esc(lede)}</p><div class="cols">${cols.map(p).join('')}</div>${extra}</div>
+  <div class="right">${right}</div>`, folio);
+}
+
+const familyProducts = (book, id) => {
+  const f = book.families.find(x => x.id === id);
+  return f ? productsOf(f.groups.flatMap(g => g.skus), book.products) : [];
+};
+const useFor = x => x?.useFor ?? '';
+
+function channelsLine(x) {
+  const ch = specOf(x, 'Channels');
+  const box = specOf(x, 'Box modules');
+  return [ch && ch.status !== 'pending' && `${ch.value} ${/^1\b/.test(ch.value) ? 'channel' : 'channels'}`, box && box.status !== 'pending' && `${box.value} box`].filter(Boolean).join(' · ');
+}
+
+export function toqRange(book, o = {}) {
+  const finishNote = o.finishes?.toq?.status === 'pending' && o.draft ? ' Combinations: <span class="pending">Confirming</span>' : '';
+  return rangePage('toq', {
+    label: C.TOQ.label, name: 'TOQ', lede: C.TOQ.lede, cols: C.TOQ.cols, folio: 'TOQ',
+    extra: `<p class="finish-note">${esc(C.TOQ.finishes)}${finishNote}</p>`,
+    right: rangeIndex(rangeProducts(book, 'toq').map(x => [x, channelsLine(x)]), o, 3, C.TOQ.indexLabel),
+  });
+}
+
+export function interfaceRange(book, o = {}) {
+  const items = rangeProducts(book, 'interface').map(x => [x, C.INTERFACE.index[x.name]]);
+  return section('range-wide', `<div class="label">${esc(C.INTERFACE.label)}</div><h2 class="name">Interface</h2><p class="lede">${esc(C.INTERFACE.lede)}</p>
+  <div class="cols">${C.INTERFACE.cols.map(p).join('')}</div>
+  <div class="idx-wide">${rangeIndex(items, o, 3, C.INTERFACE.indexLabel)}</div>`, 'Interface');
+}
+
+/** Neutral wire for a group: pending if any product is still pending, else the shared value. */
+function neutralRow(items) {
+  const rows = items.map(x => specOf(x, 'Neutral')).filter(Boolean);
+  if (!rows.length) return null;
+  if (rows.some(r => r.status === 'pending')) return { label: 'Neutral wire', value: 'Confirming', status: 'pending' };
+  const values = unique(rows.map(r => r.value));
+  return values.length === 1 ? { label: 'Neutral wire', value: values[0], status: 'confirmed' } : null;
+}
+
+// --- Explainers: retrofit, dimming and strips, sensors ------------------------
+
+/** A product's spec value for print, or null when a final build must leave it out. */
+const specValue = (prod, label, o) => {
+  const row = visible([specOf(prod, label)], o.draft)[0];
+  return row ? { value: row.status === 'pending' ? row.value : units(row.value), pending: row.status === 'pending' } : null;
+};
+const cell = v => (v ? `<span${v.pending ? ' class="pending"' : ''}>${esc(v.value)}</span>` : '');
+const named1 = (book, n) => named(book, [n])[0];
+
+export function layerHow(book, o = {}) {
+  const L = C.LAYER;
+  return section('explain layer-how', `<div class="text"><div class="label">${esc(L.label)}</div><h2>${esc(L.title)}</h2><p class="lede">${esc(L.lede)}</p>
+    <ol class="steps-v">${L.steps.map(([h, t]) => `<li><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>
+    <p class="note">${esc(L.note)}</p></div>
+  <figure class="drawing card">${D.cutaway(L.diagram)}</figure>`, 'Layer');
+}
+
+export function layerPick(book, o = {}) {
+  const P = C.LAYER.pick;
+  const rows = P.rows.map(([job, name, note]) => {
+    const x = named1(book, name);
+    if (!x) return '';
+    return `<tr><td class="job">${esc(job)}</td><td class="mod"><div class="modc">${shot(x, 'thumb')}<b>${esc(x.name)}</b>${pageRef(x.sku)}</div></td><td>${cell(specValue(x, 'Load', o) ?? specValue(x, 'Output', o))}</td><td>${cell(specValue(x, 'Size', o))}</td><td class="note">${esc(note)}</td></tr>`;
+  }).join('');
+  const layer = familyProducts(book, 'layer');
+  const depth = visible([factRow(book.facts, 'layer_box_depth', P.check.depth)], o.draft);
+  const neutral = visible([neutralRow(layer)], o.draft)[0];
+  const checks = [
+    `<div><h3>${esc(P.check.dimmable[0])}</h3>${p(P.check.dimmable[1])}</div>`,
+    `<div><h3>${esc(P.check.room[0])}</h3>${p(P.check.room[1])}${specList(depth, 'mini')}</div>`,
+    neutral ? `<div><h3>${esc(P.check.neutral)}</h3><p class="${neutral.status === 'pending' ? 'pending' : ''}">${esc(neutral.value)}</p></div>` : '',
+  ].filter(Boolean);
+  return section('explain layer-pick', `<div class="label">${esc(P.label)}</div><h2>${esc(P.title)}</h2>${p(P.body)}
+  <table class="pick"><thead><tr>${P.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+  <div class="check"><div class="label">${esc(P.check.label)}</div><div class="c${checks.length}">${checks.join('')}</div></div>`, 'Layer');
+}
+
+export function dimming(book, o = {}) {
+  const M = C.DIMMING;
+  const rows = M.kinds.map(k => `<div class="kind card"><div class="kt"><h3>${esc(k.title)}</h3><p class="what">${esc(k.what)}</p><p class="ctl">${esc(k.controller)}</p></div>${D.dimChain(k, M.app)}</div>`).join('');
+  return section('explain dimming', `<div class="head2"><div><div class="label">${esc(M.label)}</div><h2>${esc(M.title)}</h2></div><p class="lede">${esc(M.lede)}</p></div>
+  <div class="kinds">${rows}</div>
+  <p class="caption foot">${esc(M.appNote)}</p>`, 'Dimming');
+}
+
+export function lumeStrips(book, o = {}) {
+  const L = C.LUME;
+  const cells = L.items.map(([name, kind, line]) => {
+    const x = named1(book, name);
+    if (!x) return '';
+    const rows = [['Channels', specValue(x, 'Channels', o)], ['Output per channel', specValue(x, 'Load', o)], ['Max strip length', specValue(x, 'Max strip length', o)]]
+      .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${v.pending ? ' class="pending"' : ''}>${esc(v.value)}</dd></div>`).join('');
+    return `<figure class="lc">${shot(x)}<figcaption><b>${esc(x.name)}</b>${pageRef(x.sku)}<span class="for">${esc(kind)}</span>${p(line)}<div class="outs">${D.outputsMini(L.outputs[name])}</div><dl class="mini">${rows}</dl></figcaption></figure>`;
+  }).join('');
+  return section('explain strips', `<div class="text"><div class="label">${esc(L.label)}</div><h2>${esc(L.title)}</h2><p class="lede">${esc(L.lede)}</p></div>
+  <div class="quiet lume"><div class="label">${esc(L.gridLabel)}</div><div class="lcells">${cells}</div></div>
+  <div class="ask card"><div class="label">${esc(L.ask.label)}</div>${L.ask.items.map(([q, a]) => `<div class="qa"><h3>${esc(q)}</h3>${p(a)}</div>`).join('')}<p class="caption">${esc(L.dali)}</p></div>`, 'Lume');
+}
+
+export function reachPage(book, o = {}) {
+  const R = C.REACH;
+  const reach = rangeProducts(book, 'reach').map(x => [x, useFor(x)]);
+  const half = roomSrc(o.rooms?.['media-room'], o, true);
+  return section('light', `<div class="side"><div class="label">${esc(R.label)}</div><h2 class="name">${esc(R.title)}</h2><p class="lede">${esc(R.lede)}</p>
+    ${quietGrid(reach, o, R.reachLabel, 3)}
+    <p class="caption">${esc(R.reachNote)}</p></div>
+  ${half ? `<img class="half" src="${esc(half)}" alt=""><div class="photo-tag">${esc(R.photoTag)}</div>` : ''}`, 'Reach');
+}
+
+export function sensors(book, o = {}) {
+  const A = C.AWARE;
+  const cards = A.types.map(ty => {
+    const prods = ty.products.map(n => named1(book, n)).filter(Boolean);
+    if (!prods.length) return '';
+    const first = prods[0];
+    const range = specValue(first, 'Range', o);
+    const angle = specValue(first, 'Angle', o);
+    const battery = specValue(first, 'Battery', o);
+    const mount = specValue(first, 'Installation', o);
+    const rows = [
+      ty.id === 'motion' && range && ['Range', { value: [range.value, angle?.value].filter(Boolean).join(', '), pending: range.pending }],
+      ty.power && ['Power', { value: [ty.power, battery?.value].filter(Boolean).join(', ') }],
+      ty.id !== 'presence' && mount && ['Mounts', mount],
+      ['Good for', { value: ty.where }],
+      ty.limit && ['Limit', { value: ty.limit }],
+    ].filter(Boolean).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${v.pending ? ' class="pending"' : ''}>${esc(v.value)}</dd></div>`).join('');
+    const variants = (ty.variants ?? []).map(([n, line]) => {
+      const x = named1(book, n);
+      const r = x && specValue(x, 'Range', o);
+      return x ? `<li><b>${esc(n)}</b> ${esc(line)}${r ? ` Range ${esc(r.value)}.` : ''}</li>` : '';
+    }).join('');
+    const uses = (ty.uses ?? []).map(u => `<li>${esc(u)}</li>`).join('');
+    return `<div class="sense card"><div class="sh">${prods.map(x => shot(x, 'sensor')).join('')}</div>
+      <div class="how">${esc(ty.how)}</div><h3>${esc(ty.kind)}</h3><div class="names">${prods.map(x => `${esc(x.name)} ${pageRef(x.sku)}`).join(' · ')}</div>${p(ty.body)}
+      ${variants ? `<ul class="vars">${variants}</ul>` : ''}${uses ? `<ul class="vars">${uses}</ul>` : ''}<dl class="mini">${rows}</dl></div>`;
+  }).join('');
+  return section('explain sensors', `<div class="head2"><div><div class="label">${esc(A.label)}</div><h2>${esc(A.title)}</h2></div><div><p class="lede">${esc(A.lede)}</p><p class="hubnote">${esc(A.hub)}</p></div></div>
+  <div class="senses">${cards}</div>`, 'Aware');
+}
+
+export function sensorPlan(book, o = {}) {
+  const P = C.AWARE.plan;
+  const spots = P.spots.filter(([, , , name]) => named1(book, name));
+  const key = spots.map(([, mark, where, name, line], i) => `<li><span class="num">${i + 1}</span>${D.markIcon(mark)}<div><b>${esc(where)}</b><span class="nm">${esc(name)}</span>${p(line)}</div></li>`).join('');
+  return section('explain sensor-plan', `<figure class="plan-fig">${D.floorPlan(P.rooms, spots)}</figure>
+  <div class="side"><div class="label">${esc(P.label)}</div><h2>${esc(P.title)}</h2>${p(P.lede)}<ol class="key">${key}</ol></div>`, 'Aware');
+}
+
+export function coreRange(book, o = {}) {
+  const items = rangeProducts(book, 'core').map(x => [x, useFor(x) === 'Connecting every Smartify device' ? '' : useFor(x)]);
+  const rows = visible([
+    fact(book.facts, 'protocol', 'Network'), fact(book.facts, 'hub_coverage', 'Coverage'),
+    fact(book.facts, 'core_matter_devices', 'Core Matter'), fact(book.facts, 'matter', 'Apple Home'),
+  ].filter(Boolean), o.draft);
+  const lines = { 'Core Matter': 'Wired hub. Apple Home works through it', 'Core LAN': 'Wired hub', Convergia: 'A pre-configured hub appliance' };
+  return rangePage('core', {
+    label: C.CORE.label, name: C.CORE.title, lede: C.CORE.lede, cols: C.CORE.cols, folio: 'Core',
+    extra: `<div class="ww"><div class="label">Works with</div>${logos(o)}</div>`,
+    right: `${specList(rows)}${quietGrid(items.map(([x, l]) => [x, lines[x.name] ?? l]), o, C.CORE.gridLabel, 3)}`,
+  });
+}
+
+// --- Closing ---------------------------------------------------------------
+
+export function whatIf(facts = {}, o = {}) {
+  const warranty = factRow(facts, 'warranty', 'warranty');
+  const matter = factRow(facts, 'matter', 'matter');
+  const answer = (row, say) => (row ? { status: row.status, value: row.status === 'pending' ? 'Confirming' : say(row.value) } : { status: 'pending', value: 'Confirming' });
+  const items = [
+    ['The internet goes down', answer(factRow(facts, 'offline'), sentence)],
+    ['The hub goes down', answer(factRow(facts, 'hub_offline'), sentence)],
+    ['The power goes off', answer(factRow(facts, 'power_cut'), sentence)],
+    ['A device fails', answer(warranty, v => `It is covered by the warranty: ${v}.`)],
+    ['You add rooms later', { status: 'confirmed', value: 'New rooms join the same app.' }],
+    ['You want Apple Home', answer(matter, () => 'Your switches and devices stay the same. Apple Home works through Core Matter.')],
+  ].filter(([, a]) => a.status !== 'pending' || o.draft);
+  return section('whatif', `<div class="label">${esc(C.WHAT_IF.label)}</div><h2>${esc(C.WHAT_IF.title)}</h2>${p(C.WHAT_IF.lede)}
+  <div class="grid-q">${items.map(([q, a]) => `<div class="card"><h3>${esc(q)}</h3><p class="${a.status === 'pending' ? 'pending' : ''}">${esc(a.value)}</p></div>`).join('')}</div>`, C.WHAT_IF.label);
+}
+
+export function howWeWork(o = {}) {
+  return section('steps', `<div class="label">${esc(C.STEPS.label)}</div><h2>${esc(C.STEPS.title)}</h2>
+  <ol class="track">${C.STEPS.steps.map(([h, t]) => `<li><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>
+  <div class="band partner"><h3>${esc(C.STEPS.partner.title)}</h3>${p(C.STEPS.partner.body)}</div>`, C.STEPS.label);
+}
+
+const SPEC_COLUMNS = [['Channels', ['Channels']], ['Load', ['Load', 'Output']], ['Size', ['Plate', 'Size', 'Box modules', 'Wall box']], ['Neutral', ['Neutral']], ['Installation', ['Installation']]];
+const SPEC_ROWS_PER_PAGE = 18;
+
+/** Compact spec strips: every product, a hairline row each, grouped by family. */
+export function specStrips(products, o = {}) {
+  const items = products instanceof Map ? [...products.values()] : products;
+  const famName = id => o.families?.find(f => f.id === id)?.name ?? id ?? '';
+  const per = Math.ceil(items.length / Math.max(1, Math.ceil(items.length / SPEC_ROWS_PER_PAGE)));
+  const pages = [];
+  for (let i = 0; i < items.length; i += per) {
+    const chunk = items.slice(i, i + per);
+    const body = chunk.map((x, j) => {
+      const rows = visible(x.specs, o.draft);
+      const cells = SPEC_COLUMNS.map(([, labels]) => {
+        const r = labels.map(l => rows.find(y => y.label === l)).find(Boolean);
+        return `<td${r?.status === 'pending' ? ' class="pending"' : ''}>${esc(r?.value ?? '')}</td>`;
+      });
+      const first = j === 0 || chunk[j - 1].family !== x.family;
+      return `<tr${first && j ? ' class="fam-start"' : ''}><td class="fam">${first ? esc(famName(x.family)) : ''}</td><td class="nm">${esc(x.name)}</td>${cells.join('')}</tr>`;
+    });
+    pages.push(section('specs-page', `<div class="label">Reference</div><h2>${i === 0 ? 'Specifications' : 'Specifications, continued'}</h2>
+  <table><colgroup><col style="width:110px"><col style="width:170px"><col style="width:190px"><col style="width:300px"><col style="width:210px"><col style="width:110px"><col></colgroup>
+  <thead><tr><th>Range</th><th>Product</th>${SPEC_COLUMNS.map(([h]) => `<th>${h}</th>`).join('')}</tr></thead>
+  <tbody>${body.join('')}</tbody></table>`, 'Specifications'));
+  }
+  return pages;
+}
+
+export const formatPrice = n => (n > 0 ? `₹${Math.round(n).toLocaleString('en-IN')}` : null);
+const PRICE_COLUMNS = 4;
+const PRICE_ROWS_PER_COLUMN = 22;
+
+function editionLine(o) {
+  const date = o.editionDate ?? new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+  return `Prices in rupees, including GST. Edition of ${esc(date)}.${o.validUntil ? ` Valid until ${esc(o.validUntil)}.` : ''}`;
+}
+
+/** Variant A only: every product by family with its GST-inclusive price, in quiet columns. */
+export function priceList(families, products, o = {}) {
+  const blocks = families.map(f => {
+    const items = productsOf(f.groups.flatMap(g => g.skus), products);
+    const rows = items.map(x => {
+      const price = formatPrice(x.price);
+      return `<div class="pl"><span class="nm">${esc(x.name)}</span><span class="pr${price ? '' : ' na'}">${price ?? 'On request'}</span></div>`;
+    });
+    return { size: items.length + 2, html: `<div class="fam"><div class="label">${esc(f.name)}</div>${rows.join('')}</div>` };
+  }).filter(b => b.size > 2);
+  const columns = [];
+  let col = null;
+  for (const b of blocks) {
+    if (!col || (col.size + b.size > PRICE_ROWS_PER_COLUMN && col.size > 0)) columns.push(col = { size: 0, html: [] });
+    col.size += b.size;
+    col.html.push(b.html);
+  }
+  const pages = [];
+  for (let i = 0; i < columns.length; i += PRICE_COLUMNS) {
+    const cols = columns.slice(i, i + PRICE_COLUMNS).map(c => `<div>${c.html.join('')}</div>`);
+    pages.push(section('prices', `<div class="label">${esc(C.EDITION)}</div><h2>${i === 0 ? 'Price list' : 'Price list, continued'}</h2>
+  <p class="ed">${editionLine(o)}</p>
+  <div class="cols">${cols.join('')}</div>`, 'Price list'));
+  }
+  return pages;
+}
+
+export const whatsappLink = variant => `${WHATSAPP}${encodeURIComponent(`Hi, I saw the Smartify catalogue. Ref: CAT-${String(variant).toUpperCase()}`)}`;
+
+export function back(variant, o = {}) {
+  const src = roomSrc(o.rooms?.['toq-wall'], o, true);
+  return section('back', `${mark(o)}
+  <div class="side"><div class="label">${esc(C.BACK.label)}</div><h1>${esc(C.BACK.title)}</h1><p class="lede">${esc(C.BACK.lede)}</p>
+    <div class="cta"><a class="btn" href="${esc(whatsappLink(variant))}">${esc(C.BACK.button)}</a><span>${esc(C.BACK.phone)}</span><a class="site" href="https://smartify.in">smartify.in</a></div>
+    <p class="note">${esc(C.BACK.note)} Ref: CAT-${esc(String(variant).toUpperCase())}.</p></div>
+  ${src ? `<img class="half" src="${esc(src)}" alt="">` : ''}`, null);
+}
+
+// ---------------------------------------------------------------------------
+
+const SCENE = Object.fromEntries(C.SCENES.map(s => [s.id, s]));
+
+/** The full customer book. The price list (variant A only) is always the last pages before the back page. */
+export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'assets', rooms = book.rooms ?? {}, finishes = {}, editionDate, validUntil } = {}) {
+  const o = { draft, assetBase, rooms, finishes, editionDate, validUntil, families: book.families, facts: book.facts };
+  const photo = (id, opts) => photoPage(rooms[id], o, opts);
+  const pages = [
+    cover(o), promise(book.facts, o),
+    system(book, o), photo('living', { title: C.LIVING.title, body: C.LIVING.body }),
+    photo(SCENE.morning.photo, { tag: SCENE.morning.tag }), sceneStrip(SCENE.morning, book, o),
+    sceneHalf(SCENE.leaving, book, o), sceneHalf(SCENE.movie, book, o),
+    sceneHalf(SCENE.night, book, o), triggers(o),
+    photo('oak', { tag: C.TAC.photoTag }), tacOpener(book, o), ...productPages(book, 'tac', o),
+    photo('toq-wall', { tag: C.TOQ.photoTag }), toqRange(book, o), ...productPages(book, 'toq', o),
+    photo('dining', { tag: C.INTERFACE.photoTag }), interfaceRange(book, o), ...productPages(book, 'interface', o),
+    photo('switchboard', { title: C.LAYER.photoTitle, body: C.LAYER.photoBody }), layerHow(book, o), layerPick(book, o), ...productPages(book, 'layer', o),
+    photo('cove-light', { title: C.DIMMING.photoTitle, body: C.DIMMING.photoBody }), dimming(book, o), lumeStrips(book, o), ...productPages(book, 'lume', o),
+    reachPage(book, o), ...productPages(book, 'reach', o),
+    photo('hallway', { title: C.AWARE.photoTitle, body: C.AWARE.photoBody }), sensors(book, o), sensorPlan(book, o), ...productPages(book, 'aware', o),
+    photo('router-shelf', { tag: C.CORE.photoTag }), coreRange(book, o), ...productPages(book, 'core', o),
+    whatIf(book.facts, o), howWeWork(o),
+    ...specStrips(book.families.flatMap(f => productsOf(f.groups.flatMap(g => g.skus), book.products)), o),
+    ...(variant === 'a' ? priceList(book.families, book.products, o) : []),
+    back(variant, o),
+  ].filter(Boolean);
+
+  const pageOf = new Map(pages.flatMap((html, i) => [...html.matchAll(/data-product="([^"]+)"/g)].map(m => [m[1], i + 1])));
+  const numbered = pages.map((html, i) => html.replace('<span class="pn"></span>', `<span class="pn">${i + 1}</span>`)
+    .replace(/<span class="pref" data-ref="([^"]+)"><\/span>/g, (_, sku) => (pageOf.has(sku) ? `<span class="pref">p. ${pageOf.get(sku)}</span>` : '')));
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smartify ${esc(C.EDITION)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="${FONTS}" rel="stylesheet">
+<style>
+${STYLES}
+</style>
+</head>
+<body>
+${numbered.join('\n')}
+</body>
+</html>
+`;
+}
+

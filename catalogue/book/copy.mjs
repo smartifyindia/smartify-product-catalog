@@ -1,0 +1,330 @@
+// Every customer-facing line in the book that is not product data. Owner's copy rule (2026-11-28):
+// plain and direct, short sentences, no counting slogans ("One ...", "Two ..."), no superlatives,
+// no rhetorical questions, no exclamation marks. Say what it does, what it needs and its limits.
+// Facts come from smartify.in, the explainer script, or facts.json; anything unconfirmed is a fact row
+// that prints "Confirming" in drafts.
+
+export const EDITION = 'Catalogue 2026–27';
+
+export const COVER = { title: ['Smart home systems', 'for Indian homes'], label: `Smartify Home · ${EDITION}` };
+
+export const PROMISE = {
+  label: 'Smartify Home',
+  title: 'Your lights, fans, curtains and AC, working together',
+  lede: 'Smartify designs the system for your home. A vetted local partner installs it. Your quote, warranty and support stay with us.',
+  cards: [
+    ['Keep your switches in a finished home', 'Your switches stay. A small module goes in the box behind them and makes them smart.'],
+    ['New or old homes', 'Building now or already living in it. Do some rooms now and add the rest later. New rooms join the same app.'],
+    ['We choose the device for each room, including other brands', 'Works with Alexa, Google Home and Apple Home. Built on Zigbee and Matter, the open standards for home devices.'],
+  ],
+};
+
+export const SYSTEM = {
+  label: 'How it works',
+  title: 'What goes into a Smartify home',
+  intro: 'Devices do the work. The hub connects them. You control them from the wall, your phone or your voice.',
+  parts: [
+    ['The devices', 'Switches, touch panels, sensors and modules. Keep your switches with a module behind the board, or choose TAC or TOQ plates.'],
+    ['The hub', 'Core sits on a shelf by your Wi-Fi router. Switches, panels and sensors talk to it over Zigbee, which keeps them off your Wi-Fi.'],
+    ['How you control it', 'Wall switches work as they always have. Add the app, your voice and routines, like lights that come on when you walk in at night.'],
+  ],
+  open: {
+    label: 'Open standards',
+    title: 'Open, the way UPI is open',
+    body: 'Any UPI app can pay any shop, because UPI is an open standard. Zigbee and Matter are open standards for home devices, and many brands make products for them. Smartify is built on them, so your home is not tied to a closed app. Mixing brands still needs checking: Zigbee on its own does not promise that every brand works together.',
+  },
+  worksWithNote: 'Apple Home via Core Matter. The switches and devices stay the same.',
+};
+
+export const LIVING = { title: 'Room by room, or the whole home', body: 'Automate the living room now and the bedrooms later. Rooms you add join the same app.' };
+
+// Scenes: what happens, and the products that make it happen (by name; missing products are skipped).
+export const SCENES = [
+  {
+    id: 'morning', title: 'Good morning', photo: 'bedroom', tag: 'TAC scene switch in White, beside the bed', strip: 'kitchen',
+    trigger: 'Press Morning on the switch by the bed, or let the scene run at the time you wake up.',
+    happens: [['Curtains', 'The curtains open.'], ['Geyser', 'The geyser comes on.'], ['Speaker', 'The news starts on the speaker.']],
+    used: [['TAC 6', 'Scene buttons with the names engraved'], ['TAC SH', 'Opens and closes the curtains'], ['TAC HL', 'Switches the geyser']],
+  },
+  {
+    id: 'leaving', title: 'Leaving home', photo: 'foyer',
+    trigger: 'Press Leaving on the switch by the door, or tap the scene in the app.',
+    happens: [['Lights', 'Every light switches off.'], ['AC', 'The AC switches off.'], ['Curtains', 'The curtains close.']],
+    used: [['TAC 6+', 'Lights and scenes on the same plate'], ['Reach IR', 'Switches the AC off by infrared'], ['TAC SH', 'Closes the curtains']],
+  },
+  {
+    id: 'movie', title: 'Movie night', photo: 'living-evening',
+    trigger: 'Touch the movie scene on the panel, or ask your voice assistant.',
+    happens: [['Lights', 'The lights dim.'], ['AC', 'The AC sets itself to your temperature.'], ['TV', 'The TV comes on.']],
+    used: [['TOQ 4T', 'Glass touch panel by the sofa'], ['Layer Dimmer 1', 'Dims the lights you already have'], ['Reach IR', 'Runs the AC and TV by infrared']],
+  },
+  {
+    id: 'night', title: 'Good night', photo: 'bedroom-night',
+    trigger: 'Press Good night on the switch by the bed, or ask your voice assistant.',
+    happens: [['Lights', 'Lights across the home switch off.'], ['Curtains', 'The curtains close.'], ['Hallway', 'A low light comes on if someone gets up.']],
+    used: [['TAC 6', 'Good night, engraved on the button'], ['Layer Shutter', 'Curtains, from the switch you have'], ['Aware Wave', 'Notices you, even when you are still']],
+  },
+];
+
+export const TRIGGERS = {
+  label: 'Scenes',
+  title: 'Start a scene from the wall, your phone, your voice or the clock',
+  body: 'We set up your scenes when the system is installed. You can rename them, change them and add more in the app later.',
+  ways: [
+    ['wall', 'A button on the wall', 'Scene names are engraved on TAC buttons, so guests can see what each button does.'],
+    ['phone', 'The app', 'Every room and scene, at home or away.'],
+    ['voice', 'Your voice', 'Alexa, Google Home or Apple Home.'],
+    ['clock', 'A time of day', 'Curtains that open at 7, a geyser that is hot before you wake.'],
+    ['sensor', 'A sensor', 'Lights that come on as you walk in, and go off when the room is empty.'],
+  ],
+};
+
+export const TAC = {
+  photoTag: 'TAC scene switch in Gold, on light oak',
+  label: 'Switches',
+  lede: 'Buttons you press, on an 86 × 86 mm plate. Each button runs a light, a fan, a curtain or a scene.',
+  cols: [
+    'Scene names are engraved on the buttons, so everyone at home can see what each button does.',
+    'TAC fits a standard 86 mm wall box, at least 50 mm deep. It works with Core, the app and your voice assistant.',
+  ],
+  finishTiles: [['tile-white', 'White', 'on pale stone'], ['tile-grey', 'Grey', 'on a white wall'], ['tile-gold', 'Gold', 'on light oak']],
+  detail: 'The scene name is engraved on the button.',
+  indexLabel: 'The TAC range',
+  index: {
+    'TAC 1': 'A light or fan circuit', 'TAC 2': '2 circuits', 'TAC 3': '3 circuits', 'TAC 4': '4 circuits',
+    'TAC 6+': '4 circuits and 2 scenes', 'TAC 6': '6 scene buttons', 'TAC SS': 'Wireless scene buttons',
+    'TAC HL': 'Geyser or pump', 'TAC F': 'Fan speed', 'TAC SH': 'Curtains and blinds', 'TAC K': 'Dimming dial', 'TAC S': '6 A socket',
+  },
+};
+
+export const TOQ = {
+  photoTag: 'TOQ touch panel in Black glass, above the sideboard',
+  label: 'Touch panels',
+  lede: 'A flat glass panel you touch. Lights, fans and scenes sit behind backlit icons.',
+  cols: [
+    'Panels marked F add fan speed. Panels marked S add a 6 A socket in the same glass.',
+    'TOQ fits standard modular boxes, from 2M to 12M. It works with Core, the app and your voice assistant.',
+  ],
+  finishes: 'Glass in White or Black. Frame in Silver, Gold or Black.',
+  indexLabel: 'The TOQ range',
+};
+
+export const INTERFACE = {
+  photoTag: 'Interface 10 on the dining-room wall',
+  label: 'Wall screens',
+  lede: 'A touchscreen on the wall that shows every room and scene. Tap to set a scene or switch a light.',
+  cols: [
+    'Put it where you pass every day: by the main door, in the living room or the kitchen.',
+    'Interface Scene is a wireless set of scene buttons. Fix it to a wall or carry it around the room.',
+  ],
+  indexLabel: 'The Interface range',
+  index: { 'Interface 10': '10-inch screen, on the wall', 'Interface 4': '4-inch screen, on the wall', 'Interface Scene': 'Wireless scene buttons' },
+};
+
+// Retrofit: how a Layer module works behind the switches you have, and which module does which job.
+export const LAYER = {
+  photoTitle: 'Keep your switches',
+  photoBody: 'A Layer module goes in the box behind this switchboard. The switches keep working. The app and your voice work too.',
+  label: 'Layer · Retrofit',
+  title: 'Keep your switches',
+  lede: 'Layer makes the switches you already have smart. Nothing changes on the wall.',
+  steps: [
+    ['In the box', 'An electrician fits a Layer module in the box behind your switchboard.'],
+    ['The switch stays', 'Your switch keeps working as it always has.'],
+    ['App, voice and schedules', 'The same light or fan now also works from the app, your voice and schedules.'],
+  ],
+  note: 'Use Layer when the walls are finished and you want to keep your switchboards as they are.',
+  diagram: {
+    module: ['Layer module', 'In the box, behind the switch'],
+    switch: ['Your switch', 'Stays on the wall, works as before'],
+    power: ['Power in', 'From your electrical board'],
+    light: 'Wire to the light',
+    load: 'Light or fan',
+    radio: 'App, voice and schedules, through the hub',
+    wall: 'Wall',
+    ceiling: 'Ceiling',
+  },
+  pick: {
+    label: 'Layer · Retrofit',
+    title: 'Which module for which job',
+    body: 'Each module does a particular job. Tell us what is on the switch, and we choose the module.',
+    head: ['For', 'Module', 'Handles', 'Size', 'Good to know'],
+    rows: [
+      ['A light or fan circuit', 'Layer Relay 1', 'Switches up to 4 A directly. Bigger loads need an external contactor.'],
+      ['2 independent circuits', 'Layer Relay 2', '2 circuits from the same module. Each switches on its own.'],
+      ['A geyser or a pump', 'Layer Relay 1 HL', 'Needs correctly sized cable and circuit protection, fitted by a qualified electrician.'],
+      ['Dimmable lights', 'Layer Dimmer 1', 'Phase-cut, leading or trailing edge. Dimmable fixtures and drivers only.'],
+      ['Dimmable lights, 2 circuits', 'Layer Dimmer 2', 'Each circuit dims on its own. Dimmable fixtures and drivers only.'],
+      ['0–10 V LED drivers', 'Layer Dimmer Analog', 'Sits in the electrical panel and sends a control signal only. It does not carry the lighting load.'],
+      ['A curtain or blind motor', 'Layer Shutter', 'Up, stop and down for AC motors. Not for DC motors.'],
+    ],
+    check: {
+      label: 'Check before you buy',
+      dimmable: ['Dimmable lights and drivers', 'For a Layer Dimmer, the light and its driver must both be dimmable. A non-dimmable driver will not dim.'],
+      room: ['Where it fits', 'Most modules fit in the box behind the switch or on a DIN rail. Layer Dimmer Analog sits in the panel. Sizes are in the table.'],
+      depth: 'Box depth needed',
+      neutral: 'Neutral wire',
+    },
+  },
+};
+
+// Dimming: each kind of light needs the controller that matches it.
+export const DIMMING = {
+  photoTitle: 'Light that suits the hour',
+  photoBody: 'Cove and shelf lights dim in the evening and change colour on colour strips. The controller sits out of sight.',
+  label: 'Layer and Lume',
+  title: 'Dimming and strip lights',
+  lede: 'Lights dim in different ways, and each kind needs the controller made for it. Check which kind you have before you choose.',
+  kinds: [
+    {
+      id: 'mains', title: 'Mains dimmable lights', what: 'Downlights and bulbs with a dimmable driver.',
+      controller: 'Layer Dimmer 1 or Layer Dimmer 2, behind the switch. Phase-cut, leading or trailing edge. A non-dimmable driver will not dim.',
+      chain: { from: 'Mains', ctl: ['Layer Dimmer', 'behind the switch'], to: 'Dimmable light' },
+    },
+    {
+      id: 'analog', title: '0–10 V drivers', what: 'Common in offices and architectural lighting.',
+      controller: 'Layer Dimmer Analog, in the electrical panel. It sends a 0–10 V signal to the driver and does not carry the lighting load.',
+      chain: { from: 'Mains', driver: 'LED driver', ctl: ['Dimmer Analog', 'in the panel'], signal: '0–10 V signal', to: 'Light' },
+    },
+    {
+      id: 'strip', title: 'LED strips', what: 'Strips run on 12 V or 24 V DC from a power supply.',
+      controller: 'A Lume controller sits between the power supply and the strip.',
+      chain: { from: 'Mains', psu: ['Power supply', '12 V or 24 V DC'], ctl: ['Lume', 'controller'], to: 'LED strip' },
+    },
+  ],
+  app: 'App',
+  appNote: 'Every controller takes commands from the app, your voice and scenes, through the hub.',
+};
+
+export const LUME = {
+  label: 'Lume · LED strips',
+  title: 'The Lume for your strip',
+  lede: 'Lume sits between the power supply and the strip, out of sight. Choose it by the kind of strip or fixture.',
+  items: [
+    ['Lume CV Dim', 'Fixed-colour strips', 'Brightness from 0 to 100%. Needs a 12 V or 24 V DC supply matched to the strip.'],
+    ['Lume CV RGB+', 'Colour strips with tunable white', 'Red, green and blue, plus cool white and warm white. Needs a 12 V or 24 V DC supply matched to the strip.'],
+    ['Lume CC-CCT', 'Constant-current tunable-white fixtures', 'Warm to cool white, and brightness. Not for constant-voltage strips.'],
+  ],
+  gridLabel: 'Lume, concealed or in a panel',
+  outputs: {
+    'Lume CV Dim': { outs: ['Brightness'], to: 'Fixed-colour strip' },
+    'Lume CV RGB+': { outs: ['R', 'G', 'B', 'CW', 'WW'], to: 'RGB+CCT strip' },
+    'Lume CC-CCT': { outs: ['WW', 'CW'], to: 'CC fixture' },
+  },
+  ask: {
+    label: 'What to ask your lighting supplier',
+    items: [
+      ['Constant voltage (CV) or constant current (CC)', 'CV strips take Lume CV Dim or CV RGB+. CC fixtures take Lume CC-CCT.'],
+      ['12 V or 24 V', 'The power supply must match the strip.'],
+      ['Dimmable driver, and which type', 'Phase-cut takes a Layer Dimmer. 0–10 V takes Layer Dimmer Analog.'],
+    ],
+  },
+  dali: 'DALI lighting connects through Core DALI, a gateway in the electrical panel that talks to the DALI drivers.',
+};
+
+export const REACH = {
+  label: 'Climate and TV',
+  title: 'Reach',
+  lede: 'Reach runs the AC and TV from the app, the way their remotes do.',
+  reachLabel: 'Reach, on a shelf',
+  reachNote: 'Reach sends infrared, so it needs a clear line to the AC or TV. It joins your Wi-Fi.',
+  photoTag: 'Reach IR on the wall shelf, with the AC and TV',
+};
+
+// Sensors: what each kind notices, and where each goes in a home.
+export const AWARE = {
+  photoTitle: 'Lights that notice you',
+  photoBody: 'At night, a sensor turns on a low light as you walk down the hall, and turns it off once you have passed.',
+  label: 'Aware',
+  title: 'Sensors',
+  lede: 'Each sensor notices something different: movement, people sitting still, a door opening or a knock.',
+  hub: 'Sensors do not switch anything themselves. They tell the hub, and your scenes act on it.',
+  types: [
+    {
+      id: 'motion', kind: 'Motion', how: 'PIR', products: ['Aware Motion'],
+      body: 'Notices movement and measures the light level, so lights can come on only when it is dark.',
+      power: 'Battery', where: 'Corridors, bathrooms and entrances',
+      limit: 'It may not notice someone sitting still.',
+    },
+    {
+      id: 'presence', kind: 'Presence', how: 'mmWave radar', products: ['Aware Wave', 'Aware Wave Pro'],
+      body: 'Notices people even when they sit still, reading, working or watching TV, so the lights stay on.',
+      variants: [['Aware Wave', 'USB powered, with flexible placement: a surface, a wall or the ceiling.'], ['Aware Wave Pro', 'Fixed to the ceiling, powered from the mains.']],
+      where: 'Living rooms and studies',
+    },
+    {
+      id: 'contact', kind: 'Door and window', how: 'Magnet and contact sensor', products: ['Aware Contact'],
+      body: 'Knows when a door or window is open or closed.',
+      uses: ['An alert when the main door opens at night.', 'The AC switches off when the balcony door opens.'],
+      power: 'Battery', where: 'Main door, balcony and windows',
+    },
+    {
+      id: 'vibration', kind: 'Vibration', how: 'Vibration sensor', products: ['Aware Vibration'],
+      body: 'Sends an alert when a safe, a cabinet or a window is moved or knocked.',
+      power: 'Battery', where: 'Safes, cabinets and windows',
+    },
+  ],
+  plan: {
+    label: 'Aware',
+    title: 'Where each sensor goes',
+    lede: 'An example apartment. We plan the positions with you, room by room.',
+    rooms: { balcony: 'Balcony', living: 'Living', study: 'Study', corridor: 'Corridor', bedroom: 'Bedroom', foyer: 'Entrance', kitchen: 'Kitchen', bath: 'Bath' },
+    spots: [
+      ['corridor', 'motion', 'Corridor', 'Aware Motion', 'At night, a low light comes on as you walk through, and goes off after you pass.'],
+      ['sofa', 'presence', 'Sofa', 'Aware Wave Pro', 'The lights stay on while you watch TV, even when you sit still.'],
+      ['study', 'presence', 'Study', 'Aware Wave', 'The desk light stays on while you read or work.'],
+      ['mainDoor', 'contact', 'Main door', 'Aware Contact', 'An alert on your phone if the main door opens at night.'],
+      ['balcony', 'contact', 'Balcony door', 'Aware Contact', 'The AC switches off when the balcony door is left open.'],
+      ['safe', 'vibration', 'Bedroom safe', 'Aware Vibration', 'An alert if the safe is moved.'],
+    ],
+  },
+};
+
+export const CORE = {
+  photoTag: 'Core Matter on a shelf',
+  label: 'The hub and open standards',
+  title: 'Core',
+  lede: 'Core is the hub. Switches, panels and sensors connect to it over Zigbee, and it connects them to the app and your voice assistant.',
+  cols: [
+    'It sits on a shelf near your Wi-Fi router, wired in by a cable.',
+    'For Apple Home, choose Core Matter. Your switches and devices stay the same.',
+  ],
+  gridLabel: 'Hubs and gateways',
+};
+
+export const WHAT_IF = {
+  label: 'What if',
+  title: 'When something goes wrong',
+  lede: 'How the system behaves when something fails.',
+};
+
+export const STEPS = {
+  label: 'How we work',
+  title: 'From your message on WhatsApp to a finished home',
+  steps: [
+    ['Message us on WhatsApp', 'Tell us about your home and what you would like to automate.'],
+    ['We understand your home', 'We look at your layout, how you live and your budget.'],
+    ['We design your solution', 'A room-by-room design with an itemised quote.'],
+    ['We install and set it up', 'Our partner installs it and sets up your app and scenes.'],
+  ],
+  partner: {
+    title: 'Installed by people we vouch for',
+    body: 'Smartify designs your home and stays responsible for it. A vetted local partner does the installation, trained on our systems. Your quote, warranty and support stay with us.',
+  },
+};
+
+export const BACK = {
+  label: 'Smartify Home',
+  title: 'Book a free consultation',
+  lede: 'Message us on WhatsApp with your city, your home size and whether interiors have started. We plan the home with you and send an itemised quote.',
+  button: 'Message us on WhatsApp',
+  phone: '+91 79491 21212',
+  note: 'Rooms in this catalogue are generated illustrations. The products in them are real product photos.',
+};
+
+// Confirmed facts reworded to the copy rule. Used only while the fact still reads exactly as below,
+// so a changed fact prints as written rather than silently keeping old wording.
+export const FACT_WORDING = {
+  hub_coverage: ['One Core per 1,000 sq ft per floor', 'A Core for every 1,000 sq ft on each floor'],
+  matter: ['Devices stay the same; Matter needs Core Matter', 'Devices stay the same. Apple Home and Matter need Core Matter.'],
+};

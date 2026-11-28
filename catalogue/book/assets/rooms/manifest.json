@@ -1,0 +1,252 @@
+[
+  {
+    "file": "cover.jpg",
+    "id": "cover",
+    "generated": true,
+    "prompt": "Spike plate: white wall, pale grey sofa edge, oak side table, ceramic vase, soft window light, large empty wall.",
+    "productImage": "images/TAC 6 Scene Switch - Grey.png",
+    "scale_note": "TAC 8.6 cm wide at 120 cm; side table 50 cm = reference",
+    "width": 1600,
+    "height": 900,
+    "source": "src/cover.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "living.jpg",
+    "id": "living",
+    "generated": true,
+    "prompt": "Spike plate: bright living room, floor-to-ceiling windows with white curtains, grey sofa, oak dining table, plant.",
+    "productImage": null,
+    "scale_note": "no product",
+    "width": 1600,
+    "height": 900,
+    "source": "src/living.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "bedroom.jpg",
+    "id": "bedroom",
+    "generated": true,
+    "prompt": "Spike plate: pale grey plaster wall, bed with grey linen, oak bedside table, white lamp.",
+    "productImage": "images/TAC 6 Scene Switch - White.png",
+    "scale_note": "TAC 8.6 cm at 100 cm; bedside 50 cm = reference",
+    "width": 1600,
+    "height": 900,
+    "source": "src/bedroom.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "kitchen.jpg",
+    "id": "kitchen",
+    "generated": true,
+    "prompt": "Spike plate: grey stone counter, white cup and saucer, oak tray, glass of water (strip crop).",
+    "productImage": null,
+    "scale_note": "no product",
+    "width": 1600,
+    "height": 360,
+    "source": "src/kitchen.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "oak.jpg",
+    "id": "oak",
+    "generated": true,
+    "prompt": "Spike plate: vertical light oak slat wall with soft leaf shadow, daylight from the left.",
+    "productImage": "images/TAC 6 Scene Switch - Gold.png",
+    "scale_note": "Hero close-up: gold TAC 6 shown large on the oak wall (not real-scale)",
+    "width": 1600,
+    "height": 900,
+    "source": "src/oak.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "foyer.jpg",
+    "id": "foyer",
+    "generated": true,
+    "prompt": "Photorealistic entrance foyer, plain white wall with large empty area beside a light oak front door, oak console bench, ceramic vase, small plant, clear cool daylight. No switches, devices, people, text or logos.",
+    "productImage": "images/TAC 6 Scene Switch - Grey.png",
+    "scale_note": "TAC 8.6 cm at 120 cm on the latch side; door 205 cm = 3.45 px/cm",
+    "width": 1600,
+    "height": 900,
+    "source": "src/foyer.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "foyer-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "living-evening.jpg",
+    "id": "living-evening",
+    "generated": true,
+    "prompt": "Photorealistic living room at dusk, cool blue-grey light (never amber), soft grey sofa, oak side table, unbranded dark TV, plain white wall with empty area. Desaturated in prep. Desaturated further (sat 0.3) for a greyer, calmer cast.",
+    "productImage": "images/TOQ - Black.png",
+    "scale_note": "TOQ 4T 8.6 cm square at 120 cm; sofa 85 cm = 4.2 px/cm",
+    "width": 1600,
+    "height": 900,
+    "source": "src/living-evening.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "living-evening-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "bedroom-night.jpg",
+    "id": "bedroom-night",
+    "generated": true,
+    "prompt": "Photorealistic bedroom at night, soft cool bedside lamp light (never amber), pale grey plaster wall, grey bedding, oak bedside table. Desaturated in prep.",
+    "productImage": "images/TAC 6 Scene Switch - White.png",
+    "scale_note": "TAC 8.6 cm at ~96 cm above floor; bedside table 50 cm = 5.2 px/cm",
+    "width": 1600,
+    "height": 900,
+    "source": "src/bedroom-night.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "bedroom-night-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "toq-wall.jpg",
+    "id": "toq-wall",
+    "generated": true,
+    "prompt": "Photorealistic living room wall, plain warm-white wall with large empty clear area above a light oak sideboard with a ceramic vase; grey sofa edge.",
+    "productImage": "images/TOQ - Black.png",
+    "scale_note": "TOQ 4T 8.6 cm square at 120 cm; sideboard ~50 cm = 4.2 px/cm",
+    "width": 1600,
+    "height": 900,
+    "source": "src/toq-wall.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "toq-wall-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "dining.jpg",
+    "id": "dining",
+    "generated": true,
+    "prompt": "Photorealistic dining area, white wall with large empty clear area above a light oak table with four grey chairs, pale stone floor.",
+    "productImage": {
+      "sku": "38694583069",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Interface 10 is 259 mm wide at ~132 cm; table 75 cm = 3.9 px/cm",
+    "width": 1600,
+    "height": 900,
+    "source": "src/dining.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "switchboard.jpg",
+    "id": "switchboard",
+    "generated": true,
+    "prompt": "Photorealistic premium hallway: pale textured plaster wall, large muted grey abstract artwork, slim light oak console with a ceramic vase, cool calm daylight, and one very slim flush matte white modular switch plate (no screws, no round socket, no logos or text) at about 120 cm, minor in the frame.",
+    "productImage": null,
+    "scale_note": "no Smartify product: the customer's existing premium switch plate; generated pixels only",
+    "width": 1600,
+    "height": 900,
+    "source": "src/switchboard.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "hallway.jpg",
+    "id": "hallway",
+    "generated": true,
+    "prompt": "Photorealistic apartment hallway at night, white walls, pale stone floor, soft cool-white low wall glow, oak bench, doorway at the end. Desaturated in prep.",
+    "productImage": null,
+    "scale_note": "no device",
+    "width": 1600,
+    "height": 900,
+    "source": "src/hallway.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "cove-light.jpg",
+    "id": "cove-light",
+    "generated": true,
+    "prompt": "Photorealistic living room evening with warm-white (soft neutral, not orange) LED cove lighting along the ceiling edge washing a white wall, grey sofa, oak side table; no device shown.",
+    "productImage": null,
+    "scale_note": "lighting outcome only; no device",
+    "width": 1600,
+    "height": 900,
+    "source": "src/cove-light.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "media-room.jpg",
+    "id": "media-room",
+    "generated": true,
+    "prompt": "Photorealistic living room, camera far back: unbranded white split AC high on a white wall, large unbranded black TV on a low light oak media unit below it, long oak wall shelf at the right with books and a plant; AC, TV and stand fully in frame.",
+    "productImage": {
+      "sku": "38668925286",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Reach IR 68 mm on the wall shelf; TV 122 cm = 3.4 px/cm",
+    "width": 1600,
+    "height": 900,
+    "source": "src/media-room.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "media-room-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "router-shelf.jpg",
+    "id": "router-shelf",
+    "generated": true,
+    "prompt": "Photorealistic light oak shelf on a white wall, row of books, plant, ceramic vase, with a clear space for a small box; no devices.",
+    "productImage": {
+      "sku": "38623861651",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Core Matter 90 mm on the shelf; plant pot 12 cm = 10.8 px/cm",
+    "width": 1600,
+    "height": 900,
+    "source": "src/router-shelf.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "tile-white.jpg",
+    "id": "tile-white",
+    "generated": true,
+    "prompt": "Finish tile: crop of the stone plate (pale stone).",
+    "productImage": "images/TAC 6 Scene Switch - White.png",
+    "scale_note": "Finish tile: TAC plate 250 px on a 520 px crop (not real-scale)",
+    "width": 520,
+    "height": 520,
+    "source": "src/stone.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "tile-grey.jpg",
+    "id": "tile-grey",
+    "generated": true,
+    "prompt": "Finish tile: crop of the cover plate (a white wall).",
+    "productImage": "images/TAC 6 Scene Switch - Grey.png",
+    "scale_note": "Finish tile: TAC plate 250 px on a 520 px crop (not real-scale)",
+    "width": 520,
+    "height": 520,
+    "source": "src/cover.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "tile-gold.jpg",
+    "id": "tile-gold",
+    "generated": true,
+    "prompt": "Finish tile: crop of the oak plate (light oak).",
+    "productImage": "images/TAC 6 Scene Switch - Gold.png",
+    "scale_note": "Finish tile: TAC plate 250 px on a 520 px crop (not real-scale)",
+    "width": 520,
+    "height": 520,
+    "source": "src/oak.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  }
+]

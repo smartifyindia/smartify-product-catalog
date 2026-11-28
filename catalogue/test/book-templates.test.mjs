@@ -1,0 +1,382 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { loadBook, readJson } from '../book/data.mjs';
+import { loadRooms } from '../book/compose.mjs';
+import { bookHtml, priceList, back, whatIf, specStrips, interfaceRange, coreRange } from '../book/templates.mjs';
+
+const root = new URL('../../', import.meta.url);
+const ROOMS = fileURLToPath(new URL('catalogue/book/assets/rooms', root));
+const realBook = async () => loadBook({
+  products: await readJson(new URL('products.json', root)),
+  families: await readJson(new URL('catalogue/book/families.json', root)),
+  finishes: await readJson(new URL('catalogue/book/finishes.json', root)),
+  facts: await readJson(new URL('catalogue/book/facts.json', root)),
+});
+const finishes = () => readJson(new URL('catalogue/book/finishes.json', root));
+const fullBook = async (variant, draft = true, extra = {}) => bookHtml(await realBook(), { variant, draft, rooms: await loadRooms(ROOMS), finishes: await finishes(), ...extra });
+const sections = html => html.split('<section class="page').slice(1);
+const text = html => html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+const mk = (sku, name, extra = {}) => ({
+  sku, slug: `p-${sku}`, name, family: 'interface', headline: '', sentence: '',
+  specs: [{ label: 'Channels', value: '10', status: 'data' }], finishes: [], price: 1000, worksWith: [], useFor: 'Scenes', photo: null, ...extra,
+});
+const miniBook = products => ({
+  products: new Map(products.map(p => [p.sku, p])),
+  families: [{ id: 'interface', name: 'Interface', line: 'Screens', groups: [{ kind: 'family', skus: products.map(p => p.sku) }] }],
+  facts: {},
+});
+
+test('variant B has no price anywhere', async () => {
+  assert.equal((await fullBook('b')).includes('₹'), false);
+});
+
+test('variant A carries the TOQ 10T price in the price list, just before the back page', async () => {
+  const html = await fullBook('a');
+  assert.match(html, /TOQ 10T<\/span><span class="pr">₹23,469</);
+  const s = sections(html);
+  assert.match(s.at(-1), /^ back/);
+  assert.match(s.at(-2), /^ prices/);
+  assert.ok(s.length > sections(await fullBook('b')).length);
+});
+
+test('price list shows On request for a null price, never ₹0', () => {
+  const products = new Map([['1', mk('1', 'TOQ 10T', { price: null })], ['2', mk('2', 'TOQ 4T', { price: 0 })]]);
+  const families = [{ id: 'toq', name: 'TOQ', line: 'Glass touch panels', groups: [{ kind: 'family', skus: ['1', '2'] }] }];
+  const html = priceList(families, products).join('');
+  assert.equal((html.match(/On request/g) ?? []).length, 2);
+  assert.equal(html.includes('₹0'), false);
+});
+
+test('a product name containing < is escaped on range pages, spec strips and the price list', () => {
+  const p = mk('9', 'Interface <script>', { specs: [{ label: 'Channels', value: '<b>', status: 'data' }] });
+  const html = [interfaceRange(miniBook([{ ...p, name: 'Interface 10' }, { ...p, sku: '8' }])), ...specStrips([p]),
+    ...priceList(miniBook([p]).families, miniBook([p]).products)].join('');
+  assert.equal(html.includes('<script>'), false);
+  assert.ok(html.includes('Interface &lt;script&gt;'));
+  assert.ok(html.includes('&lt;b&gt;'));
+});
+
+test('back page links to WhatsApp with the variant tag', () => {
+  const a = back('a');
+  assert.match(a, /href="https:\/\/wa\.me\/917949121212\?text=[^"]*Ref%3A%20CAT-A"/);
+  assert.match(a, /Ref: CAT-A\./);
+  assert.match(back('b'), /Ref%3A%20CAT-B"/);
+});
+
+test('draft shows Confirming for pending facts; a non-draft build hides them', async () => {
+  const book = await realBook();
+  assert.ok((await fullBook('b', true)).includes('Confirming'));
+  assert.equal((await fullBook('b', false)).includes('Confirming'), false);
+  const draft = whatIf(book.facts, { draft: true });
+  for (const q of ['The internet goes down', 'The hub goes down', 'The power goes off']) assert.ok(draft.includes(q), q);
+  assert.ok(draft.includes('Confirming'));
+  const final = whatIf(book.facts, { draft: false });
+  assert.equal(final.includes('The internet goes down'), false);
+  assert.match(final, /5 years on devices/);
+});
+
+test('a product with no photo renders a placeholder frame, a photo renders as a file URL', () => {
+  const none = interfaceRange(miniBook([mk('1', 'Interface 10')]));
+  assert.match(none, /class="ph">Interface 10</);
+  const withPhoto = interfaceRange(miniBook([mk('1', 'Interface 10', { photo: '/tmp/a b.png' })]));
+  assert.match(withPhoto, /src="file:\/\/\/tmp\/a%20b\.png"/);
+});
+
+test('pages are numbered and assets use the asset base', async () => {
+  const html = await fullBook('b', true, { assetBase: 'x/assets' });
+  assert.match(html, /<span class="pn">2<\/span>/);
+  assert.match(html, /src="x\/assets\/mark\.png"/);
+  assert.match(html, /src="x\/assets\/logos\/zigbee\.svg"/);
+  assert.match(html, /src="x\/assets\/rooms\/cover\.jpg"/);
+  assert.match(html, /src="x\/assets\/rooms\/foyer-half\.jpg"/);
+});
+
+test('spec strips list every product', async () => {
+  const book = await realBook();
+  const html = specStrips([...book.products.values()], { draft: true }).join('');
+  for (const p of book.products.values()) assert.ok(html.includes(`>${p.name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}<`), p.name);
+});
+
+test('page flow: four scenes, then TAC before TOQ and the other ranges, then the closing pages', async () => {
+  const s = sections(await fullBook('a'));
+  const at = cls => s.findIndex(x => x.startsWith(` ${cls}`));
+  const scenes = s.map(x => x.match(/<h2>([^<]+)<\/h2>/)?.[1]).filter(h => ['Good morning', 'Leaving home', 'Movie night', 'Good night'].includes(h));
+  assert.deepEqual(scenes, ['Good morning', 'Leaving home', 'Movie night', 'Good night']);
+  const order = ['cover', 'open', 'system', 'scene-strip', 'range-open', 'product fam-tac', 'range toq', 'product fam-toq', 'range-wide', 'product fam-interface', 'explain layer-how', 'explain layer-pick', 'explain dimming', 'explain strips', 'light', 'explain sensors', 'explain sensor-plan', 'range core', 'whatif', 'steps', 'specs-page', 'prices', 'back'];
+  const idx = order.map(at);
+  for (const [i, n] of idx.entries()) assert.ok(n >= 0, `${order[i]} is in the book`);
+  for (let i = 1; i < idx.length; i++) assert.ok(idx[i] > idx[i - 1], `${order[i]} comes after ${order[i - 1]}`);
+  assert.ok(s.length >= 70 && s.length <= 90, `${s.length} pages`);
+});
+
+test('hidden hardware (Layer, Lume, Core) only appears small: never in a product card', async () => {
+  const book = await realBook();
+  const html = await fullBook('b');
+  const cards = html.match(/<figure class="pc[\s\S]*?<\/figure>/g) ?? [];
+  const hidden = book.families.filter(f => ['layer', 'lume', 'core'].includes(f.id)).flatMap(f => f.groups.flatMap(g => g.skus)).map(s => book.products.get(s).name);
+  for (const name of hidden) assert.equal(cards.some(c => c.includes(`<b>${name}</b>`)), false, name);
+  assert.ok(coreRange(book).includes('class="qc"'));
+});
+
+const BANNED = [/\bzero\b/i, /\bone\b/i, /\btwo\b/i, /\bthree\b/i, /\bsingle\b/i, /all-in-one/i, /seamless/i, /effortless/i, /magical/i,
+  /smart haven/i, /designed around/i, /already knows/i, /straight answers/i, /start with one room/i, /!/, /\?/];
+const strings = v => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
+
+test('every copy string follows the owner rule: no counting words, slogans, fluff, questions or exclamations', async () => {
+  const copy = await import('../book/copy.mjs');
+  const lines = strings(Object.fromEntries(Object.entries(copy).filter(([k]) => k !== 'FACT_WORDING')));
+  lines.push(...strings(await import('../book/product-copy.mjs').then(m => ({ ...m }))));
+  lines.push(...Object.values(copy.FACT_WORDING).map(([, now]) => now));
+  assert.ok(lines.length > 80, `${lines.length} copy strings`);
+  for (const line of lines) for (const re of BANNED) assert.equal(re.test(line), false, `${re} in copy: ${line}`);
+});
+
+test('the rendered book text (copy, template literals and product data) passes the same rule', async () => {
+  for (const variant of ['a', 'b']) {
+    for (const draft of [true, false]) {
+      const body = text(await fullBook(variant, draft));
+      for (const re of BANNED) assert.equal(re.test(body), false, `${re} in variant ${variant}${draft ? ' draft' : ''}: …${body.match(re) && body.slice(Math.max(0, body.search(re) - 60), body.search(re) + 60)}…`);
+    }
+  }
+});
+
+test('no lock claims: there is no lock product in the book', async () => {
+  assert.equal(/\block/i.test(text(await fullBook('b'))), false);
+});
+
+test('proof figures come from facts.json', async () => {
+  const html = await fullBook('b');
+  for (const f of ['Since 2016', '500+ homes', '50+ cities', '4.9 on Google']) assert.ok(html.includes(f), f);
+  const book = await realBook();
+  const noFacts = bookHtml({ ...book, facts: {} }, { variant: 'b', draft: false, rooms: await loadRooms(ROOMS) });
+  assert.equal(noFacts.includes('500+ homes'), false);
+});
+
+test('Pro look: Inter only, no serif, no teal full stop, no old brand teal', async () => {
+  const css = readFileSync(new URL('../book/styles.css', import.meta.url), 'utf8');
+  const html = await fullBook('b');
+  assert.equal(/Newsreader|serif;|Georgia/i.test(css.replace(/sans-serif/g, '')), false);
+  assert.equal(/#0FABBB/i.test(css + html), false);
+  assert.equal(html.includes('class="stop"'), false);
+  assert.match(html, /family=Inter:wght@400;500;600&amp;display=swap|family=Inter:wght@400;500;600&display=swap/);
+  assert.equal(html.includes('Newsreader'), false);
+});
+
+test('Apple Home is described through Core Matter', async () => {
+  assert.match(text(await fullBook('b')), /Apple Home via Core Matter/);
+});
+
+// --- Task 8c: retrofit, dimming and strips, sensors ---------------------------
+
+const page = (html, cls) => sections(html).find(x => x.startsWith(` explain ${cls}`)) ?? '';
+
+test('the retrofit, dimming and sensor explainers render, each with a line drawing', async () => {
+  const html = await fullBook('b');
+  for (const cls of ['layer-how', 'layer-pick', 'dimming', 'strips', 'sensors', 'sensor-plan']) assert.ok(page(html, cls), `${cls} page`);
+  for (const cls of ['layer-how', 'dimming', 'sensor-plan']) assert.match(page(html, cls), /<svg class="dg/, `${cls} drawing`);
+});
+
+test('the explainers name the dimmers, the Lume controllers and the sensor kinds', async () => {
+  const body = text(await fullBook('b'));
+  for (const s of ['Layer Dimmer', 'dimmable', 'Dimmer Analog', 'Lume CV Dim', 'Lume CV RGB+', 'Lume CC-CCT', 'PIR', 'mmWave', 'contact sensor', 'Core DALI', 'Keep your switches', 'Dimming and strip lights', 'Sensors'])
+    assert.ok(body.includes(s), s);
+  assert.match(body, /Sensors do not switch anything themselves/);
+});
+
+test('the module table has a row per job, with each module, from the book data', async () => {
+  const pick = text(page(await fullBook('b'), 'layer-pick'));
+  for (const s of ['Layer Relay 1', 'Layer Relay 2', 'Layer Relay 1 HL', 'Layer Dimmer 1', 'Layer Dimmer 2', 'Layer Dimmer Analog', 'Layer Shutter', '40 A', '52 × 47 × 18 mm', '40 × 40 × 18 mm'])
+    assert.ok(pick.includes(s), s);
+});
+
+test('unconfirmed figures print Confirming in drafts and are left out of final builds', async () => {
+  const draft = await fullBook('b', true);
+  const final = await fullBook('b', false);
+  const pick = text(page(draft, 'layer-pick'));
+  assert.match(pick, /Box depth needed Confirming/);
+  assert.match(pick, /Neutral wire Confirming/);
+  assert.match(text(page(draft, 'strips')), /Output per channel Confirming/);
+  assert.match(text(page(draft, 'strips')), /Max strip length Confirming/);
+  for (const cls of ['layer-pick', 'strips', 'sensors']) {
+    const body = text(page(final, cls));
+    assert.equal(body.includes('Confirming'), false, cls);
+  }
+  for (const s of ['Box depth needed', 'Neutral wire', 'Output per channel', 'Max strip length']) assert.equal(text(final).includes(s), false, s);
+  const book = await realBook();
+  for (const f of ['layer_box_depth']) assert.ok(book.pending.some(p => p.field === f), `${f} blocks a final build`);
+  const lume = book.families.find(f => f.id === 'lume').groups.flatMap(g => g.skus);
+  for (const sku of lume) for (const f of ['load', 'max_strip_length']) assert.ok(book.pending.some(p => p.sku === sku && p.field === f), `${sku}:${f} blocks a final build`);
+});
+
+test('sensor figures come from the products.json spec summary', async () => {
+  const body = text(page(await fullBook('b'), 'sensors'));
+  assert.match(body, /Range 8 m, 120°/);
+  assert.match(body, /0\.3–9 m/);
+  assert.match(body, /CR2450/);
+});
+
+test('the floor plan numbers follow the key', async () => {
+  const plan = page(await fullBook('b'), 'sensor-plan');
+  const keyed = [...plan.matchAll(/<li><span class="num">(\d)<\/span>/g)].map(m => +m[1]);
+  const badges = [...plan.matchAll(/class="numt"[^>]*>(\d)</g)].map(m => +m[1]);
+  assert.deepEqual(keyed, [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(badges, keyed);
+});
+
+test('line drawings use only the Pro palette, and label text at 12-13 px', async () => {
+  const html = await fullBook('b');
+  const svgs = html.match(/<svg class="dg[\s\S]*?<\/svg>/g) ?? [];
+  assert.ok(svgs.length >= 6, `${svgs.length} drawings`);
+  for (const svg of svgs) assert.equal(/#[0-9a-f]{3,6}\b/i.test(svg), false, 'colours come from the stylesheet');
+  const css = readFileSync(new URL('../book/styles.css', import.meta.url), 'utf8');
+  const dg = css.split('\n').filter(l => l.startsWith('.dg'));
+  for (const l of dg) for (const [, px] of l.matchAll(/font-size: ([\d.]+)px/g)) assert.ok(+px >= 12 && +px <= 13, l);
+  for (const l of dg) for (const [hex] of l.matchAll(/#[0-9A-Fa-f]{3,6}\b/g)) assert.ok(['#fff'].includes(hex), `${hex} in ${l}`);
+});
+
+// --- Task 8d: a page for every product -------------------------------------------------------------
+
+const productSections = html => sections(html).filter(x => x.startsWith(' product '));
+const rawProducts = () => readJson(new URL('products.json', root));
+const rawFacts = () => readJson(new URL('catalogue/book/facts.json', root));
+
+test('every enabled product has exactly one product page, and no product page holds more than one product', async () => {
+  const html = await fullBook('b');
+  const book = await realBook();
+  const pages = productSections(html);
+  const skus = pages.map(x => [...x.matchAll(/data-product="([^"]+)"/g)].map(m => m[1]));
+  for (const list of skus) assert.equal(list.length, 1, 'one product per page');
+  const flat = skus.flat();
+  assert.deepEqual([...flat].sort(), [...book.products.keys()].sort());
+  for (const page of pages) {
+    const sku = page.match(/data-product="([^"]+)"/)[1];
+    const names = [...page.matchAll(/<h2 class="pp-name">([^<]+)<\/h2>/g)].map(m => m[1]);
+    assert.deepEqual(names, [book.products.get(sku).name.replace(/&/g, '&amp;')]);
+    assert.equal((page.match(/class="shot pp-shot"/g) ?? []).length, 1, 'a single render per page');
+  }
+});
+
+// Independent of DIAGRAM_BY_TYPE: what each kind of device should be drawn as, read from its device_type words.
+const expectedDrawing = type => [
+  [/with Scene Control/, 'mixed'], [/Scene Control$|Scene Control Switch|\(Battery\)/, 'scene'], [/Rotary/, 'dial'], [/Fan Control Switch/, 'fan'],
+  [/Touch Control Panel/, 'touch'], [/Shutter|Curtain/, 'curtain'], [/Socket$/, 'socket'], [/Phase-Cut/, 'dimmer'], [/0-10V/, 'analog'],
+  [/Relay|Smart Switch/, 'relay'], [/LUX|Motion \+/, 'pir'], [/mmWave/, 'presence'], [/Contact/, 'contact'], [/Vibration/, 'vibration'],
+  [/LED/, 'strip'], [/VRV/, 'vrv'], [/DALI/, 'dali'], [/Local Smart Automation/, 'convergia'], [/Gateway|Coordinator/, 'hub'], [/IR/, 'ir'],
+].find(([re]) => re.test(type))?.[1];
+
+test('each product page draws the diagram for its device_type', async () => {
+  const products = await rawProducts();
+  const pages = productSections(await fullBook('b'));
+  for (const page of pages) {
+    const sku = page.match(/data-product="([^"]+)"/)[1];
+    const p = products.find(x => x.sku === sku);
+    const want = /Smart Home Touch Control Panel/.test(p.device_type) ? 'screen' : expectedDrawing(p.device_type);
+    assert.equal(page.match(/data-diagram="([^"]+)"/)[1], want, `${p.name} (${p.device_type})`);
+    assert.match(page, /<svg class="dg/, `${p.name} has a drawing`);
+  }
+});
+
+const FIGURE = /(\d+(?:[.,]\d+)?)\s*(mm|mA|m|A|W|V|MHz|GHz|kHz|°C|°|%|M|Lux|lux)(?![A-Za-z])/g;
+const norm = s => String(s).replace(/&amp;/g, '&').replace(/[–—]/g, '-').replace(/\s+/g, '').replace(/,(?=\d{3})/g, '').toLowerCase();
+
+test('every figure printed on a product page is in products.json or facts.json for that product', async () => {
+  const [products, facts] = await Promise.all([rawProducts(), rawFacts()]);
+  for (const draft of [true, false]) {
+    for (const page of productSections(await fullBook('b', draft))) {
+      const sku = page.match(/data-product="([^"]+)"/)[1];
+      const p = products.find(x => x.sku === sku);
+      const source = norm(JSON.stringify(p) + JSON.stringify(facts.filter(f => f.sku === sku || f.sku === '*').map(f => f.value)));
+      // Product names (TAC 1, Interface 10) are not figures; each element is read on its own.
+      const body = page.replace(/<div class="folio">[\s\S]*?<\/div>/, '').replace(/<h2 class="pp-name">[^<]*<\/h2>/, '').replace(/<[^>]+>/g, ' | ');
+      for (const [fig] of body.matchAll(FIGURE)) assert.ok(source.includes(norm(fig)), `${p.name}: "${fig}" is not in the data`);
+    }
+  }
+});
+
+test('unconfirmed product facts print Confirming in drafts and are left out of final product pages', async () => {
+  const draft = productSections(await fullBook('b', true));
+  const final = productSections(await fullBook('b', false));
+  const book = await realBook();
+  const tac2 = book.products.get([...book.products.values()].find(x => x.name === 'TAC 2').sku);
+  const page = list => list.find(x => x.includes(`data-product="${tac2.sku}"`));
+  assert.match(text(page(draft)), /Load Confirming/);
+  assert.match(text(page(draft)), /Neutral wire: Confirming/);
+  assert.equal(text(page(final)).includes('Confirming'), false);
+  for (const x of final) assert.equal(text(x).includes('Confirming'), false);
+});
+
+test('range openers carry an index with the right page numbers', async () => {
+  const html = await fullBook('b');
+  const s = sections(html);
+  const pageOf = new Map(s.flatMap((x, i) => [...x.matchAll(/data-product="([^"]+)"/g)].map(m => [m[1], i + 1])));
+  const book = await realBook();
+  const opener = s.find(x => x.startsWith(' range-open'));
+  for (const x of [...book.products.values()].filter(p => p.family === 'tac')) {
+    assert.ok(opener.includes(`<b>${x.name}</b>`), `${x.name} in the TAC index`);
+    assert.ok(opener.includes(`p. ${pageOf.get(x.sku)}`), `${x.name} page number`);
+  }
+  assert.equal(html.includes('data-ref='), false, 'every page reference was filled in');
+});
+
+test('TAC pages show finish tiles where a render exists, and the combinations line reads Confirming', async () => {
+  const book = await realBook();
+  const tac1 = [...book.products.values()].find(x => x.name === 'TAC 1');
+  tac1.finishRenders = [{ name: 'White', photo: '/tmp/w.png' }, { name: 'Grey', photo: '/tmp/g.png' }, { name: 'Gold', photo: '/tmp/o.png' }];
+  const html = bookHtml(book, { variant: 'b', draft: true, rooms: await loadRooms(ROOMS), finishes: await finishes() });
+  const page = productSections(html).find(x => x.includes(`data-product="${tac1.sku}"`));
+  assert.equal((page.match(/<figure class="ft">/g) ?? []).length, 3);
+  assert.match(text(page), /Combinations: Confirming/);
+});
+
+test('variants A and B differ only by the price list', async () => {
+  const strip = html => sections(html).filter(x => !x.startsWith(' prices')).map(x => x.replace(/CAT-[AB]/g, 'CAT-X').replace(/CAT-[AB]/g, 'CAT-X'));
+  const [a, b] = [await fullBook('a'), await fullBook('b')];
+  assert.deepEqual(strip(a), strip(b));
+});
+
+// --- Task 8d review fixes ----------------------------------------------------------------------------
+
+test('the spec table Size column is filled wherever products.json gives a size', async () => {
+  const products = await rawProducts();
+  const book = await realBook();
+  const html = specStrips([...book.products.values()], { draft: true, families: book.families }).join('');
+  const rows = [...html.matchAll(/<td class="nm">([^<]+)<\/td>((?:<td[^>]*>[^<]*<\/td>){5})/g)];
+  for (const p of products.filter(x => ['layer', 'lume', 'aware', 'core', 'reach', 'interface'].includes(book.products.get(x.sku)?.family))) {
+    if (!/Dimensions\b|Size \(without base\)/.test(p.specs?.summary ?? '')) continue;
+    const r = rows.find(m => m[1] === p.name.replace(/&/g, '&amp;'));
+    const size = [...r[2].matchAll(/<td[^>]*>([^<]*)<\/td>/g)][2][1];
+    assert.match(size, /\d+(\.\d+)? × \d/, `${p.name} size column`);
+  }
+});
+
+test('wireless battery switches ask for no wall box or neutral wire', async () => {
+  const pages = productSections(await fullBook('b'));
+  const book = await realBook();
+  for (const name of ['TAC SS', 'Interface Scene']) {
+    const sku = [...book.products.values()].find(x => x.name === name).sku;
+    const body = text(pages.find(x => x.includes(`data-product="${sku}"`)));
+    assert.equal(/wall box|Neutral wire/i.test(body), false, name);
+  }
+});
+
+test('Apple Home is claimed only for Zigbee devices (via Core Matter) and on Core Matter itself', async () => {
+  const pages = productSections(await fullBook('b'));
+  const book = await realBook();
+  for (const page of pages) {
+    const x = book.products.get(page.match(/data-product="([^"]+)"/)[1]);
+    const apple = page.includes('logos/apple.svg');
+    if (x.family === 'core') assert.equal(apple, x.name === 'Core Matter', x.name);
+    else if (x.family === 'reach' || x.family === 'lume') assert.equal(apple, false, x.name);
+    if (x.family === 'core' && x.name !== 'Core Matter') assert.equal(/Alexa|Google Home/.test(text(page.split('pp-ww')[1] ?? '')), false, x.name);
+  }
+});
+
+test('a 0–10 V controller shows its signal as Output, not Load', async () => {
+  const book = await realBook();
+  const x = [...book.products.values()].find(p => p.name === 'Layer Dimmer Analog');
+  assert.equal(x.specs.some(r => r.label === 'Load'), false);
+  assert.ok(x.specs.some(r => r.label === 'Output' && /control signal/.test(r.value)));
+});

@@ -1,0 +1,72 @@
+{
+  "tac": {
+    "status": "pending",
+    "note": "White, Grey, Gold; a Black option is still being confirmed.",
+    "finishes": [
+      {
+        "name": "White",
+        "image": "images/TAC Overview - White.png"
+      },
+      {
+        "name": "Grey",
+        "image": "images/TAC Overview - Grey.png"
+      },
+      {
+        "name": "Gold",
+        "image": "images/TAC Overview - Gold.png"
+      }
+    ],
+    "renders": {
+      "TAC 1": "TAC 1 Gang",
+      "TAC 2": "TAC 2 Gang",
+      "TAC 3": "TAC 3 Gang",
+      "TAC 6": "TAC 6 Scene Switch",
+      "TAC 6+": "TAC 4 Gang 6 Scene Switch",
+      "TAC HL": "TAC Heavy Load Switch",
+      "TAC SH": "TAC Curtain Switch"
+    },
+    "renders_note": "Per-product finish renders in images/: '<base> - <finish>.png'. Products without their own render show no tiles."
+  },
+  "toq": {
+    "status": "pending",
+    "note": "Glass White or Black, frame Silver, Gold or Black; which combinations exist is still being confirmed.",
+    "finishes": [
+      {
+        "name": "White glass, Silver frame",
+        "glass": "White",
+        "frame": "Silver",
+        "image": null
+      },
+      {
+        "name": "White glass, Gold frame",
+        "glass": "White",
+        "frame": "Gold",
+        "image": null
+      },
+      {
+        "name": "White glass, Black frame",
+        "glass": "White",
+        "frame": "Black",
+        "image": null
+      },
+      {
+        "name": "Black glass, Silver frame",
+        "glass": "Black",
+        "frame": "Silver",
+        "image": null
+      },
+      {
+        "name": "Black glass, Gold frame",
+        "glass": "Black",
+        "frame": "Gold",
+        "image": null
+      },
+      {
+        "name": "Black glass, Black frame",
+        "glass": "Black",
+        "frame": "Black",
+        "image": null
+      }
+    ]
+  }
+}
