@@ -248,5 +248,223 @@
     "height": 520,
     "source": "src/oak.jpg",
     "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+  },
+  {
+    "file": "aware-motion.jpg",
+    "id": "aware-motion",
+    "generated": true,
+    "prompt": "Photorealistic premium corridor corner, white walls, oak floor, oak console with vase, large plain empty wall high near the ceiling.",
+    "productImage": {
+      "sku": "38687599521",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Aware Motion 52 mm wide at ~220 cm in the wall corner; console ~2.9 px/cm. Render cropped above its rim so the faint third-party emboss on the top face is not shown.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/aware-motion.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "aware-motion-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ],
+    "detail": "aware-motion-detail.jpg",
+    "detailSize": [
+      800,
+      450
+    ],
+    "detail_crop": {
+      "x": 1205,
+      "y": 162,
+      "w": 91,
+      "h": 51
+    }
+  },
+  {
+    "file": "aware-wave-pro.jpg",
+    "id": "aware-wave-pro",
+    "generated": true,
+    "prompt": "Photorealistic living room seen from low and far back: grey sofa, oak coffee table, large plain white ceiling with a thin cove edge and nothing on it.",
+    "productImage": {
+      "sku": "38678738240",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Aware Wave Pro assumed 80 mm, flush in the ceiling centre; shown small in a wide shot. Orange clips keyed out and back end cropped so it reads flush.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/aware-wave-pro.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "aware-wave-pro-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ],
+    "detail": "aware-wave-pro-detail.jpg",
+    "detailSize": [
+      800,
+      450
+    ],
+    "detail_crop": {
+      "x": 744,
+      "y": 171,
+      "w": 112,
+      "h": 63
+    }
+  },
+  {
+    "file": "aware-wave.jpg",
+    "id": "aware-wave",
+    "generated": true,
+    "prompt": "Photorealistic study: oak desk, laptop without logo, desk lamp, white bookshelf, plain white wall above the desk.",
+    "productImage": {
+      "sku": "38626055855",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Aware Wave assumed 70 mm disc on the wall above the desk, USB cable ending behind the laptop; laptop 31 cm = 9.2 px/cm.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/aware-wave.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "aware-wave-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ],
+    "detail": "aware-wave-detail.jpg",
+    "detailSize": [
+      800,
+      450
+    ],
+    "detail_crop": {
+      "x": 612,
+      "y": 475,
+      "w": 345,
+      "h": 194
+    }
+  },
+  {
+    "file": "aware-contact.jpg",
+    "id": "aware-contact",
+    "generated": true,
+    "prompt": "Photorealistic premium walnut main door with matching frame, brushed steel handle, white wall, stone floor.",
+    "productImage": {
+      "sku": "38640080710",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Aware Contact host 26x40 mm on the frame, magnet 9.5x26 mm on the door edge, ~3 cm apart; door ~205 cm = 3.75 px/cm.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/aware-contact.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "aware-contact-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ],
+    "detail": "aware-contact-detail.jpg",
+    "detailSize": [
+      800,
+      450
+    ],
+    "detail_crop": {
+      "x": 1121,
+      "y": 211,
+      "w": 82,
+      "h": 46
+    }
+  },
+  {
+    "file": "aware-vibration.jpg",
+    "id": "aware-vibration",
+    "generated": true,
+    "prompt": "Photorealistic dressing room: closed light oak wardrobe doors with slim handles, grey stone floor, white walls.",
+    "productImage": {
+      "sku": "3864587193",
+      "source": "inventory-cache"
+    },
+    "scale_note": "Aware Vibration assumed 70 mm long on the right door near hip height; wardrobe 230 cm = 3.3 px/cm.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/aware-vibration.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "aware-vibration-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ],
+    "detail": "aware-vibration-detail.jpg",
+    "detailSize": [
+      800,
+      450
+    ],
+    "detail_crop": {
+      "x": 1141,
+      "y": 375,
+      "w": 93,
+      "h": 52
+    }
+  },
+  {
+    "file": "lume-cv-dim.jpg",
+    "id": "lume-cv-dim",
+    "generated": true,
+    "prompt": "Photorealistic premium living room evening: floating oak shelf with books and vase, thin continuous warm-white LED glow along its underside, grey sofa. No device visible.",
+    "productImage": null,
+    "scale_note": "Outcome plate, no device. cove-light (ceiling cove) remains available for the cove story.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/lume-cv-dim.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "lume-cv-dim-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "lume-rgb.jpg",
+    "id": "lume-rgb",
+    "generated": true,
+    "prompt": "Photorealistic premium living room evening: pale stone TV wall with a subtle muted soft-blue accent glow behind the TV and along a floating shelf, grey sofa, oak side table. No device visible apart from the switched-off TV. Graded slightly cooler.",
+    "productImage": null,
+    "scale_note": "Outcome plate, no device.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/lume-rgb.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "lume-rgb-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "lume-cct.jpg",
+    "id": "lume-cct",
+    "generated": true,
+    "prompt": "Photorealistic bright kitchen-study, camera slightly up, a long slim linear ceiling light in cool daytime white, oak cabinets, white walls.",
+    "productImage": null,
+    "scale_note": "Outcome plate, no device; cool daytime tone.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/lume-cct.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
+    "half": "lume-cct-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "stone-warm.jpg",
+    "id": "stone-warm",
+    "generated": true,
+    "prompt": "Flat honed pale warm limestone texture, fine natural veining, no objects. Graded slightly darker so white hardware reads on it.",
+    "productImage": null,
+    "scale_note": "Material texture for white hardware cut-outs (pair with oak-texture).",
+    "width": 1600,
+    "height": 900,
+    "source": "src/stone-warm.jpg",
+    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
   }
 ]

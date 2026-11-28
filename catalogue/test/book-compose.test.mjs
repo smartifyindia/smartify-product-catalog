@@ -63,14 +63,16 @@ test('new plates: right size, under 450 KB, scale note and product image recorde
   const plates = manifest.filter(e => e.id);
   const ids = plates.map(e => e.id);
   for (const id of ['cover', 'living', 'bedroom', 'kitchen', 'oak', 'foyer', 'living-evening', 'bedroom-night',
-    'toq-wall', 'dining', 'switchboard', 'hallway', 'cove-light', 'media-room', 'router-shelf']) assert.ok(ids.includes(id), id);
+    'toq-wall', 'dining', 'switchboard', 'hallway', 'cove-light', 'media-room', 'router-shelf',
+    'aware-motion', 'aware-wave-pro', 'aware-wave', 'aware-contact', 'aware-vibration', 'lume-cv-dim', 'lume-rgb', 'lume-cct', 'stone-warm']) assert.ok(ids.includes(id), id);
   for (const e of plates) {
     assert.ok('productImage' in e && e.scale_note, `${e.id} records productImage and scale_note`);
     if (e.productImage) {
       if (typeof e.productImage === 'string') assert.ok(existsSync(join(ROOMS, '..', '..', '..', '..', e.productImage)), `${e.productImage} is a committed file`);
       else assert.ok(e.productImage.sku && e.productImage.source === 'inventory-cache', 'cache refs use sku + source');
     }
-    const files = [[e.file, [e.width, e.height]], ...(e.half ? [[e.half, e.halfSize]] : [])];
+    if (e.detail) assert.ok(e.detail_crop && e.detail_crop.w > 0 && e.detail_crop.h > 0, `${e.id} records a detail_crop box`);
+    const files = [[e.file, [e.width, e.height]], ...(e.half ? [[e.half, e.halfSize]] : []), ...(e.detail ? [[e.detail, e.detailSize]] : [])];
     for (const [f, [w, h]] of files) {
       const m = await sharp(join(ROOMS, f)).metadata();
       assert.equal(m.width, w, `${f} width`);
