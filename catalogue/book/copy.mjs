@@ -381,7 +381,7 @@ export const PRIVACY = {
   // hub_offline and power_cut print here since the What if page was dropped: still pending, so they still hold a --final build.
   // A quiet block at the bottom of the card: self-hosting and your own apps, from the self_hosting and own_apps_ai facts
   // (FACT_WORDING). Claude and ChatGPT are cloud services: the apps run in the home and may connect to them.
-  own: { label: 'Run it yourself', facts: ['self_hosting', 'own_apps_ai'], logos: [['homeassistant', 'Home Assistant'], ['claude', 'Claude'], ['openai', 'ChatGPT']] },
+  own: { label: 'Prefer to run it yourself?', facts: ['self_hosting', 'own_apps_ai'], logos: [['homeassistant', 'Home Assistant'], ['claude', 'Claude'], ['openai', 'ChatGPT']] },
   pending: { local_only_hubs: 'which hubs support local-only', offline: 'what works without the internet', local_only_remote: 'control from outside the home', hub_offline: 'what happens when the hub is down', power_cut: 'what happens in a power cut' },
 };
 

@@ -121,6 +121,9 @@ test('hidden hardware (Layer, Lume, Core) only appears small: never in a product
 
 const BANNED = [/\bzero\b/i, /\bone\b/i, /\btwo\b/i, /\bthree\b/i, /\bsingle\b/i, /all-in-one/i, /seamless/i, /effortless/i, /magical/i,
   /smart haven/i, /superior/i, /\bbest\b/i, /designed around/i, /already knows/i, /straight answers/i, /start with one room/i, /!/, /\?/];
+// Questions the owner approved by name (2026-11-29). Every other question still fails the rule.
+const APPROVED = ['Prefer to run it yourself?'];
+const unapproved = s => APPROVED.reduce((x, q) => x.split(q).join(''), s);
 const strings = v => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 
 test('every copy string follows the owner rule: no counting words, slogans, fluff, questions or exclamations', async () => {
@@ -129,13 +132,13 @@ test('every copy string follows the owner rule: no counting words, slogans, fluf
   lines.push(...strings(await import('../book/product-copy.mjs').then(m => ({ ...m }))));
   lines.push(...Object.values(copy.FACT_WORDING).map(([, now]) => now));
   assert.ok(lines.length > 80, `${lines.length} copy strings`);
-  for (const line of lines) for (const re of BANNED) assert.equal(re.test(line), false, `${re} in copy: ${line}`);
+  for (const line of lines.map(unapproved)) for (const re of BANNED) assert.equal(re.test(line), false, `${re} in copy: ${line}`);
 });
 
 test('the rendered book text (copy, template literals and product data) passes the same rule', async () => {
   for (const variant of ['a', 'b']) {
     for (const draft of [true, false]) {
-      const body = text(await fullBook(variant, draft));
+      const body = unapproved(text(await fullBook(variant, draft)));
       for (const re of BANNED) assert.equal(re.test(body), false, `${re} in variant ${variant}${draft ? ' draft' : ''}: …${body.match(re) && body.slice(Math.max(0, body.search(re) - 60), body.search(re) + 60)}…`);
     }
   }
@@ -486,7 +489,7 @@ test('privacy and warranty are photo-led, with no boxes of Confirming; there is 
   assert.match(text(priv), /Most Wi-Fi smart panels need the maker's cloud to work\. A Smartify home doesn't have to\./);
   assert.match(text(priv), /A local-only setup is available: automations run on the hub in your home, with no cloud account\./);
   // Self-hosting and your own apps, from facts.json (self_hosting, own_apps_ai), with the three marks.
-  assert.match(text(priv), /Run it yourself Your home can also run on Home Assistant, on your own hardware\. You can build your own apps that run in your home and, if you choose, connect them to Claude or ChatGPT\./);
+  assert.match(text(priv), /Prefer to run it yourself\? Your home can also run on Home Assistant, on your own hardware\. You can build your own apps that run in your home and, if you choose, connect them to Claude or ChatGPT\./);
   for (const id of ['homeassistant', 'claude', 'openai']) assert.ok(priv.includes(`<img src="assets/logos/${id}.svg" alt="">`), `${id} mark`);
   assert.equal(/Claude[^.]*(runs?|running) (locally|in your home)|AI (runs|that runs) (locally|in your home)/i.test(text(priv)), false, 'never says the AI runs locally');
   assert.equal(/do not connect to the internet/i.test(text(priv)), false);
@@ -579,4 +582,10 @@ test('every contents row has a product thumbnail or a line icon', async () => {
     assert.ok(rows.length >= 13, `${variant}: expected the contents rows`);
     for (const [, id, art] of rows) assert.match(art, /<svg|class="mat|class="shot|<img/, `${variant}: contents row ${id} has no art`);
   }
+});
+
+test('only the owner-approved question appears in the book', async () => {
+  const body = text(await fullBook('a'));
+  assert.ok(body.includes('Prefer to run it yourself?'));
+  assert.equal((body.match(/\?/g) ?? []).length, 1);
 });
