@@ -73,17 +73,15 @@ test('scene plates: our real render in the scene where the look-alike differed; 
   assert.equal(man.get('scene-movie').productImage, 'images/TAC 6 Scene Switch - Grey.png');
 });
 
-test('cleaned renders: Wave Pro without its orange clips, Aware Motion without its top face', async () => {
-  const sharp = (await import('sharp')).default;
+test('product renders are never altered, except Aware Motion (third-party mark); Wave Pro shows as in the inventory', async () => {
+  const { readdirSync } = await import('node:fs');
   const dir = fileURLToPath(new URL('catalogue/book/assets/renders/', root));
-  const { data, info } = await sharp(join(dir, '38678738240.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let orange = 0;
-  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 128 && data[i] > 190 && data[i + 1] < 160 && data[i + 2] < 130) orange++;
-  assert.ok(orange < info.width * info.height * 0.0005, `Wave Pro has ${orange} orange pixels`);
+  assert.deepEqual(readdirSync(dir).filter(f => !f.startsWith('.')).sort(), ['38687599521.png'], 'only the Motion render may be edited; any other edit needs the owner');
+  const sharp = (await import('sharp')).default;
   const m = await sharp(join(dir, '38687599521.png')).metadata();
   assert.ok(m.height / m.width < 501 / 404 - 0.1, 'Aware Motion is cropped below its top face');
   const build = readFileSync(fileURLToPath(new URL('catalogue/book/build-book.mjs', root)), 'utf8');
-  assert.match(build, /assets', 'renders'/, 'the build prefers the cleaned renders everywhere');
+  assert.match(build, /assets', 'renders'/, 'the build prefers the approved edited render');
 });
 
 test('the In short page and the "Start a scene" page use the new generated scenes; the old media-room plate is gone', async () => {

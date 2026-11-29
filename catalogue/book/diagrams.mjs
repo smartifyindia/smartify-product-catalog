@@ -512,46 +512,38 @@ export function stackFlow(d, logos = {}) {
   <path d="M400 ${ry} H${592 - 6}" class="wire"/>${tip(592, ry)}${t(612, ry + 4.5, d.reachTo, 'b')}`);
 }
 
-// --- Dealer edition: the whole system on one drawing -----------------------------------------------
+// --- Dealer edition: how the mesh covers a home ------------------------------------------------------
 
 /**
- * The system map: the cloud path at the top, the router and the Core gateways on the LAN in the middle, the Zigbee mesh
- * below (mains devices repeat, battery devices do not), Reach on Wi-Fi, Apple Home through Core Matter, Core VRV and
- * Core DALI bridging to their buses. `d.img` maps a product name to its small render; `d.l` holds every label.
+ * Two floors in plan: a Core on each, mains devices (solid) relaying the signal room to room, battery sensors (hollow)
+ * linking to the nearest mains device, a faint reach circle around each, and a note on the walls. `d` holds the labels.
  */
-export function systemMap(d) {
-  const L = d.l, img = n => d.img?.[n] ?? null;
-  const Wd = 1000, H = 560;
-  const node = (x, y, w, h, label, name, cls = 'node') => box(x, y, w, h, label, cls, name ? img(name) : null);
-  const mesh = { x: 20, y: 344, w: 960, h: 206 };
-  const mains = [['TAC', 40], ['TOQ', 218], ['Layer', 396], ['Wave Pro', 574]];
-  const mainsName = { TAC: 'TAC 6+', TOQ: 'TOQ 10T', Layer: 'Layer Relay 1', 'Wave Pro': 'Aware Wave Pro' };
-  const my = mesh.y + 40;
-  return svg(Wd, H, `
-  <rect x="330" y="8" width="340" height="62" rx="10" class="ghost-node"/>
-  ${t(500, 32, L.cloud[0], 'b', 'middle')}${t(500, 50, L.cloud[1], '', 'middle')}
-  <path d="M500 70 V122" class="wire"/>${t(510, 100, L.internet, '')}
-  ${ICON.router(500, 140)}${t(500, 172, L.router, '', 'middle')}
-  ${node(40, 112, 210, 52, L.app, null)}
-  ${dashed(250, 138, 474, 138)}${t(362, 130, L.wifi, 'a', 'middle')}
-  ${dashed(526, 138, 742, 138)}${t(634, 130, L.wifi, 'a', 'middle')}
-  ${t(861, 102, L.irTo, '', 'middle')}
-  ${node(742, 112, 238, 52, L.reach, 'Reach IR Pro')}
-  ${dashed(526, 146, 742, 200)}
-  ${node(742, 176, 238, 50, L.screens, 'Interface 10')}
-  <path d="M500 182 V232 H170 V250 M500 232 V250 M500 232 H830 V250" class="wire"/>${t(510, 224, L.lan, '')}
-  ${node(60, 250, 220, 56, L.matter, 'Core Matter', 'hl')}
-  ${node(390, 250, 220, 56, L.lan2, 'Core LAN', 'hl')}
-  ${node(700, 250, 280, 56, L.convergia, 'Convergia')}
-  ${t(60, 326, L.apple, 'a')}
-  <rect x="${mesh.x}" y="${mesh.y}" width="${mesh.w}" height="${mesh.h}" rx="12" class="room-box"/>
-  ${t(36, mesh.y + 22, L.mesh, 'm')}
-  ${dashed(170, 306, 120, my)}${dashed(500, 306, 476, my)}
-  ${mains.map(([n, x]) => node(x, my, 160, 50, [n, L.repeats], mainsName[n])).join('')}
-  ${mains.map(([, x]) => dashed(x + 160, my + 25, x + 178, my + 25)).join('')}
-  ${node(752, my, 208, 50, L.vrv, 'Core VRV')}
-  ${node(40, my + 86, 280, 50, L.battery, null, 'ghost-node')}${dashed(120, my + 50, 120, my + 86)}
-  ${node(340, my + 86, 280, 50, L.sceneBattery, null, 'ghost-node')}${dashed(476, my + 50, 480, my + 86)}
-  ${node(640, my + 86, 320, 50, L.dali, 'Core DALI')}${dashed(654, my + 50, 760, my + 86)}
-  `, 'sysmap');
+export function meshPlan(d) {
+  const FW = 400, FH = 320, gap = 50, top = 34;
+  const floor = (ox, name, core, mains, sensors, links) => {
+    const at = ([x, y]) => [ox + x, top + y];
+    const walls = `<rect x="${ox}" y="${top}" width="${FW}" height="${FH}" class="wall"/>
+      <path d="M${ox + 170} ${top} V${top + 120} M${ox + 170} ${top + 170} V${top + FH} M${ox} ${top + 150} H${ox + 120} M${ox + 170} ${top + 160} H${ox + FW}" class="wall" style="stroke-width:3"/>`;
+    // Each device's reach, clipped to the floor.
+    const clip = `mp-${ox}`;
+    const reach = `<clipPath id="${clip}"><rect x="${ox}" y="${top}" width="${FW}" height="${FH}"/></clipPath><g clip-path="url(#${clip})">${[core, ...mains].map(p => { const [x, y] = at(p); return `<circle cx="${x}" cy="${y}" r="66" class="zone"/>`; }).join('')}</g>`;
+    const hops = links.map(([a, b]) => { const [x1, y1] = at(a), [x2, y2] = at(b); return `<path d="M${x1} ${y1} L${x2} ${y2}" class="wire on"/>`; }).join('');
+    const sens = sensors.map(([p, to]) => { const [x, y] = at(p), [x2, y2] = at(to); return `<path d="M${x} ${y} L${x2} ${y2}" class="sig"/><circle cx="${x}" cy="${y}" r="6.5" class="node"/>`; }).join('');
+    const ms = mains.map(p => { const [x, y] = at(p); return `<circle cx="${x}" cy="${y}" r="7.5" class="pt"/>`; }).join('');
+    const [cx, cy] = at(core);
+    return `${reach}${walls}${hops}${sens}${ms}<rect x="${cx - 14}" y="${cy - 14}" width="28" height="28" rx="6" fill="#fff"/><rect x="${cx - 14}" y="${cy - 14}" width="28" height="28" rx="6" class="hl"/>${t(cx, cy + 4.5, 'C', 'a', 'middle')}${t(ox, top - 12, name, 'room')}`;
+  };
+  const g = floor(0, d.floors[0], [80, 210], [[250, 230], [320, 90], [90, 70], [230, 60]], [[[30, 270], [80, 210]], [[350, 280], [250, 230]], [[140, 30], [90, 70]]],
+    [[[80, 210], [250, 230]], [[250, 230], [320, 90]], [[80, 210], [90, 70]], [[90, 70], [230, 60]], [[230, 60], [320, 90]]]);
+  const f = floor(FW + gap, d.floors[1], [270, 220], [[110, 240], [80, 80], [300, 70]], [[[30, 180], [110, 240]], [[200, 30], [80, 80]], [[350, 140], [300, 70]]],
+    [[[270, 220], [110, 240]], [[110, 240], [80, 80]], [[270, 220], [300, 70]]]);
+  const W = FW * 2 + gap, ly = top + FH + 78;
+  const legend = `<rect x="0" y="${ly - 11}" width="22" height="22" rx="5" class="hl"/>${t(11, ly + 4.5, 'C', 'a', 'middle')}${t(32, ly + 4.5, d.core, 'b')}
+    <circle cx="160" cy="${ly}" r="7.5" class="pt"/>${t(176, ly + 4.5, d.repeater, '')}
+    <circle cx="370" cy="${ly}" r="6.5" class="node"/>${t(385, ly + 4.5, d.sensor, '')}
+    <path d="M520 ${ly} H556" class="wire on"/>${t(564, ly + 4.5, d.hop, '')}
+    <path d="M${FW + 140} ${top + 160} h-60" class="lead"/>`;
+  // The wall note sits under the plan, with a leader up to an inner wall.
+  const wallNote = `<path d="M120 ${top + 150} V${top + FH + 24}" class="lead"/><circle cx="120" cy="${top + 150}" r="2.5" class="pt"/>${t(130, top + FH + 32, d.wall, 'a')}`;
+  return svg(W, ly + 20, `${g}${f}${legend.replace(/<path d="M[\d.]+ [\d.]+ h-60" class="lead"\/>/, '')}${wallNote}`, 'meshplan');
 }

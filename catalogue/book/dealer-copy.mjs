@@ -6,14 +6,10 @@
 export const EDITION = 'Technical catalogue 2026–27';
 export const REF = 'CAT-D';
 
-// The cover: the whole range at a common scale (width in px per product, about 1 px per mm where the data gives a size),
-// in two rows on a light band: wall products above, hubs, modules and sensors below.
+// The cover: a composed wall vignette on the right half (rooms/dealer-cover.jpg, real renders in a generated room).
 export const COVER = {
-  scale: 1.05, label: 'For installers and dealers · 2026–27', title: ['Plan, install', 'and hand over', 'a Smartify home'], sub: 'The full range, with wiring, back-box sizes and specifications. Prices and ordering on business.smartify.in.',
-  lineup: [
-    [['Interface 10', 259], ['TOQ 10T', 236], ['TAC 6', 86], ['TAC 3', 86], ['Interface 4', 86]],
-    [['Convergia', 118], ['Core Matter', 90], ['Layer Relay 1', 52], ['Lume CV RGB+', 84], ['Reach IR', 68], ['Reach IR Pro', 65], ['Aware Wave Pro', 96], ['Aware Motion', 52], ['Aware Contact', 40]],
-  ],
+  label: 'For installers and dealers', title: ['Smartify technical', 'catalogue 2026–27'], sub: 'Products, wiring, specifications and the partner programme',
+  photo: 'dealer-cover',
 };
 
 // Things the dealer book prints as "Confirming". Not facts.json rows: the customer book never prints them.
@@ -42,7 +38,7 @@ export const CONTENTS = {
   thumbs: { core: 'Core Matter', tac: 'TAC 6+', toq: 'TOQ 10T', interface: 'Interface 10', layer: 'Layer Relay 1', lume: 'Lume CV RGB+', reach: 'Reach IR', aware: 'Aware Wave Pro' },
   icons: { system: 'network', protocols: 'link', integrations: 'plug', choosing: 'bolt', electrician: 'wrench', boxes: 'box', setup: 'phone', specs: 'table', partner: 'store', portal: 'cart', support: 'shield', back: 'chat' },
   chapters: [
-    ['system', 'The system', 'Gateways, mesh, coverage, local and cloud'],
+    ['system', 'The system', 'Architecture, mesh coverage, choosing a Core'],
     ['protocols', 'Protocols and ecosystems', 'Zigbee, Matter, Alexa, Google Home, Apple Home'],
     ['integrations', 'Integrations', 'Home Assistant, KNX, VRV, DALI, IR and RF'],
     ['choosing', 'Choosing the right module', 'Load type to product'],
@@ -65,45 +61,50 @@ export const CONTENTS = {
   ],
 };
 
+// The architecture, layer by layer (owner, 2026-11-29): four bands, top to bottom, arrows only between neighbours.
 export const SYSTEM = {
   label: 'The system',
-  title: 'How a Smartify project fits together',
-  lede: 'Switches, panels, modules and sensors form a Zigbee 3.0 mesh around a Core gateway. The Core sits on the LAN, next to the router, and connects the mesh to the app and to voice assistants.',
-  rules: {
-    coverage: 'Coverage',
-    devices: 'Devices per Core',
-    mesh: 'Mesh',
-    meshText: 'Mains-powered devices repeat the signal, so the mesh grows with every switch. Battery sensors and battery scene switches do not repeat.',
-    walls: 'Walls',
-    wallsText: 'Brick and RCC walls shorten the range between devices.',
-    hop: 'Range per hop',
-    channel: 'Radio channel',
-    channelText: 'Gateways scan for a clear Zigbee channel automatically.',
-    local: 'Local and cloud',
-    offline: 'Without the internet',
+  title: 'The architecture, layer by layer',
+  lede: 'A Smartify project has four layers. Devices talk Zigbee 3.0 to a Core; the Core sits on the home network and connects them to the app and to voice assistants.',
+  layers: {
+    control: { label: 'Control', sub: 'How people use it' },
+    network: { label: 'Network', sub: 'The home router' },
+    hub: { label: 'Hub', sub: 'Core gateways' },
+    devices: { label: 'Devices', sub: 'Zigbee 3.0 and Wi-Fi' },
   },
-  dg: {
-    cloud: ['Cloud path', 'App away from home, Alexa, Google Home'],
-    internet: 'Internet',
-    router: 'Router: LAN and Wi-Fi',
-    app: ['Smartify app', 'On the home Wi-Fi'],
-    wifi: 'Wi-Fi',
-    reach: ['Reach IR, IR+, IR Pro', 'Wi-Fi 2.4 GHz'],
-    irTo: 'IR to ACs and TVs, RF on Reach IR+',
-    screens: ['Interface 10, Interface 4', 'Wi-Fi and Zigbee'],
-    lan: 'LAN cable',
-    matter: ['Core Matter', 'Zigbee and Matter'],
-    lan2: ['Core LAN', 'Zigbee gateway'],
-    convergia: ['Convergia', 'KNX, AV, IP cameras, Matter'],
-    apple: 'Apple Home and Matter apps through Core Matter',
-    mesh: 'ZIGBEE 3.0 MESH',
-    repeats: 'Mains, repeats',
-    vrv: ['Core VRV', 'X, Y port to VRV/VRF'],
-    battery: ['Aware Motion, Contact, Vibration', 'Battery, does not repeat'],
-    sceneBattery: ['TAC SS, Interface Scene', 'Battery scene switches'],
-    dali: ['Core DALI', 'DALI bus, DT6 and DT8 drivers'],
+  control: [['phone', 'Smartify app', 'At home and away'], ['amazonalexa', 'Alexa', 'Voice'], ['googlehome', 'Google Home', 'Voice'], ['apple', 'Apple Home', 'Through Core Matter'], ['matter', 'Matter apps', 'Through Core Matter']],
+  router: ['Home router', 'LAN cable to each Core; Wi-Fi for Reach, Interface and phones'],
+  internet: 'Internet is used for the app away from home and for Alexa and Google Home.',
+  core: { title: 'A Core for each area', choice: ['Core LAN', 'Core Matter'], or: 'or', note: 'Core Matter adds Apple Home and Matter. Devices stay the same.' },
+  optional: { title: 'Optional, joins a Core', items: [['Core VRV', 'Central AC, VRV and VRF'], ['Core DALI', 'DALI lighting']] },
+  premise: { title: 'On-premise option', items: [['Convergia', 'KNX, AV systems, IP cameras']] },
+  mesh: { title: 'Zigbee 3.0 mesh', mains: 'Mains powered: repeat the signal', battery: 'Battery powered: do not repeat',
+    mainsItems: ['TAC 6+', 'TOQ 10T', 'Layer Relay 1', 'Aware Wave Pro'], batteryItems: ['Aware Motion', 'Aware Contact', 'Aware Vibration', 'TAC SS', 'Interface Scene'] },
+  wifi: { title: 'Wi-Fi devices', note: 'Interface 10 and 4 also carry a Zigbee gateway.', items: ['Reach IR', 'Reach IR+', 'Reach IR Pro', 'Interface 10', 'Interface 4'] },
+  links: { control: 'App and voice', network: 'LAN cable to the Core; Wi-Fi devices join the router directly', hub: 'Zigbee 3.0' },
+};
+
+// How the mesh covers a home: a drawn floor plan and the planning rules.
+export const MESH = {
+  label: 'The system',
+  title: 'How the mesh covers a home',
+  lede: 'Each floor gets its own Core. Mains-powered devices pass the signal on, so coverage grows with every switch; battery sensors link to the nearest of them.',
+  plan: {
+    floors: ['Ground floor', 'First floor'],
+    core: 'Core', repeater: 'Mains device, repeats', sensor: 'Battery sensor', hop: 'Zigbee link', wall: 'Brick and RCC walls shorten each hop',
   },
-  lumeNote: 'Lume network',
+  rulesLabel: 'Planning rules',
+  rules: [
+    ['home', 'Coverage', 'fact:hub_coverage'],
+    ['cpu', 'Devices per Core', 'devices'],
+    ['network', 'Mesh', 'Mains-powered devices repeat the signal; battery sensors and battery scene switches do not.'],
+    ['radio', 'Range per hop', 'pending:range_per_hop'],
+    ['layers', 'Walls', 'Brick and RCC walls shorten the range between devices.'],
+    ['wifi', 'Radio channel', 'Gateways scan for a clear Zigbee channel automatically.'],
+    ['shield', 'Local and cloud', 'fact:local_only'],
+    ['flash', 'Without the internet', 'offline'],
+    ['strip', 'Lume network', 'lume'],
+  ],
 };
 
 export const CORES = {

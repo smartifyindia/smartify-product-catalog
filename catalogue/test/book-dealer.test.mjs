@@ -196,12 +196,13 @@ test('the integrations and load-type pages carry product thumbnails and line ico
   assert.ok((page(html, 'd-table d-choosing').match(/class="lcard"/g) ?? []).length >= 13);
 });
 
-test('the cover shows the range: at least 10 product renders', async () => {
-  const { book, products, facts } = await load();
-  for (const x of book.products.values()) x.cut = `/tmp/${x.sku}.png`;
-  const html = dealerHtml(book, { products, facts, draft: true, rooms: await loadRooms(ROOMS) });
-  const cover = sections(html)[0];
-  assert.ok((cover.match(/<figure class="dc-item"[^>]*><img /g) ?? []).length >= 10);
+test('the cover uses the composed scene, with at least 4 real product renders in it per the manifest', async () => {
+  const cover = sections(await dealer())[0];
+  assert.match(cover, /<img class="dc-photo" src="assets\/rooms\/dealer-cover\.jpg"/);
+  const entry = (await json('catalogue/book/assets/rooms/manifest.json')).find(e => e.id === 'dealer-cover');
+  assert.equal(entry?.generated, true);
+  assert.ok(entry.products_real.length >= 4, 'real renders in the scene');
+  for (const r of entry.products_real) assert.ok(r.image || (r.sku && r.source === 'inventory-cache'), r.product);
 });
 
 test('the demo kit page uses the kit photos; the experience centre is a listed generated plate', async () => {
@@ -240,4 +241,30 @@ test('the back page is simple: no photo, the portal, WhatsApp with Ref CAT-D, ph
   const back = sections(await dealer()).at(-1);
   assert.equal(/<img (?!class="mark")/.test(back), false);
   for (const t of ['business.smartify.in', 'Message us on WhatsApp', '+91 79491 21212', 'smartify.in', 'Ref: CAT-D']) assert.ok(text(back).includes(t), t);
+});
+
+// --- Task 10c: the architecture in layers, and the mesh floor plan --------------------------------------------
+
+test('the architecture page shows the four layers, top to bottom, with a single Core choice', async () => {
+  const html = await dealer();
+  const arch = page(html, 'd-system d-arch');
+  const labels = [...arch.matchAll(/<div class="alabel"><b>([^<]+)<\/b>/g)].map(m => m[1]);
+  assert.deepEqual(labels, ['Control', 'Network', 'Hub', 'Devices']);
+  assert.match(text(arch), /Core LAN p\. \d+ or Core Matter/);
+  for (const n of ['Core VRV', 'Core DALI', 'Convergia', 'Reach IR', 'Interface 10', 'Aware Motion', 'TAC SS']) assert.ok(text(arch).includes(n), n);
+  assert.equal(/<svg class="dg/.test(arch), false, 'no line diagram on the architecture page');
+});
+
+test('the mesh page draws a floor plan and prints the coverage rule from the facts', async () => {
+  const facts = await json('catalogue/book/facts.json');
+  const html = await dealer();
+  const mesh = page(html, 'd-system d-mesh');
+  assert.match(mesh, /<svg class="dg meshplan"/);
+  assert.ok(text(mesh).includes('A Core for every 1,000 sq ft on each floor'), 'coverage, in the copy-rule wording of the fact');
+  assert.equal(facts.find(f => f.field === 'hub_coverage').value, 'One Core per 1,000 sq ft per floor');
+  assert.match(text(mesh), /Core Matter: Up to 128 devices/);
+  assert.match(text(mesh), /Range per hop Confirming/);
+  const pages = sections(html);
+  const at = pages.findIndex(x => x.startsWith(' d-system d-arch'));
+  assert.ok(pages[at + 1].startsWith(' d-system d-mesh') && pages[at + 2].startsWith(' d-table d-cores'), 'architecture, mesh, then Which Core');
 });

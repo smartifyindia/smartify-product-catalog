@@ -61,6 +61,8 @@ const ICONS = {
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   arrow: '<path d="M4 12h15M14 7l5 5-5 5"/>',
+  arrowDown: '<path d="M12 4v15M7 14l5 5 5-5"/>',
+  router: '<rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 13V8M18 13V8"/><path d="M6 16.5h.01M10 16.5h.01"/>',
   truck: '<path d="M2 6h12v10H2Z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
 };
 const icon = id => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id] ?? ICONS.grid}</svg>`;
@@ -306,18 +308,11 @@ function editionDate(o) {
 
 export function dealerCover(book, o) {
   const C1 = X.COVER;
-  // The range at a common scale: each render trimmed to the product and shown at its lineup width, on a baseline.
-  const item = ([name, w]) => {
-    const x = named(book, [name])[0];
-    if (!x) return '';
-    const src = x.cut ?? x.photo;
-    return `<figure class="dc-item" style="width:${Math.round(w * C1.scale)}px">${src ? `<img src="${esc(fileUrl(src))}" alt="${esc(name)}">` : `<div class="ph">${esc(name)}</div>`}<figcaption>${esc(name)}</figcaption></figure>`;
-  };
-  const rows = C1.lineup.map(r => `<div class="dc-row">${r.map(item).join('')}</div>`).join('');
+  const src = roomSrc(o.rooms?.[C1.photo], o);
   return section('d-cover', `${mark(o)}
   <div class="dc-text"><div class="label">${esc(C1.label)}</div><h1>${C1.title.map(esc).join('<br>')}</h1><p class="lede">${esc(C1.sub)}</p>
   <p class="dc-ed">Edition of ${esc(editionDate(o))}</p></div>
-  <div class="dc-band">${rows}</div>`, null);
+  ${src ? `<img class="dc-photo" src="${esc(src)}" alt="TAC 6 and Interface 10 on the wall, Core LAN and Reach IR on the shelf">` : ''}`, null);
 }
 
 export function dealerContents(book, o) {
@@ -334,28 +329,49 @@ export function dealerContents(book, o) {
 
 // --- The system ---------------------------------------------------------------------------------------
 
-const imgOf = (book, names) => Object.fromEntries(names.map(n => [n, named(book, [n])[0]]).filter(([, x]) => x?.thumb || x?.photo).map(([n, x]) => [n, fileUrl(x.thumb ?? x.photo)]));
 
-export function systemPage(book, o) {
-  const S = X.SYSTEM, R = S.rules;
-  const matterDevices = factText(book.facts, 'core_matter_devices');
+/** A small product in a group: its render and name (and page ref). */
+const chipP = (x, o) => `<span class="ach">${thumbArt(x, o, 'thumb')}<span><b>${esc(x.name)}</b>${pageRef(x.sku)}</span></span>`;
+const down = label => `<div class="alink">${icon('arrowDown')}<span>${esc(label)}</span></div>`;
+
+/** The architecture in four bands, top to bottom: control, network, hub, devices. Arrows only between neighbours. */
+export function architecturePage(book, o) {
+  const S = X.SYSTEM, L = S.layers;
+  const band = (id, body) => `<div class="aband"><div class="alabel"><b>${esc(L[id].label)}</b><span>${esc(L[id].sub)}</span></div><div class="abody">${body}</div></div>`;
+  const control = S.control.map(([id, n, sub]) => `<span class="actl">${['phone', 'matter'].includes(id) ? icon(id) : logoImg(o, id)}<span><b>${esc(n)}</b><small>${esc(sub)}</small></span></span>`).join('');
   const local = factText(book.facts, 'local_only');
+  const network = `<span class="arouter">${icon('router')}<span><b>${esc(S.router[0])}</b><small>${esc(S.router[1])}</small></span></span><p class="anote">${esc(S.internet)}${local ? ` ${esc(sentence(local).replace(/^Available\. /, ''))}` : ''}</p>`;
+  const prods = names => named(book, names);
+  const [lan, matter] = prods(S.core.choice);
+  const hub = `<div class="agrp main"><div class="agt">${esc(S.core.title)}</div><div class="achoice">${lan ? chipP(lan, o) : ''}<i>${esc(S.core.or)}</i>${matter ? chipP(matter, o) : ''}</div><small>${esc(S.core.note)}</small></div>
+    <div class="agrp"><div class="agt">${esc(S.optional.title)}</div>${S.optional.items.map(([n, sub]) => { const x = prods([n])[0]; return x ? `<div class="arow">${chipP(x, o)}<small>${esc(sub)}</small></div>` : ''; }).join('')}</div>
+    <div class="agrp"><div class="agt">${esc(S.premise.title)}</div>${S.premise.items.map(([n, sub]) => { const x = prods([n])[0]; return x ? `<div class="arow">${chipP(x, o)}<small>${esc(sub)}</small></div>` : ''; }).join('')}</div>`;
+  const M = S.mesh, W = S.wifi;
+  const devices = `<div class="agrp mesh"><div class="agt">${esc(M.title)}</div>
+      <div class="asub"><span class="dot solid"></span>${esc(M.mains)}</div><div class="athumbs">${prods(M.mainsItems).map(x => chipP(x, o)).join('')}</div>
+      <div class="asub"><span class="dot hollow"></span>${esc(M.battery)}</div><div class="athumbs">${prods(M.batteryItems).map(x => chipP(x, o)).join('')}</div></div>
+    <div class="agrp wifi"><div class="agt">${esc(W.title)}</div><div class="athumbs col">${prods(W.items).map(x => chipP(x, o)).join('')}</div><small>${esc(W.note)}</small></div>`;
+  return section('d-system d-arch', `<div class="head2"><div><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2></div><p class="lede">${esc(S.lede)}</p></div>
+  <div class="arch">${band('control', control)}${down(S.links.control)}${band('network', network)}${down(S.links.network)}${band('hub', hub)}${down(S.links.hub)}${band('devices', devices)}</div>`, S.label);
+}
+
+/** How the mesh covers a home: a drawn two-floor plan and the planning rules as an icon list. */
+export function meshPage(book, o) {
+  const M = X.MESH;
+  const matterDevices = factText(book.facts, 'core_matter_devices');
   const offline = book.facts?.offline;
-  const rows = [
-    [R.coverage, esc(factText(book.facts, 'hub_coverage') ?? '') || pend('core_lan_devices', o)],
-    [R.devices, `${matterDevices ? `Core Matter: ${esc(matterDevices)}. ` : ''}Core LAN: ${pend('core_lan_devices', o) || ''}`],
-    [R.mesh, esc(R.meshText)],
-    [R.walls, esc(R.wallsText)],
-    [R.hop, pend('range_per_hop', o)],
-    [R.channel, esc(R.channelText)],
-    [R.local, esc(local ?? '')],
-    [R.offline, offline?.status === 'confirmed' ? esc(sentence(offline.value)) : pend('offline', o)],
-    [S.lumeNote, book.facts?.lume_protocol?.status === 'confirmed' ? esc(book.facts.lume_protocol.value) : pend('lume', o)],
-  ].filter(([, v]) => v && !/^Core LAN: $/.test(v));
-  const img = imgOf(book, ['TAC 6+', 'TOQ 10T', 'Layer Relay 1', 'Aware Wave Pro', 'Core Matter', 'Core LAN', 'Convergia', 'Reach IR Pro', 'Interface 10', 'Core VRV', 'Core DALI']);
-  return section('d-system', `<div class="ds-text"><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2><p class="lede">${esc(S.lede)}</p>
-    <dl class="drules">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
-  <figure class="ds-map">${D.systemMap({ l: S.dg, img })}</figure>`, S.label);
+  const value = v => {
+    if (v.startsWith('fact:')) { const t = factText(book.facts, v.slice(5)); return t ? esc(sentence(t)) : ''; }
+    if (v.startsWith('pending:')) return pend(v.slice(8), o);
+    if (v === 'devices') return `${matterDevices ? `Core Matter: ${esc(matterDevices)}.` : ''}${o.draft ? ` Core LAN: ${pend('core_lan_devices', o)}` : ''}`;
+    if (v === 'offline') return offline?.status === 'confirmed' ? esc(sentence(offline.value)) : pend('offline', o);
+    if (v === 'lume') return book.facts?.lume_protocol?.status === 'confirmed' ? esc(book.facts.lume_protocol.value) : pend('lume', o);
+    return esc(v);
+  };
+  const rules = M.rules.map(([ic, h, v]) => [ic, h, value(v)]).filter(([, , v]) => v.trim()).map(([ic, h, v]) => `<li>${icon(ic)}<div><b>${esc(h)}</b><span>${v}</span></div></li>`).join('');
+  return section('d-system d-mesh', `<div class="dm-text"><div class="label">${esc(M.label)}</div><h2>${esc(M.title)}</h2><p class="lede">${esc(M.lede)}</p>
+    <figure class="dm-plan">${D.meshPlan(M.plan)}</figure></div>
+  <div class="dm-rules"><div class="label sub">${esc(M.rulesLabel)}</div><ul>${rules}</ul></div>`, M.label);
 }
 
 export function coresPage(book, o) {
@@ -619,7 +635,7 @@ export function dealerBack(o) {
 // --- The book ----------------------------------------------------------------------------------------
 
 const DEALER_STARTS = {
-  system: ' d-system', protocols: ' d-table d-protocols', integrations: ' d-table d-integrations', choosing: ' d-table d-choosing', electrician: ' d-electrician',
+  system: ' d-system d-arch', protocols: ' d-table d-protocols', integrations: ' d-table d-integrations', choosing: ' d-table d-choosing', electrician: ' d-electrician',
   boxes: ' d-table d-boxes', setup: ' d-setup', ...Object.fromEntries(X.ORDER.map(id => [id, ` d-open fam-${id}`])),
   specs: ' d-table d-appendix', partner: ' d-partner', portal: ' d-portal', support: ' d-support', back: ' d-back',
 };
@@ -636,7 +652,7 @@ export function dealerHtml(book, { products = [], facts: factRows = [], draft = 
   const o = { draft, assetBase, rooms, finishes, editionDate: ed, families: book.families, facts: book.facts, raw, factFields };
   const pages = [
     dealerCover(book, o), dealerContents(book, o),
-    systemPage(book, o), coresPage(book, o), protocolsPage(book, o), integrationsPage(book, o),
+    architecturePage(book, o), meshPage(book, o), coresPage(book, o), protocolsPage(book, o), integrationsPage(book, o),
     choosingPage(book, o), electricianPage(book, o), boxesPage(book, o), setupPage(book, o),
     ...X.ORDER.flatMap(id => (famProducts(book, id).length ? [rangeOpener(book, id, o), ...famProducts(book, id).map(x => dealerProductPage(x, raw.get(x.sku), book, o))] : [])),
     ...appendix(book, o),

@@ -179,6 +179,7 @@ def swap(im, spec):
     # exposure: match the bright end of the drawn device
     rl = lum(rgb)[al > 0.9]
     gain = np.clip(target_lum / max(1, np.percentile(rl, 92)), 0.5, 1.04) if rl.size else 1
+    gain = spec.get('gain', gain)  # a fixed exposure, where the drawn device was refilled before the swap
     # the scene's light falloff across the device, and its colour cast (from the filled surface around it)
     sig = max(pw, ph) * 0.5
     L = ndimage.gaussian_filter(lum(bg), sig)

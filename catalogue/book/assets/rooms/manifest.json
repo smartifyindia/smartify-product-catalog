@@ -932,7 +932,47 @@
     "width": 1024,
     "height": 640,
     "source": "src/experience-centre.jpg",
-    "service": "Reepl generate_image (style custom): room and look-alike devices drawn; make-scene-plates.py swap() put our renders in their place (dealer book, task 10b)",
+    "service": "Reepl generate_image (style custom): room and look-alike devices drawn; make-dealer-plates.py (swap() from make-scene-plates.py) put our renders in their place (dealer book, task 10b)",
+    "edition": "dealer"
+  },
+  {
+    "file": "dealer-cover.jpg",
+    "id": "dealer-cover",
+    "generated": true,
+    "prompt": "Photorealistic editorial interior photograph, square, straight-on front view, camera at standing eye height. A calm premium Indian home wall corner: on the left a wall of vertical light-oak slats, meeting on the right a smooth warm greige stone plaster wall. Mounted flat on the plaster wall at switch height: a small square grey switch plate with 6 flat rectangular buttons, and to its right a 10-inch black wall-mounted touchscreen tablet in landscape, front-facing. Below them a long floating light-oak shelf; the shelf is empty except for a small ceramic vase with a sprig of green leaves at its far right end, leaving the left two thirds of the shelf bare. At the very top of the frame, the edge of a white ceiling with a small flush round white ceiling sensor. Soft warm evening light from a lamp out of frame, gentle shadows, muted palette, lots of calm empty space. Uncluttered, minimal, architectural. No people, no text, no logos, no labels, no other electronics.",
+    "productImage": "images/TAC 6 Scene Switch - Grey.png",
+    "products_real": [
+      {
+        "product": "TAC 6",
+        "image": "images/TAC 6 Scene Switch - Grey.png",
+        "how": "swapped in for the drawn plate"
+      },
+      {
+        "product": "Interface 10",
+        "sku": "38694583069",
+        "source": "inventory-cache",
+        "how": "swapped in for the drawn tablet"
+      },
+      {
+        "product": "Core LAN",
+        "sku": "38678840105",
+        "source": "inventory-cache",
+        "how": "set on the empty shelf with a contact shadow"
+      },
+      {
+        "product": "Reach IR",
+        "sku": "38668925286",
+        "source": "inventory-cache",
+        "how": "set on the empty shelf with a contact shadow"
+      }
+    ],
+    "product_in_scene": "real renders: TAC 6, Interface 10, Core LAN and Reach IR; the ceiling sensor is the generated look-alike (the original Wave Pro render, with its clips, cannot sit flush in a ceiling)",
+    "product": "TAC 6, Interface 10, Core LAN, Reach IR",
+    "scale_note": "Wall devices at the drawn devices' size and position; Core LAN 96 px and Reach IR 78 px wide on the shelf, judged by eye against the vase. Not measured.",
+    "width": 800,
+    "height": 900,
+    "source": "src/dealer-cover.jpg",
+    "service": "Reepl generate_image (style custom); composited by make-dealer-plates.py (swap() from make-scene-plates.py for the wall devices)",
     "edition": "dealer"
   }
 ]
