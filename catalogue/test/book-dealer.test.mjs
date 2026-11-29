@@ -36,7 +36,7 @@ test('every enabled product has exactly one dealer product page, and each produc
 test('the dealer book has the system, protocols, integrations, choosing, electrician, back-box, setup, appendix, partner, support and back pages', async () => {
   const html = await dealer();
   for (const cls of ['d-system', 'd-table d-cores', 'd-table d-protocols', 'd-table d-integrations', 'd-table d-choosing', 'd-electrician', 'd-table d-boxes', 'd-setup',
-    'd-table d-appendix', 'd-partner d-order', 'd-partner d-services', 'd-support', 'd-back back']) assert.ok(page(html, cls), cls);
+    'd-table d-appendix', 'd-partner d-order', 'd-partner d-services', 'd-support', 'd-back']) assert.ok(page(html, cls), cls);
   const pages = sections(html);
   assert.ok(pages[0].startsWith(' d-cover'));
   assert.ok(pages.at(-1).startsWith(' d-back'));
@@ -73,7 +73,7 @@ test('no numeric inventory codes and no supplier name, URL or host in the dealer
 test('business.smartify.in is on the partner page and the back page; the back page carries Ref: CAT-D', async () => {
   const html = await dealer();
   assert.match(text(page(html, 'd-partner d-order')), /business\.smartify\.in/);
-  const back = page(html, 'd-back back');
+  const back = page(html, 'd-back');
   assert.match(text(back), /Prices and ordering: business\.smartify\.in/);
   assert.match(back, /Ref%3A%20CAT-D/);
   assert.match(text(back), /Ref: CAT-D/);
@@ -94,7 +94,7 @@ test('the partner facts come from facts.json', async () => {
   const without = facts.filter(x => !['partner_signup', 'demo_kits', 'experience_centre', 'partner_services'].includes(x.field));
   const services = page(await dealer({ facts: without }), 'd-partner d-services');
   assert.equal(/<h3>(Demo kits|Experience centre|Services for partners)/.test(services), false);
-  assert.match(page(html, 'd-partner d-services'), /<span>Project execution support[\s\S]*<span>Leads[\s\S]*<span>AI estimates[\s\S]*<span>Branding support/);
+  assert.match(page(html, 'd-partner d-services'), /<h3>Project execution support[\s\S]*<h3>Leads[\s\S]*<h3>AI estimates[\s\S]*<h3>Branding support/);
 });
 
 const BANNED = [/\bzero\b/i, /\bone\b/i, /\btwo\b/i, /\bthree\b/i, /\bsingle\b/i, /all-in-one/i, /seamless/i, /effortless/i, /magical/i,
@@ -172,5 +172,72 @@ test('contents rows point at the page each chapter starts on', async () => {
   const refs = Object.fromEntries([...pages[1].matchAll(/data-ch="([a-z]+)">[\s\S]*?<span class="cref">(\d+)<\/span>/g)].map(m => [m[1], Number(m[2])]));
   const expect = { system: ' d-system', protocols: ' d-table d-protocols', setup: ' d-setup', core: ' d-open fam-core', tac: ' d-open fam-tac', specs: ' d-table d-appendix', partner: ' d-partner', back: ' d-back' };
   for (const [id, cls] of Object.entries(expect)) assert.ok(pages[refs[id] - 1]?.startsWith(cls), `${id} -> ${refs[id]}`);
-  assert.equal(Object.keys(refs).length, 19);
+  assert.equal(Object.keys(refs).length, 20);
+});
+
+// --- Task 10b: a visual book --------------------------------------------------------------------------------
+
+test('no bare text pages: every dealer page holds at least one image or drawing', async () => {
+  for (const draft of [true, false]) {
+    sections(await dealer({ draft })).forEach((sec, i) => assert.match(sec, /<img |<svg /, `page ${i + 1}: ${sec.slice(0, 40)}`));
+  }
+});
+
+test('the integrations and load-type pages carry product thumbnails and line icons', async () => {
+  const html = await dealer();
+  for (const cls of ['d-table d-integrations', 'd-table d-choosing']) {
+    const sec = page(html, cls);
+    // A product render (a placeholder frame here, where the test has no photos).
+    assert.ok((sec.match(/<div class="shot[^"]*">/g) ?? []).length >= 8, `${cls} thumbnails`);
+    assert.ok((sec.match(/<svg class="ic"/g) ?? []).length >= 10, `${cls} icons`);
+  }
+  const integ = page(html, 'd-table d-integrations');
+  for (const id of ['amazonalexa', 'googlehome', 'apple', 'homeassistant']) assert.match(integ, new RegExp(`logos/${id}\\.svg`), id);
+  assert.ok((page(html, 'd-table d-choosing').match(/class="lcard"/g) ?? []).length >= 13);
+});
+
+test('the cover shows the range: at least 10 product renders', async () => {
+  const { book, products, facts } = await load();
+  for (const x of book.products.values()) x.cut = `/tmp/${x.sku}.png`;
+  const html = dealerHtml(book, { products, facts, draft: true, rooms: await loadRooms(ROOMS) });
+  const cover = sections(html)[0];
+  assert.ok((cover.match(/<figure class="dc-item"[^>]*><img /g) ?? []).length >= 10);
+});
+
+test('the demo kit page uses the kit photos; the experience centre is a listed generated plate', async () => {
+  const html = await dealer();
+  const sec = page(html, 'd-partner d-services');
+  for (const f of ['tac-kit-case.png', 'tac-kit-contents.jpg', 'toq-kit-case.png', 'toq-kit-contents.jpg']) assert.ok(sec.includes(`assets/kits/${f}`), f);
+  assert.match(sec, /rooms\/experience-centre\.jpg/);
+  const manifest = await json('catalogue/book/assets/rooms/manifest.json');
+  assert.equal(manifest.find(e => e.id === 'experience-centre')?.generated, true);
+});
+
+test('the TOQ 10T+3S line states no socket count while it is being confirmed', async () => {
+  const html = await dealer();
+  const sec = sections(html).find(x => x.includes('data-product="38676065011"'));
+  const line = sec.match(/<p class="dp-line">([^<]*)<\/p>/)[1];
+  assert.equal(/\b(3|three|triple)\b/i.test(line), false, line);
+});
+
+test('the Business portal page uses the portal facts and prints no price, fee, percentage or slab quantity', async () => {
+  const facts = await json('catalogue/book/facts.json');
+  const html = await dealer();
+  const pages = sections(html);
+  const at = pages.findIndex(x => x.startsWith(' d-portal'));
+  assert.ok(at > 0 && pages[at + 1].startsWith(' d-back'), 'just before the back page');
+  const body = text(pages[at]);
+  for (const f of ['portal_plans', 'portal_slabs', 'portal_delivery']) {
+    const row = facts.find(x => x.field === f);
+    assert.equal(row?.status, 'confirmed', f);
+    assert.ok(body.includes(row.value), f);
+  }
+  assert.equal(/₹|%|\bRs\b|\d+\s*(days?|units?|pcs)\b|\d,\d{3}/i.test(body.replace(/width:\d+%/g, '')), false, body);
+  assert.equal(/\d/.test(body.replace(/TOQ 10T/g, '').replace(/\d+\s*$/, '')), false, 'no figures on the portal page');
+});
+
+test('the back page is simple: no photo, the portal, WhatsApp with Ref CAT-D, phone and site', async () => {
+  const back = sections(await dealer()).at(-1);
+  assert.equal(/<img (?!class="mark")/.test(back), false);
+  for (const t of ['business.smartify.in', 'Message us on WhatsApp', '+91 79491 21212', 'smartify.in', 'Ref: CAT-D']) assert.ok(text(back).includes(t), t);
 });

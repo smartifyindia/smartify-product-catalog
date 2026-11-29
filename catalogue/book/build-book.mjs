@@ -11,6 +11,7 @@ import { loadRooms } from './compose.mjs';
 import { bookHtml } from './templates.mjs';
 import { renderPdf } from './render.mjs';
 import { dealerHtml, dealerPending } from './dealer.mjs';
+import { COVER as DEALER_COVER } from './dealer-copy.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -25,6 +26,7 @@ const TILE_PX = Number(process.env.BOOK_TILE_PX ?? 280);
 const THUMB_PX = Number(process.env.BOOK_THUMB_PX ?? 112);
 const SHADOW_SCALE = Number(process.env.BOOK_SHADOW_SCALE ?? 1.5);
 const MAX_BYTES = 15 * 1024 * 1024;
+
 const FILES = { a: 'Smartify-Catalogue-2026-27-A.pdf', b: 'Smartify-Catalogue-2026-27-B.pdf', dealer: 'Smartify-Catalogue-2026-27-Dealer.pdf' };
 export const EDITIONS = Object.keys(FILES);
 
@@ -100,6 +102,9 @@ export async function buildVariant(variant, { final = false, outDir, log = conso
       if (!path) { missing.push(p.sku); continue; }
       p.photo = await shrink(path, heroSkus.has(p.sku) ? HERO_PX : PHOTO_PX, work);
       p.thumb = await trimShrink(path, THUMB_PX, work); // the small render in its drawing's node
+      // The dealer cover's range lineup: the render trimmed to the product, at twice its shown width.
+      const cover = variant === 'dealer' && DEALER_COVER.lineup.flat().find(([n]) => n === p.name);
+      if (cover) p.cut = await trimShrink(path, Math.round(cover[1] * 2 * DEALER_COVER.scale), work);
     }
     // TAC finish tiles: the product's own render in each finish, trimmed to the plate.
     for (const p of book.products.values()) {

@@ -919,5 +919,20 @@
       800,
       900
     ]
+  },
+  {
+    "file": "experience-centre.jpg",
+    "id": "experience-centre",
+    "generated": true,
+    "prompt": "Photorealistic interior photograph, landscape 16:9. A calm, premium smart-home experience centre showroom in India: a long feature wall in warm greige microcement with a slim light-oak slatted panel section, soft warm downlights washing the wall, polished concrete floor, a low oak display plinth. Mounted on the wall at eye level, evenly spaced with generous gaps, exactly three wall devices: on the left a small square dark grey switch plate with 6 flat rectangular buttons; in the middle a wide horizontal black glass touch panel with a thin gold frame; on the right a 10-inch black wall touchscreen tablet. Each device front-facing, flat to the wall, clearly separated. Quiet, minimal, architectural, daylight mixed with warm evening light, muted palette. No people, no text, no logos, no labels, no signage, no other electronics, no clutter.",
+    "product_in_scene": "real render matched into the generated scene (hybrid): TAC 6 (images/TAC 6 Scene Switch - Grey.png), TOQ 4T front (images/TOQ - Black.png, in place of a wider drawn panel, whose area was refilled from the wall), Interface 10 (inventory cache)",
+    "productImage": "images/TAC 6 Scene Switch - Grey.png",
+    "scale_note": "Devices placed at the drawn devices' size and position; TOQ 4T placed at the drawn panel's height. Not measured.",
+    "product": "TAC 6, TOQ 4T, Interface 10",
+    "width": 1024,
+    "height": 640,
+    "source": "src/experience-centre.jpg",
+    "service": "Reepl generate_image (style custom): room and look-alike devices drawn; make-scene-plates.py swap() put our renders in their place (dealer book, task 10b)",
+    "edition": "dealer"
   }
 ]

@@ -47,6 +47,21 @@ const ICONS = {
   usb: '<path d="M12 3v14"/><circle cx="12" cy="19" r="2"/><path d="m12 13-4-3V7M12 11l4-3V6"/><rect x="7" y="5" width="2" height="2"/><circle cx="16" cy="5" r="1"/>',
   thermo: '<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0Z"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+  dimmer: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/><path d="M12 3v13" stroke-dasharray="2 2"/>',
+  driver: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h2M15 10.5v3M13.5 12h3"/><path d="M3 12H1M23 12h-2"/>',
+  dali: '<path d="M2 8h20M2 11h20"/><path d="M6 11v4M12 11v4M18 11v4"/><rect x="4" y="15" width="4" height="4" rx=".8"/><rect x="10" y="15" width="4" height="4" rx=".8"/><rect x="16" y="15" width="4" height="4" rx=".8"/>',
+  strip: '<rect x="2" y="9" width="20" height="6" rx="3"/><circle cx="6" cy="12" r=".8"/><circle cx="10" cy="12" r=".8"/><circle cx="14" cy="12" r=".8"/><circle cx="18" cy="12" r=".8"/>',
+  rgb: '<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/>',
+  tunable: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" opacity=".25"/><path d="M12 4v16"/>',
+  curtain: '<path d="M3 4h18"/><path d="M5 4c0 6 2 10 4 16M9 4c0 6-1 10-4 16"/><path d="M19 4c0 6-2 10-4 16M15 4c0 6 1 10 4 16"/>',
+  tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>',
+  ac: '<rect x="2" y="5" width="20" height="8" rx="2"/><path d="M6 10h12"/><path d="M7 16l-1 3M12 16v3M17 16l1 3"/>',
+  matter: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/><path d="M12 7v5M12 12l-5.3 3.6M12 12l5.3 3.6"/>',
+  cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  arrow: '<path d="M4 12h15M14 7l5 5-5 5"/>',
+  truck: '<path d="M2 6h12v10H2Z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
 };
 const icon = id => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id] ?? ICONS.grid}</svg>`;
 
@@ -225,6 +240,7 @@ function features(prod, rows) {
 
 /** The first sentence of the technical description, from the data; without its rating while the load is being confirmed. */
 const techLine = (prod, raw) => {
+  if (X.TECH_LINES[prod.name]) return X.TECH_LINES[prod.name];
   const first = String(raw?.description?.technical ?? '').split(/\n\s*\n/)[0].trim();
   const line = data(first.match(/^.*?[.](?=\s|$)/s)?.[0] ?? first);
   return specOf(prod, 'Load')?.status === 'pending' ? line.replace(/\s*(up to|of)?\s*\d+\s*(A|W)\b/g, '') : line;
@@ -259,7 +275,9 @@ export function dealerProductPage(prod, raw, book, o) {
   const shown = visible(rows, o.draft);
   const fin = finishBlock(prod, o);
   const half = Math.ceil(shown.length / 2);
-  return section(`d-prod fam-${prod.family}${fin ? '' : ' nofin'}" data-product="${esc(prod.sku)}" data-diagram="${kind}`, `<div class="dp-left">
+  // Fewer spec rows leave room: the drawing grows to fill it.
+  const room = shown.length <= 12 ? ' roomy' : shown.length <= 15 ? ' mid' : '';
+  return section(`d-prod fam-${prod.family}${fin ? '' : ' nofin'}${room}" data-product="${esc(prod.sku)}" data-diagram="${kind}`, `<div class="dp-left">
     <div class="dp-stage">${art}</div>
     ${fin}
     ${worksWith(prod, o)}
@@ -287,11 +305,19 @@ function editionDate(o) {
 }
 
 export function dealerCover(book, o) {
-  const hero = named(book, [X.COVER.hero])[0];
+  const C1 = X.COVER;
+  // The range at a common scale: each render trimmed to the product and shown at its lineup width, on a baseline.
+  const item = ([name, w]) => {
+    const x = named(book, [name])[0];
+    if (!x) return '';
+    const src = x.cut ?? x.photo;
+    return `<figure class="dc-item" style="width:${Math.round(w * C1.scale)}px">${src ? `<img src="${esc(fileUrl(src))}" alt="${esc(name)}">` : `<div class="ph">${esc(name)}</div>`}<figcaption>${esc(name)}</figcaption></figure>`;
+  };
+  const rows = C1.lineup.map(r => `<div class="dc-row">${r.map(item).join('')}</div>`).join('');
   return section('d-cover', `${mark(o)}
-  <div class="dc-text"><div class="label">${esc(X.COVER.label)}</div><h1>${X.COVER.title.map(esc).join('<br>')}</h1><p class="lede">${esc(X.COVER.sub)}</p>
+  <div class="dc-text"><div class="label">${esc(C1.label)}</div><h1>${C1.title.map(esc).join('<br>')}</h1><p class="lede">${esc(C1.sub)}</p>
   <p class="dc-ed">Edition of ${esc(editionDate(o))}</p></div>
-  <div class="dc-band">${hero ? shot(hero, 'dc-shot') : ''}</div>`, null);
+  <div class="dc-band">${rows}</div>`, null);
 }
 
 export function dealerContents(book, o) {
@@ -339,21 +365,26 @@ export function coresPage(book, o) {
     const r = visible(fullSpecs(x, raw, book, o), o.draft);
     const get = l => r.find(y => y.label === l);
     const connects = [get('Protocol'), get('Network')].filter(Boolean).map(y => y.value).join('; ');
-    return `<tr><td class="nm"><div class="modc">${thumbArt(x, o, 'thumb')}<b>${esc(x.name)}</b>${pageRef(x.sku)}</div></td><td>${esc(C2.rows[x.name] ?? '')}</td><td>${esc(data(connects))}</td>
+    return `<tr><td class="nm"><div class="modc big">${thumbArt(x, o, 'thumb')}<div><b>${esc(x.name)}</b>${pageRef(x.sku)}</div></div></td><td class="for">${esc(C2.rows[x.name] ?? '')}</td><td>${esc(data(connects))}</td>
       <td>${cell(get('Devices'))}</td><td>${cell(get('Power'))}</td><td>${esc(data(raw?.specs?.installation ?? ''))}</td><td>${cell(get('Dimensions'))}</td></tr>`;
   }).join('');
   return section('d-table d-cores', `<div class="label">${esc(C2.label)}</div><h2>${esc(C2.title)}</h2><p class="lede">${esc(C2.lede)}</p>
-  <table class="dt"><colgroup><col style="width:210px"><col style="width:260px"><col style="width:270px"><col style="width:150px"><col style="width:150px"><col><col style="width:150px"></colgroup>
+  <table class="dt"><colgroup><col style="width:230px"><col style="width:260px"><col style="width:260px"><col style="width:140px"><col style="width:140px"><col><col style="width:140px"></colgroup>
   <thead><tr>${C2.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
   <p class="dnote">${esc(C2.note)}</p>`, C2.label);
 }
+
+const logoImg = (o, id) => `<img class="lg" src="${esc(asset(o, `logos/${id}.svg`))}" alt="">`;
+const yes = `<span class="ok">${icon('check')}</span>`;
+const dash = '<span class="dash">–</span>';
+const tag = t => `<span class="tag">${esc(t)}</span>`;
 
 export function protocolsPage(book, o) {
   const P2 = X.PROTOCOLS;
   const matter = book.facts?.matter?.status === 'confirmed';
   const selfHost = factText(book.facts, 'self_hosting');
   const lumeOpen = book.facts?.lume_protocol?.status !== 'confirmed';
-  const tick = (ok, text) => (ok ? `<span class="yes">${esc(text)}</span>` : `<span class="no">${esc(P2.none)}</span>`);
+  const T = X.CONTENTS.thumbs;
   const rows = X.ORDER.map(id => {
     const f = book.families.find(x => x.id === id);
     const items = famProducts(book, id);
@@ -361,53 +392,63 @@ export function protocolsPage(book, o) {
     const raws = items.map(x => o.raw.get(x.sku));
     const protos = [...new Set(raws.map(r => r?.protocol).filter(Boolean))];
     const zigbee = protos.some(x => /Zigbee/.test(x));
+    const wifi = protos.some(x => /Wi-?Fi/.test(x));
     const lume = id === 'lume' && lumeOpen;
-    const net = lume ? pend('lume', o) : esc(protos.map(data).join(' · '));
+    const open = key => pend(key, o) || dash;
     const as = raws.flatMap(r => r?.assistants ?? []).join(' ');
-    const viaCore = zigbee && matter ? `<span class="yes">${esc(P2.via)}</span>` : lume ? pend('lume', o) : `<span class="no">${esc(P2.none)}</span>`;
-    const ha = zigbee && selfHost ? `<span class="yes">${esc(P2.selfHosted)}</span>` : lume ? pend('lume', o) : pend('third_party', o) || `<span class="no">${esc(P2.none)}</span>`;
-    return `<tr><td class="nm">${esc(f.name)}<small>${esc(f.line)}</small></td><td>${net}</td><td>${viaCore}</td><td>${tick(/Alexa/.test(as), P2.data)}</td><td>${tick(/Google/.test(as), P2.data)}</td><td>${viaCore}</td><td>${ha}</td></tr>`;
+    const hero = named(book, [T[id]])[0] ?? items[0];
+    const cells = [
+      lume ? open('lume') : zigbee ? yes : dash,
+      lume ? open('lume') : zigbee && matter ? tag(P2.via) : dash,
+      /Alexa/.test(as) ? yes : dash,
+      /Google/.test(as) ? yes : dash,
+      lume ? open('lume') : zigbee && matter ? tag(P2.via) : dash,
+      lume ? open('lume') : zigbee && selfHost ? tag(P2.selfHosted) : open('third_party'),
+    ];
+    return `<tr><td class="rg"><div class="modc big">${thumbArt(hero, o, 'thumb')}<div><b>${esc(f.name)}</b><small>${esc(f.line)}${wifi ? ` · ${esc(protos.filter(x => /Wi-?Fi/.test(x)).map(data)[0])}` : ''}</small></div></div></td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
   }).join('');
   const mixing = book.facts?.mixing_brands?.status === 'confirmed' ? sentence(book.facts.mixing_brands.value) : '';
-  const logoRow = `<div class="dlogos">${[['zigbee', 'Zigbee 3.0'], ['amazonalexa', 'Alexa'], ['googlehome', 'Google Home'], ['apple', 'Apple Home'], ['homeassistant', 'Home Assistant']]
-    .map(([id, n]) => `<span><img src="${esc(asset(o, `logos/${id}.svg`))}" alt="">${esc(n)}</span>`).join('')}<span class="matter">Matter</span></div>`;
-  return section('d-table d-protocols', `<div class="label">${esc(P2.label)}</div><h2>${esc(P2.title)}</h2><p class="lede">${esc(P2.lede)}</p>
-  ${logoRow}
-  <table class="dt"><colgroup><col style="width:230px"><col><col style="width:170px"><col style="width:120px"><col style="width:130px"><col style="width:170px"><col style="width:160px"></colgroup>
-  <thead><tr>${P2.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-  <dl class="drules wide"><div><dt>${esc(P2.mixing)}</dt><dd>${esc(mixing)}</dd></div><div><dt>${esc(P2.thirdParty)}</dt><dd>${pend('third_party', o)}</dd></div></dl>`, P2.label);
+  const head = [['zigbee', 'Zigbee 3.0'], [null, 'Matter'], ['amazonalexa', 'Alexa'], ['googlehome', 'Google Home'], ['apple', 'Apple Home'], ['homeassistant', 'Home Assistant']]
+    .map(([id, n]) => `<th><span class="eco">${id ? logoImg(o, id) : icon('matter')}${esc(n)}</span></th>`).join('');
+  return section('d-table d-protocols', `<div class="head2"><div><div class="label">${esc(P2.label)}</div><h2>${esc(P2.title)}</h2></div><p class="lede">${esc(P2.lede)}</p></div>
+  <table class="dt matrix"><colgroup><col style="width:300px"><col><col><col><col><col><col></colgroup>
+  <thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>
+  <dl class="drules wide"><div><dt>${esc(P2.mixing)}</dt><dd>${esc(mixing)}</dd></div>${o.draft ? `<div><dt>${esc(P2.thirdParty)}</dt><dd>${pend('third_party', o)}</dd></div>` : ''}</dl>`, P2.label);
 }
 
 export function integrationsPage(book, o) {
   const I = X.INTEGRATIONS;
-  const rows = I.rows.map(r => {
-    const covers = r.fact ? (factText(book.facts, r.fact) ? `${esc(r.covers)}. ${esc(sentence(factText(book.facts, r.fact)))}` : esc(r.covers)) : esc(r.covers);
-    const notes = r.pending ? pend(r.pending, o) : esc([r.notes, r.extra].filter(Boolean).join(' '));
+  const tiles = I.rows.map(r => {
     if (r.pending && !o.draft) return '';
-    return `<tr><td class="nm">${esc(r.name)}</td><td>${esc(r.through)}</td><td>${covers}</td><td>${notes}</td></tr>`;
+    const covers = r.fact && factText(book.facts, r.fact) ? `${r.covers}. ${sentence(factText(book.facts, r.fact))}` : r.covers;
+    const notes = r.pending ? pend(r.pending, o) : esc([r.notes, r.extra].filter(Boolean).join(' '));
+    const prod = r.product && named(book, [r.product])[0];
+    const art = r.logo ? `<span class="it-logo">${logoImg(o, r.logo)}</span>` : `<span class="it-logo">${icon(r.icon)}</span>`;
+    const via = prod ? `<span class="it-via">${thumbArt(prod, o, 'thumb')}<span><b>${esc(r.through)}</b>${pageRef(prod.sku)}</span></span>` : `<span class="it-via"><span class="it-own">${icon('cpu')}</span><span><b>${esc(r.through)}</b></span></span>`;
+    return `<div class="itile"><div class="it-head">${art}${icon('arrow')}${via}</div><h3>${esc(r.name)}</h3>${covers ? `<p>${esc(covers)}</p>` : ''}${notes ? `<p class="it-note">${notes}</p>` : ''}</div>`;
   }).join('');
-  return section('d-table d-integrations', `<div class="label">${esc(I.label)}</div><h2>${esc(I.title)}</h2><p class="lede">${esc(I.lede)}</p>
-  <table class="dt"><colgroup><col style="width:280px"><col style="width:230px"><col><col style="width:380px"></colgroup>
-  <thead><tr>${I.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`, I.label);
+  return section('d-table d-integrations', `<div class="head2"><div><div class="label">${esc(I.label)}</div><h2>${esc(I.title)}</h2></div><p class="lede">${esc(I.lede)}</p></div>
+  <div class="itiles">${tiles}</div>`, I.label);
 }
 
 export function choosingPage(book, o) {
   const C3 = X.CHOOSING;
-  const rows = C3.rows.map(r => {
+  const cards = C3.rows.map(r => {
     const items = named(book, r.products);
     if (!items.length) return '';
     let rating = '';
     if (r.rating) {
       const x = named(book, [r.rating[0]])[0];
       const row = x && visible([fullSpecs(x, o.raw.get(x.sku), book, o).find(y => y.label === r.rating[1])], o.draft)[0];
-      rating = row ? `${cell(row)}<small>${esc(x.name)}</small>` : '';
+      if (row) rating = `<span class="chip${row.status === 'pending' ? ' pending' : ''}">${esc(row.status === 'pending' ? 'Confirming' : units(row.value))}</span>${items.length > 1 ? `<small>${esc(x.name)}</small>` : ''}`;
     }
     const note = `${esc(r.note)}${r.pending ? ` ${pend(r.pending, o)}` : ''}`;
-    return `<tr><td class="job">${esc(r.load)}</td><td class="mods">${items.map(x => `<span class="mod"><b>${esc(x.name)}</b>${pageRef(x.sku)}</span>`).join('')}</td><td>${rating}</td><td class="note">${note}</td></tr>`;
+    return `<div class="lcard"><div class="lc-head"><span class="lc-ic">${icon(r.icon)}</span><h3>${esc(r.load)}</h3></div>
+      <div class="lc-prods">${items.map(x => `<span class="lc-p">${thumbArt(x, o, 'thumb')}<span><b>${esc(x.name)}</b>${pageRef(x.sku)}</span></span>`).join('')}</div>
+      ${rating ? `<div class="lc-rate">${rating}</div>` : ''}<p class="lc-note">${note}</p></div>`;
   }).join('');
-  return section('d-table d-choosing', `<div class="label">${esc(C3.label)}</div><h2>${esc(C3.title)}</h2>
-  <table class="dt pick"><colgroup><col style="width:250px"><col><col style="width:230px"><col style="width:420px"></colgroup>
-  <thead><tr>${C3.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`, C3.label);
+  return section('d-table d-choosing', `<div class="head2"><div><div class="label">${esc(C3.label)}</div><h2>${esc(C3.title)}</h2></div><p class="lede">${esc(C3.lede)}</p></div>
+  <div class="lcards">${cards}</div>`, C3.label);
 }
 
 export function electricianPage(book, o) {
@@ -420,6 +461,18 @@ export function electricianPage(book, o) {
   <div class="dchecks">${cards}</div>`, E.label);
 }
 
+/** The visual key on the back-box page: an 86 box and the TOQ module sizes, as plain outlines (schematic). */
+function boxKey() {
+  const items = [['86 box', 46, 46], ['2M', 46, 46], ['4M', 86, 46], ['6/8M', 126, 46], ['12M', 186, 46]];
+  let x = 0;
+  const parts = items.map(([label, w, h]) => {
+    const g = `<rect x="${x}" y="8" width="${w}" height="${h}" rx="5" class="node"/>${label === '86 box' ? `<circle cx="${x + w / 2}" cy="${8 + h / 2}" r="14" class="ln"/>` : Array.from({ length: Math.round(w / 40) }, (_, i) => `<path d="M${x + 6 + i * 40 + 34} 14 V${8 + h - 6}" class="ln dash"/>`).slice(0, -1).join('')}<text x="${x + w / 2}" y="${8 + h + 20}" class="b" text-anchor="middle">${esc(label)}</text>`;
+    x += w + 26;
+    return g;
+  }).join('');
+  return `<svg class="dg boxkey" width="${x}" height="84" viewBox="0 0 ${x} 84" aria-hidden="true">${parts}</svg>`;
+}
+
 export function boxesPage(book, o) {
   const B = X.BOXES;
   const blocks = B.families.map(id => {
@@ -427,13 +480,13 @@ export function boxesPage(book, o) {
     const rows = famProducts(book, id).map(x => {
       const r = fullSpecs(x, o.raw.get(x.sku), book, o);
       const get = l => visible([r.find(y => y.label === l)], o.draft)[0];
-      return `<tr><td class="nm">${esc(x.name)}</td><td>${cell(get(X.PRODUCT.backBox))}</td><td>${cell(get('Dimensions'))}</td><td>${cell(get('Neutral'))}</td></tr>`;
+      return `<tr><td class="nm"><div class="modc">${thumbArt(x, o, 'thumb')}<b>${esc(x.name)}</b></div></td><td>${cell(get(X.PRODUCT.backBox))}</td><td>${cell(get('Dimensions'))}</td><td>${cell(get('Neutral'))}</td></tr>`;
     }).join('');
     return { n: famProducts(book, id).length, html: `<tr class="fam"><td colspan="4">${esc(f?.name ?? id)}</td></tr>${rows}` };
   });
   // Two columns: TAC and Interface on the left, TOQ and Layer on the right.
-  const col = parts => `<table class="dt dense"><colgroup><col style="width:150px"><col><col style="width:200px"><col style="width:100px"></colgroup><thead><tr>${B.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${parts.map(b => b.html).join('')}</tbody></table>`;
-  return section('d-table d-boxes', `<div class="label">${esc(B.label)}</div><h2>${esc(B.title)}</h2><p class="lede">${esc(B.lede)}</p>
+  const col = parts => `<table class="dt dense"><colgroup><col style="width:190px"><col><col style="width:190px"><col style="width:96px"></colgroup><thead><tr>${B.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${parts.map(b => b.html).join('')}</tbody></table>`;
+  return section('d-table d-boxes', `<div class="head2"><div><div class="label">${esc(B.label)}</div><h2>${esc(B.title)}</h2><p class="lede">${esc(B.lede)}</p></div><figure class="bkey">${boxKey()}<figcaption>${esc(B.key)}</figcaption></figure></div>
   <div class="dcols2">${col([blocks[0], blocks[2]])}${col([blocks[1], blocks[3]])}</div>`, B.label);
 }
 
@@ -443,7 +496,7 @@ export function setupPage(book, o) {
     ...S.open.map(([k, key]) => (o.draft ? `<div><dt>${esc(k)}</dt><dd>${pend(key, o)}</dd></div>` : ''))].join('');
   const local = factText(book.facts, 'local_only');
   return section('d-setup', `<div class="text"><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2><p class="lede">${esc(S.lede)}</p>
-    <ol class="steps-v">${S.steps.map(([h, t]) => `<li><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol></div>
+    <ol class="dsteps">${S.steps.map(([ic, h, t]) => `<li><span class="ds-ic">${icon(ic)}</span><div><h3>${esc(h)}</h3>${p(t)}</div></li>`).join('')}</ol></div>
   <div class="side">${local ? `<div class="card dcard"><div class="label sub">Local-only setup</div>${p(sentence(local))}</div>` : ''}
     ${who ? `<div class="card dcard"><div class="label sub">${esc(S.who)}</div><dl class="drules">${who}</dl></div>` : ''}
     <div class="card dcard"><div class="label sub">Apple Home</div>${p(factText(book.facts, 'matter') ?? '')}</div></div>`, S.label);
@@ -463,7 +516,7 @@ export function rangeOpener(book, id, o) {
 
 // --- Appendix -----------------------------------------------------------------------------------------
 
-const APPX_ROWS = 20;
+const APPX_ROWS = 19;
 export function appendix(book, o) {
   const A = X.APPENDIX;
   const pick = (r, ...labels) => labels.map(l => r.find(y => y.label === l)).find(Boolean);
@@ -474,7 +527,7 @@ export function appendix(book, o) {
     return [{ fam: f.name }, ...items.map(x => {
       const r = visible(fullSpecs(x, o.raw.get(x.sku), book, o), o.draft);
       const cols = [pick(r, 'Protocol'), pick(r, 'Channels', 'Buttons'), pick(r, 'Load', 'Output', 'Devices'), pick(r, 'Power', 'Battery'), pick(r, X.PRODUCT.backBox), pick(r, 'Dimensions'), pick(r, 'Installation')];
-      return { html: `<tr><td class="nm">${esc(x.name)}</td>${cols.map(c => `<td>${cell(c)}</td>`).join('')}</tr>` };
+      return { html: `<tr><td class="nm"><div class="modc sm">${thumbArt(x, o, 'thumb')}<b>${esc(x.name)}</b></div></td>${cols.map(c => `<td>${cell(c)}</td>`).join('')}</tr>` };
     })];
   });
   // Balanced pages of at most APPX_ROWS rows; a range heading never ends a page.
@@ -487,7 +540,7 @@ export function appendix(book, o) {
   }
   if (chunk.length) pages.push(chunk);
   return pages.map((rows, i) => section('d-table d-appendix', `<div class="label">${esc(A.label)}</div><h2>${esc(i ? A.more : A.title)}</h2>
-  <table class="dt dense"><colgroup><col style="width:150px"><col style="width:170px"><col style="width:140px"><col style="width:220px"><col style="width:180px"><col style="width:190px"><col style="width:180px"><col></colgroup>
+  <table class="dt dense"><colgroup><col style="width:180px"><col style="width:160px"><col style="width:140px"><col style="width:220px"><col style="width:180px"><col style="width:190px"><col style="width:180px"><col></colgroup>
   <thead><tr>${A.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
   <tbody>${rows.map(l => (l.fam ? `<tr class="fam"><td colspan="8">${esc(l.fam)}</td></tr>` : l.html)).join('')}</tbody></table>`, A.label));
 }
@@ -497,9 +550,10 @@ export function appendix(book, o) {
 export function partnerOrder(book, o) {
   const P3 = X.PARTNER.order;
   const signup = book.facts?.partner_signup?.status === 'confirmed';
-  return section('d-partner d-order', `<div class="text"><div class="label">${esc(X.PARTNER.label)}</div><h2>${esc(P3.title)}</h2><p class="lede">${esc(P3.lede)}</p>
-    ${signup ? `<ol class="steps-v">${P3.steps.map(([h, t]) => `<li><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>` : ''}</div>
-  <div class="dpo-band"><div class="dpo-site">${esc(P3.site)}</div><p>${esc(signup ? sentence(book.facts.partner_signup.value) : '')}</p></div>`, X.PARTNER.label);
+  const flow = signup ? `<ol class="dflow">${P3.steps.map(([ic, h, t], i) => `<li><span class="df-ic">${icon(ic)}</span><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>` : '';
+  return section('d-partner d-order', `<div class="label">${esc(X.PARTNER.label)}</div><h2>${esc(P3.title)}</h2><p class="lede">${esc(P3.lede)}</p>
+  ${flow}
+  <div class="dpo-mark"><span class="dpo-ic">${icon('store')}</span><div><div class="dpo-site">${esc(P3.site)}</div>${signup ? `<p>${esc(sentence(book.facts.partner_signup.value))}</p>` : ''}</div></div>`, X.PARTNER.label);
 }
 
 /** The partner services fact as list items: "a, b, c and d" reads as four rows, each starting with a capital. */
@@ -510,13 +564,37 @@ export function partnerServices(book, o) {
   const kits = factText(book.facts, 'demo_kits');
   const centre = factText(book.facts, 'experience_centre');
   const services = factText(book.facts, 'partner_services');
-  const kitArt = named(book, S.kitItems).map(x => thumbArt(x, o, 'kit')).join('');
+  const kitFig = ([id, name]) => `<figure class="kitf"><div class="kit-pair"><img class="kit-case" src="${esc(asset(o, `kits/${id}-kit-case.png`))}" alt="${esc(name)}, case"><img class="kit-contents" src="${esc(asset(o, `kits/${id}-kit-contents.jpg`))}" alt="${esc(name)}, contents"></div><figcaption>${esc(name)}</figcaption></figure>`;
+  const ec = roomSrc(o.rooms?.[S.centrePhoto], o);
+  const cards = services ? serviceItems(services).map((t, i) => `<div class="dcheck">${icon(S.list[i]?.[0] ?? 'tools')}<div><h3>${esc(t)}</h3>${/estimate/i.test(t) ? `<p>${esc(S.estimates)}</p>` : ''}</div></div>`).join('') : '';
   return section('d-partner d-services', `<div class="label">${esc(X.PARTNER.label)}</div><h2>${esc(S.title)}</h2>
-  <div class="dsv">
-    ${kits ? `<div class="card dcard"><div class="dkits">${kitArt}</div><h3>${esc(S.kits)}</h3>${p(sentence(kits))}</div>` : ''}
-    ${centre ? `<div class="card dcard">${icon('store')}<h3>${esc(S.centre)}</h3>${p(sentence(centre))}</div>` : ''}
-    ${services ? `<div class="card dcard"><h3>${esc(S.help)}</h3><ul class="dsvc">${serviceItems(services).map((t, i) => `<li>${icon(S.list[i]?.[0] ?? 'tools')}<span>${esc(t)}${/estimate/i.test(t) ? `<small>${esc(S.estimates)}</small>` : ''}</span></li>`).join('')}</ul></div>` : ''}
+  <div class="dsv2">
+    ${kits ? `<div class="dsv-kits"><h3>${esc(S.kits)}</h3>${p(sentence(kits))}<div class="kits">${S.kitPhotos.map(kitFig).join('')}</div></div>` : ''}
+    <div class="dsv-side">
+      ${centre ? `<div class="dsv-ec">${ec ? `<img src="${esc(ec)}" alt="">` : ''}<div class="ec-text"><h3>${esc(S.centre)}</h3>${p(sentence(centre))}<p class="cap">${esc(S.centreCaption)}</p></div></div>` : ''}
+      ${services ? `<div class="dsv-help"><h3>${esc(S.help)}</h3><div class="dchecks c4">${cards}</div></div>` : ''}
+    </div>
   </div>`, X.PARTNER.label);
+}
+
+/** How the Business portal works: plans, quantity slabs and delivery, from the portal facts, with a drawn product card. */
+export function portalPage(book, o) {
+  const P4 = X.PORTAL, M = P4.mock;
+  const blocks = P4.blocks.map(([ic, h, f]) => [ic, h, factText(book.facts, f)]).filter(([, , v]) => v);
+  if (!blocks.length) return '';
+  const prod = named(book, [M.product])[0];
+  const bar = (w, label, sub) => `<div class="pm-slab"><span>${esc(label)}</span><i style="width:${w}%"></i><em>${esc(sub)}</em></div>`;
+  const mock = `<figure class="pmock"><div class="pm-card">
+    <div class="pm-top">${prod ? thumbArt(prod, o, 'thumb') : ''}<div><b>${esc(M.product)}</b><span class="pm-stock">${icon('check')}${esc(M.stock)}</span></div></div>
+    <div class="pm-lbl">${esc(M.slabs)} · ${esc(M.unit)}</div>
+    ${bar(100, M.slabRows[0], '')}${bar(84, M.slabRows[1], M.lower)}${bar(70, M.slabRows[2], M.lowest)}
+    <div class="pm-del">${icon('truck')}<span>${esc(M.delivery)}</span></div>
+    <div class="pm-del">${icon('cart')}<span>${esc(M.track)}</span></div>
+  </div><figcaption>${esc(M.label)}. ${esc(M.note)}</figcaption></figure>`;
+  return section('d-portal', `<div class="text"><div class="label">${esc(P4.label)}</div><h2>${esc(P4.title)}</h2><p class="lede">${esc(P4.lede)}</p>
+    <div class="pblocks">${blocks.map(([ic, h, v]) => `<div class="pblock"><span class="df-ic">${icon(ic)}</span><div><h3>${esc(h)}</h3>${p(v)}</div></div>`).join('')}</div>
+    <div class="dpo-site small">${esc(P4.site)}</div></div>
+  ${mock}`, P4.label);
 }
 
 export function supportPage(book, o) {
@@ -532,11 +610,10 @@ export function supportPage(book, o) {
 
 export function dealerBack(o) {
   const B = X.BACK;
-  return section('d-back back', `${mark(o)}
-  <div class="side"><div class="label">${esc(B.label)}</div><h1>${esc(B.title)}</h1><p class="lede">${esc(B.lede)}</p>
-    <div class="cta"><a class="btn" href="https://business.smartify.in">${esc(B.portal)}</a><a class="site" href="${esc(dealerWhatsapp())}">${esc(B.button)}</a><span>${esc(B.phone)}</span><a class="site" href="https://smartify.in">smartify.in</a></div>
-    <p class="note">Ref: ${esc(X.REF)}.</p></div>
-  ${(src => (src ? `<img class="half" src="${esc(src)}" alt="">` : ''))(roomSrc(o.rooms?.['toq-wall'], o, true))}`, null);
+  return section('d-back', `${mark(o)}
+  <div class="db-text"><div class="label">${esc(B.label)}</div><h1>${esc(B.title)}</h1><p class="lede">${esc(B.lede)}</p>
+    <div class="db-links"><a class="btn" href="https://business.smartify.in">${esc(B.portal)}</a><a href="${esc(dealerWhatsapp())}">${esc(B.button)}</a><span>${esc(B.phone)}</span><a href="https://smartify.in">smartify.in</a></div>
+    <p class="note">Ref: ${esc(X.REF)}.</p></div>`, null);
 }
 
 // --- The book ----------------------------------------------------------------------------------------
@@ -544,7 +621,7 @@ export function dealerBack(o) {
 const DEALER_STARTS = {
   system: ' d-system', protocols: ' d-table d-protocols', integrations: ' d-table d-integrations', choosing: ' d-table d-choosing', electrician: ' d-electrician',
   boxes: ' d-table d-boxes', setup: ' d-setup', ...Object.fromEntries(X.ORDER.map(id => [id, ` d-open fam-${id}`])),
-  specs: ' d-table d-appendix', partner: ' d-partner', support: ' d-support', back: ' d-back',
+  specs: ' d-table d-appendix', partner: ' d-partner', portal: ' d-portal', support: ' d-support', back: ' d-back',
 };
 
 /** The open dealer-only items a --final build refuses on. */
@@ -563,7 +640,7 @@ export function dealerHtml(book, { products = [], facts: factRows = [], draft = 
     choosingPage(book, o), electricianPage(book, o), boxesPage(book, o), setupPage(book, o),
     ...X.ORDER.flatMap(id => (famProducts(book, id).length ? [rangeOpener(book, id, o), ...famProducts(book, id).map(x => dealerProductPage(x, raw.get(x.sku), book, o))] : [])),
     ...appendix(book, o),
-    partnerOrder(book, o), partnerServices(book, o), supportPage(book, o), dealerBack(o),
+    supportPage(book, o), partnerOrder(book, o), partnerServices(book, o), portalPage(book, o), dealerBack(o),
   ].filter(Boolean);
   return assemble(pages, DEALER_STARTS, `Smartify ${X.EDITION}`, CSS);
 }
