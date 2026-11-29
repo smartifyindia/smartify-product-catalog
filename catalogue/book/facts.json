@@ -22,6 +22,7 @@
  { "sku": "*", "field": "portal_plans", "value": "After sign-up you choose a plan. Free: we verify your business, then you get dealer prices and ordering on the portal. Partner: instant access, a Smartify Pro account, and credits on your orders.", "status": "confirmed", "source": "owner in chat 2026-11-29 / live portal" },
  { "sku": "*", "field": "portal_slabs", "value": "Quantity-based pricing: the unit price drops at larger quantities, and each product shows its quantity slabs.", "status": "confirmed", "source": "owner in chat 2026-11-29 / live portal" },
  { "sku": "*", "field": "portal_delivery", "value": "Each product shows live stock and an estimated delivery time; orders are tracked on the portal.", "status": "confirmed", "source": "owner in chat 2026-11-29 / live portal" },
+ { "sku": "*", "field": "convergia_dali", "value": "Convergia also brings DALI lighting into the same system", "status": "confirmed", "source": "owner in chat, 2026-11-29" },
  { "sku": "*", "field": "mixing_brands", "value": "Zigbee 3.0 alone does not guarantee cross-brand working; mix brands through Home Assistant", "status": "confirmed" },
  { "sku": "38627276917", "field": "box", "value": "86 mm box, at least 50 mm deep", "status": "confirmed" },
  { "sku": "38627276917", "field": "plate", "value": "86 × 86 mm, 10.5 mm projection", "status": "confirmed" },

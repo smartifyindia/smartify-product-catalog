@@ -8,7 +8,7 @@ export const REF = 'CAT-D';
 
 // The cover: a composed wall vignette on the right half (rooms/dealer-cover.jpg, real renders in a generated room).
 export const COVER = {
-  label: 'For installers and dealers · 2026–27', title: ['Plan, install', 'and hand over', 'a Smartify home'], sub: 'The full range, with wiring, back-box sizes and specifications. Prices and ordering on business.smartify.in.',
+  label: 'For installers and dealers · 2026–27', title: ['Plan, install', 'and hand over', 'a Smartify home'], sub: 'The full range, with wiring, back-box sizes and specifications.',
   photo: 'dealer-cover',
 };
 
@@ -57,7 +57,7 @@ export const CONTENTS = {
     ['support', 'Warranty and support', 'Warranty and who to contact'],
     ['partner', 'Partner programme', 'Ordering, demo kits, services'],
     ['portal', 'How the Business portal works', 'Plans, quantity pricing, delivery'],
-    ['back', 'Prices and ordering', 'business.smartify.in'],
+    ['back', 'Get dealer prices', 'Sign up on the Smartify Business portal'],
   ],
 };
 
@@ -144,11 +144,11 @@ export const INTEGRATIONS = {
     { name: 'Amazon Alexa', logo: 'amazonalexa', product: 'Core LAN', through: 'Core', covers: 'Voice control of each device whose page shows the Alexa logo', notes: 'Interface 4 has Alexa built in.' },
     { name: 'Google Home', logo: 'googlehome', product: 'Core LAN', through: 'Core', covers: 'Voice control of each device whose page shows the Google Home logo', notes: '' },
     { name: 'Apple Home', logo: 'apple', product: 'Core Matter', through: 'Core Matter', covers: 'Zigbee devices on Core Matter, presented to Apple Home', fact: 'matter' },
-    { name: 'Matter', icon: 'matter', product: 'Core Matter', through: 'Core Matter', covers: 'Matter apps and controllers', notes: 'Core Matter bridges Zigbee to Matter.' },
+    { name: 'Matter', mark: 'Matter', product: 'Core Matter', through: 'Core Matter', covers: 'Matter apps and controllers', notes: 'Core Matter bridges Zigbee to Matter.' },
     { name: 'Home Assistant', logo: 'homeassistant', product: null, through: 'Your own hardware', covers: 'Self-hosting the whole home', fact: 'self_hosting', extra: 'Layer modules list Home Assistant as native.' },
-    { name: 'KNX, AV systems and IP cameras', icon: 'layers', product: 'Convergia', through: 'Convergia', covers: 'On-premise rules across KNX, Zigbee, Wi-Fi, Matter and LAN/IP', notes: 'Qualified integrator installation recommended.' },
+    { name: 'KNX, AV systems and IP cameras', mark: 'KNX', product: 'Convergia', through: 'Convergia', covers: 'On-premise rules across KNX, Zigbee, Wi-Fi, Matter and LAN/IP', notes: 'Qualified integrator installation recommended.' },
     { name: 'VRV and VRF central AC', icon: 'ac', product: 'Core VRV', through: 'Core VRV', covers: 'Indoor units of the central system, on the app', notes: 'Confirm the system is compatible before installation.' },
-    { name: 'DALI lighting', icon: 'dali', product: 'Core DALI', through: 'Core DALI', covers: 'DALI drivers on an existing 2-wire bus', notes: 'Up to 64 devices per Core DALI.' },
+    { name: 'DALI lighting', mark: 'DALI', product: 'Core DALI', through: 'Core DALI', covers: 'DALI drivers on an existing 2-wire bus', notes: 'Up to 64 devices per Core DALI.' },
     { name: 'IR and RF devices', icon: 'radio', product: 'Reach IR+', through: 'Reach IR, IR+, IR Pro', covers: 'ACs and TVs by IR; RF curtains and fans on Reach IR+', notes: 'IR needs line of sight; RF does not.' },
     { name: 'Third-party Zigbee devices', icon: 'network', product: 'Core LAN', through: 'Core', covers: '', pending: 'third_party' },
   ],
@@ -252,17 +252,16 @@ export const APPENDIX = { label: 'Specification tables', title: 'Specification t
 export const PARTNER = {
   label: 'Partner programme',
   order: {
-    title: 'Prices, stock and ordering on business.smartify.in',
+    title: 'Prices, stock and ordering',
     lede: 'Dealer prices and stock are on the Smartify Business portal, for verified businesses. This catalogue carries no prices.',
     steps: [
-      ['users', 'Sign up', 'Create an account at business.smartify.in.'],
+      ['users', 'Sign up', 'Create an account on the Smartify Business portal.'],
       ['store', 'Tell us about your business', 'Your GSTIN and business address.'],
       ['shield', 'We verify your business', 'We check the details before access is given.'],
       ['cart', 'See prices and stock, and order', 'Dealer prices and stock show on the portal, and you order there.'],
     ],
-    site: 'business.smartify.in',
     portalName: 'Smartify Business',
-    cta: 'Sign up at business.smartify.in',
+    cta: 'Sign up',
   },
   services: {
     title: 'Demo kits, experience centres and services',
@@ -282,7 +281,7 @@ export const SUPPORT = {
   title: 'Warranty and support',
   warranty: 'Warranty',
   contact: 'Who to contact',
-  contactText: 'Smartify, on WhatsApp or by phone. Orders and account questions on business.smartify.in.',
+  contactText: 'Smartify, on WhatsApp or by phone. Orders and account questions on the Smartify Business portal.',
   rows: [['Raising a support request', 'support_route'], ['Response time', 'response_time'], ['Spares', 'spares'], ['Turnaround', 'turnaround']],
 };
 
@@ -294,16 +293,38 @@ export const PORTAL = {
   lede: 'Prices, stock, delivery and orders for verified businesses, on the same portal.',
   blocks: [['badge', 'Plans', 'portal_plans'], ['chart', 'Quantity-based pricing', 'portal_slabs'], ['clock', 'Stock and delivery', 'portal_delivery']],
   mock: { label: 'On each product', product: 'TOQ 10T', slabs: 'Quantity slabs', slabRows: ['Small quantity', 'Larger quantity', 'Project quantity'], unit: 'Unit price', lower: 'lower', lowest: 'lowest', stock: 'In stock', delivery: 'Estimated delivery', track: 'Order tracked on the portal', note: 'Drawn to explain the layout; not a screenshot.' },
-  site: 'business.smartify.in',
 };
 
 export const BACK = {
   label: 'Smartify for partners',
-  title: 'Prices and ordering: business.smartify.in',
-  lede: 'Sign up, verify your business, then see dealer prices and stock and order on the portal.',
-  button: 'Message us on WhatsApp',
+  title: 'Get dealer prices',
+  lede: 'Sign up on the Smartify Business portal to see prices and stock, and order.',
+  button: 'Sign up',
   phone: '+91 79491 21212',
-  portal: 'business.smartify.in',
+};
+
+// Convergia, as a spread (owner, 2026-11-29): what it is and what it connects, then what it does. Everything from its
+// products.json data, the convergia_dali fact, or facts already in the book.
+export const CONVERGIA = {
+  name: 'Convergia',
+  label: 'Core · On-premise controller',
+  lede: 'A locally hosted controller for larger homes and integrator projects. It unifies KNX wired systems with Zigbee, Wi-Fi, Matter and LAN/IP, brings AV systems and IP cameras into the same automations, and runs all automation logic locally, with no cloud dependency.',
+  ring: [['badge', 'KNX'], ['fact', 'DALI'], ['logo', 'zigbee', 'Zigbee'], ['badge', 'Matter'], ['icon', 'wifi', 'Wi-Fi'], ['icon', 'network', 'LAN/IP'], ['icon', 'tv', 'AV systems'], ['icon', 'camera', 'IP cameras']],
+  centre: 'Runs locally',
+  ringLabel: 'What it brings together',
+  does: {
+    label: 'Core · On-premise controller',
+    title: 'What Convergia does',
+    blocks: [
+      ['clock', 'Rule engine', 'Advanced rule-based automation: complex triggers, conditions and multi-step logic. All automation logic runs locally.'],
+      ['phone', 'Interface', 'A web dashboard, and mobile access.'],
+      ['link', 'Integrations', 'integrations'],
+      ['box', 'Installation', 'A pre-configured appliance. Qualified integrator installation recommended.'],
+    ],
+    warn: 'Does not switch electrical loads. It is the central intelligence layer for the whole system.',
+    vs: { title: 'Convergia or Core', core: ['Core LAN or Core Matter', 'Zigbee homes, from the app, Alexa and Google Home. Core Matter adds Apple Home and Matter.'], conv: ['Convergia', 'Projects with KNX, DALI, AV systems or IP cameras, or that need advanced rules, run on-premise.'] },
+    specs: 'Specifications',
+  },
 };
 
 // Product data reworded for print, only where it trips the copy rule or names an old product.
@@ -321,6 +342,7 @@ export const DATA_WORDING = [
   [/(\d),(\d{3})\b/g, '$1$2'],
   [/see IR\+RF Blaster/g, 'see Reach IR+'],
   [/ into a single interoperable platform/g, ' on a common platform'],
+  [/^pre-configured/, 'Pre-configured'],
 ];
 
 // Technical lines that state a figure still being confirmed: printed in this wording instead of the data's.

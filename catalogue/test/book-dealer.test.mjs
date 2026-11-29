@@ -70,11 +70,14 @@ test('no numeric inventory codes and no supplier name, URL or host in the dealer
   assert.deepEqual(await scanForbidden([dir]), []);
 });
 
-test('business.smartify.in is on the partner page and the back page; the back page carries Ref: CAT-D', async () => {
-  const html = await dealer();
-  assert.match(text(page(html, 'd-partner d-order')), /business\.smartify\.in/);
-  const back = page(html, 'd-back');
-  assert.match(text(back), /Prices and ordering: business\.smartify\.in/);
+test('business.smartify.in is printed exactly once, on the partner ordering page; links may carry it', async () => {
+  for (const draft of [true, false]) {
+    const html = await dealer({ draft });
+    assert.equal((text(html).match(/business\.smartify\.in/g) ?? []).length, 1, 'visible mentions in the book');
+    assert.match(text(page(html, 'd-partner d-order')), /business\.smartify\.in/);
+  }
+  const back = page(await dealer(), 'd-back');
+  assert.match(back, /href="https:\/\/business\.smartify\.in\/sign-up\/"/);
   assert.match(back, /Ref%3A%20CAT-D/);
   assert.match(text(back), /Ref: CAT-D/);
 });
@@ -237,10 +240,37 @@ test('the Business portal page uses the portal facts and prints no price, fee, p
   assert.equal(/\d/.test(body.replace(/TOQ 10T/g, '').replace(/\d+\s*$/, '')), false, 'no figures on the portal page');
 });
 
-test('the back page is simple: no photo, the portal, WhatsApp with Ref CAT-D, phone and site', async () => {
+test('the back page is simple: no photo, a headline, ONE Sign up button, a quiet WhatsApp and site line, Ref CAT-D', async () => {
   const back = sections(await dealer()).at(-1);
   assert.equal(/<img (?!class="mark")/.test(back), false);
-  for (const t of ['business.smartify.in', 'Message us on WhatsApp', '+91 79491 21212', 'smartify.in', 'Ref: CAT-D']) assert.ok(text(back).includes(t), t);
+  assert.equal((back.match(/class="btn[ "]/g) ?? []).length, 1, 'one button');
+  assert.match(back, /<a class="btn" href="https:\/\/business\.smartify\.in\/sign-up\/">Sign up<\/a>/);
+  for (const t of ['Get dealer prices', 'Sign up on the Smartify Business portal to see prices and stock, and order.', 'WhatsApp +91 79491 21212', 'smartify.in', 'Ref: CAT-D']) assert.ok(text(back).includes(t), t);
+});
+
+// --- Task 10d: Convergia as a spread ----------------------------------------------------------------------------
+
+test('Convergia is a two-page spread: the ring of what it brings together, then what it does with its specs', async () => {
+  const facts = await json('catalogue/book/facts.json');
+  const html = await dealer();
+  const pages = sections(html);
+  const at = pages.findIndex(x => x.includes('data-product="38616756936"'));
+  const [first, second] = [pages[at], pages[at + 1]];
+  assert.ok(first.startsWith(' d-prod d-conv'), 'first page carries the product ref');
+  assert.ok(second.startsWith(' d-conv2'));
+  assert.equal(pages.filter(x => x.includes('data-product="38616756936"')).length, 1);
+  for (const n of ['KNX', 'DALI', 'Zigbee', 'Matter', 'Wi-Fi', 'LAN/IP', 'AV systems', 'IP cameras']) assert.match(first, new RegExp(`<span class="rt-n">${n}</span>`), n);
+  assert.match(first, /logos\/zigbee\.svg/);
+  assert.match(first, /<span class="tmark">KNX<\/span>/);
+  const dali = facts.find(f => f.field === 'convergia_dali');
+  assert.equal(dali?.status, 'confirmed');
+  assert.ok(text(first).includes(dali.value));
+  for (const h of ['Rule engine', 'Interface', 'Integrations', 'Installation', 'Convergia or Core']) assert.ok(text(second).includes(h), h);
+  assert.match(second, /<dl class="dspec">/);
+  assert.equal(/Intel|NUC/.test(text(first + second)), false);
+  // Without the DALI fact, DALI leaves the ring.
+  const without = sections(await dealer({ facts: facts.filter(f => f.field !== 'convergia_dali') }));
+  assert.equal(/<span class="rt-n">DALI<\/span>/.test(without.find(x => x.includes('data-product="38616756936"'))), false);
 });
 
 // --- Task 10c: the architecture in layers, and the mesh floor plan --------------------------------------------

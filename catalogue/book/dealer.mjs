@@ -56,6 +56,7 @@ const ICONS = {
   tunable: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" opacity=".25"/><path d="M12 4v16"/>',
   curtain: '<path d="M3 4h18"/><path d="M5 4c0 6 2 10 4 16M9 4c0 6-1 10-4 16"/><path d="M19 4c0 6-2 10-4 16M15 4c0 6 1 10 4 16"/>',
   tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>',
+  camera: '<path d="M3 7h3l2-3h8l2 3h3v12H3Z"/><circle cx="12" cy="13" r="4"/>',
   ac: '<rect x="2" y="5" width="20" height="8" rx="2"/><path d="M6 10h12"/><path d="M7 16l-1 3M12 16v3M17 16l1 3"/>',
   matter: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/><path d="M12 7v5M12 12l-5.3 3.6M12 12l5.3 3.6"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1.5 1.5 0 0 0 1.5 1.1h8.8a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/>',
@@ -425,7 +426,7 @@ export function protocolsPage(book, o) {
   }).join('');
   const mixing = book.facts?.mixing_brands?.status === 'confirmed' ? sentence(book.facts.mixing_brands.value) : '';
   const head = [['zigbee', 'Zigbee 3.0'], [null, 'Matter'], ['amazonalexa', 'Alexa'], ['googlehome', 'Google Home'], ['apple', 'Apple Home'], ['homeassistant', 'Home Assistant']]
-    .map(([id, n]) => `<th><span class="eco">${id ? logoImg(o, id) : icon('matter')}${esc(n)}</span></th>`).join('');
+    .map(([id, n]) => `<th><span class="eco">${id ? logoImg(o, id) : textMark(n)}${id ? esc(n) : ''}</span></th>`).join('');
   return section('d-table d-protocols', `<div class="head2"><div><div class="label">${esc(P2.label)}</div><h2>${esc(P2.title)}</h2></div><p class="lede">${esc(P2.lede)}</p></div>
   <table class="dt matrix"><colgroup><col style="width:300px"><col><col><col><col><col><col></colgroup>
   <thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>
@@ -439,7 +440,7 @@ export function integrationsPage(book, o) {
     const covers = r.fact && factText(book.facts, r.fact) ? `${r.covers}. ${sentence(factText(book.facts, r.fact))}` : r.covers;
     const notes = r.pending ? pend(r.pending, o) : esc([r.notes, r.extra].filter(Boolean).join(' '));
     const prod = r.product && named(book, [r.product])[0];
-    const art = r.logo ? `<span class="it-logo">${logoImg(o, r.logo)}</span>` : `<span class="it-logo">${icon(r.icon)}</span>`;
+    const art = `<span class="it-logo${r.mark ? ' tm' : ''}">${r.logo ? logoImg(o, r.logo) : r.mark ? textMark(r.mark) : icon(r.icon)}</span>`;
     const via = prod ? `<span class="it-via">${thumbArt(prod, o, 'thumb')}<span><b>${esc(r.through)}</b>${pageRef(prod.sku)}</span></span>` : `<span class="it-via"><span class="it-own">${icon('cpu')}</span><span><b>${esc(r.through)}</b></span></span>`;
     return `<div class="itile"><div class="it-head">${art}${icon('arrow')}${via}</div><h3>${esc(r.name)}</h3>${covers ? `<p>${esc(covers)}</p>` : ''}${notes ? `<p class="it-note">${notes}</p>` : ''}</div>`;
   }).join('');
@@ -620,7 +621,7 @@ export function supportPage(book, o) {
   const open = S.rows.map(([k, key]) => (o.draft ? `<div><dt>${esc(k)}</dt><dd>${pend(key, o)}</dd></div>` : '')).join('');
   return section('d-support', `<div class="text"><div class="label">${esc(S.label)}</div><h2>${esc(S.title)}</h2>
     ${w ? `<p class="lede">${esc(sentence(w))}${ext ? ` ${esc(sentence(ext))}` : ''}</p>` : ''}
-    <dl class="drules"><div><dt>${esc(S.contact)}</dt><dd>${esc(S.contactText)}<br>${esc(X.BACK.phone)} · <a href="${esc(dealerWhatsapp())}">WhatsApp</a> · business.smartify.in</dd></div>${open}</dl></div>
+    <dl class="drules"><div><dt>${esc(S.contact)}</dt><dd>${esc(S.contactText)}<br>${esc(X.BACK.phone)} · <a href="${esc(dealerWhatsapp())}">WhatsApp</a></dd></div>${open}</dl></div>
   ${(src => (src ? `<img class="dsup-photo" src="${esc(src)}" alt="">` : ''))(roomSrc(o.rooms?.oak, o, true))}`, S.label);
 }
 
@@ -628,8 +629,59 @@ export function dealerBack(o) {
   const B = X.BACK;
   return section('d-back', `${mark(o)}
   <div class="db-text"><div class="label">${esc(B.label)}</div><h1>${esc(B.title)}</h1><p class="lede">${esc(B.lede)}</p>
-    <div class="db-links"><a class="btn" href="https://business.smartify.in">${esc(B.portal)}</a><a href="${esc(dealerWhatsapp())}">${esc(B.button)}</a><span>${esc(B.phone)}</span><a href="https://smartify.in">smartify.in</a></div>
+    <div class="db-links"><a class="btn" href="https://business.smartify.in/sign-up/">${esc(B.button)}</a></div>
+    <p class="db-quiet"><a href="${esc(dealerWhatsapp())}">WhatsApp ${esc(B.phone)}</a> · <a href="https://smartify.in">smartify.in</a></p>
     <p class="note">Ref: ${esc(X.REF)}.</p></div>`, null);
+}
+
+// --- Convergia: a spread ------------------------------------------------------------------------------
+
+/** A typographic badge for a standard with no mark in Simple Icons (KNX, DALI, Matter): plain text, never a redrawn logo. */
+const textMark = t => `<span class="tmark">${esc(t)}</span>`;
+
+/** The ring on Convergia's first page: Convergia in the centre, what it brings together around it. */
+function convergiaRing(prod, book, o) {
+  const C = X.CONVERGIA;
+  const dali = factText(book.facts, 'convergia_dali');
+  const items = C.ring.filter(([kind]) => kind !== 'fact' || dali);
+  const n = items.length, R = { x: 300, y: 196 }, cx = 380, cy = 250;
+  const pos = items.map((_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [cx + Math.cos(a) * R.x, cy + Math.sin(a) * R.y]; });
+  const lines = pos.map(([x, y]) => `<path d="M${cx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}" class="sig"/>`).join('');
+  const tiles = items.map((it, i) => {
+    const [x, y] = pos[i];
+    const art = it[0] === 'logo' ? logoImg(o, it[1]) : it[0] === 'icon' ? icon(it[1]) : textMark(it[1]);
+    const name = it[0] === 'logo' || it[0] === 'icon' ? it[2] : it[1];
+    return `<div class="rt" style="left:${Math.round(x)}px;top:${Math.round(y)}px"><span class="rt-art">${art}</span><span class="rt-n">${esc(name)}</span></div>`;
+  }).join('');
+  return `<div class="cring"><svg class="dg" width="760" height="500" viewBox="0 0 760 500" aria-hidden="true">${lines}</svg>${tiles}
+    <div class="rc" style="left:${cx}px;top:${cy}px">${thumbArt(prod, o, 'thumb')}<b>${esc(prod.name)}</b><span>${esc(C.centre)}</span></div></div>`;
+}
+
+export function convergiaPages(prod, raw, book, o) {
+  const C = X.CONVERGIA, Dz = C.does;
+  const kind = diagramKind(prod);
+  const dali = factText(book.facts, 'convergia_dali');
+  const first = section(`d-prod d-conv fam-core" data-product="${esc(prod.sku)}" data-diagram="${kind}`, `<div class="dcv-left">${shot(prod, 'dcv-shot')}</div>
+  <div class="dcv-right"><div class="label">${esc(C.label)}</div><h2>${esc(C.name)}</h2><p class="lede">${esc(C.lede)}${dali ? ` ${esc(sentence(dali))}` : ''}</p>
+    <div class="label sub">${esc(C.ringLabel)}</div>${convergiaRing(prod, book, o)}</div>`, prod.name);
+  const rows = visible(fullSpecs(prod, raw, book, o), o.draft);
+  const integ = () => {
+    const ks = String(raw?.description?.technical ?? '');
+    const protos = (ks.match(/- Protocols: (.+)/)?.[1] ?? '').trim();
+    return `${protos ? `${esc(protos)}. ` : ''}AV systems and IP cameras in the same automations.${dali ? ` ${esc(sentence(dali))}` : ''}`;
+  };
+  const blocks = Dz.blocks.map(([ic, h, t]) => `<div class="dcheck">${icon(ic)}<div><h3>${esc(h)}</h3><p>${t === 'integrations' ? integ() : esc(t)}</p></div></div>`).join('');
+  const half = Math.ceil(rows.length / 2);
+  const second = section('d-conv2', `<div class="head2"><div><div class="label">${esc(Dz.label)}</div><h2>${esc(Dz.title)}</h2></div><p class="lede">${esc(C.lede.split('. ')[0])}.</p></div>
+  <div class="cv2">
+    <div class="cv2-main"><div class="dchecks c2">${blocks}</div>
+      <p class="cv2-warn">${icon('warn')}<span>${esc(Dz.warn)}</span></p>
+      <div class="cvs"><div class="label sub">${esc(Dz.vs.title)}</div><div class="cvs-row">
+        <div class="cvs-c">${named(book, ['Core LAN', 'Core Matter']).map(x => thumbArt(x, o, 'thumb')).join('')}<b>${esc(Dz.vs.core[0])}</b><p>${esc(Dz.vs.core[1])}</p></div>
+        <div class="cvs-c on">${thumbArt(prod, o, 'thumb')}<b>${esc(Dz.vs.conv[0])}</b><p>${esc(Dz.vs.conv[1])}</p></div></div></div></div>
+    <div class="cv2-specs"><div class="label sub">${esc(Dz.specs)}</div>${dl(rows.slice(0, half), o)}${dl(rows.slice(half), o)}</div>
+  </div>`, prod.name);
+  return [first, second];
 }
 
 // --- The book ----------------------------------------------------------------------------------------
@@ -654,7 +706,7 @@ export function dealerHtml(book, { products = [], facts: factRows = [], draft = 
     dealerCover(book, o), dealerContents(book, o),
     architecturePage(book, o), meshPage(book, o), coresPage(book, o), protocolsPage(book, o), integrationsPage(book, o),
     choosingPage(book, o), electricianPage(book, o), boxesPage(book, o), setupPage(book, o),
-    ...X.ORDER.flatMap(id => (famProducts(book, id).length ? [rangeOpener(book, id, o), ...famProducts(book, id).map(x => dealerProductPage(x, raw.get(x.sku), book, o))] : [])),
+    ...X.ORDER.flatMap(id => (famProducts(book, id).length ? [rangeOpener(book, id, o), ...famProducts(book, id).flatMap(x => (x.name === 'Convergia' ? convergiaPages(x, raw.get(x.sku), book, o) : [dealerProductPage(x, raw.get(x.sku), book, o)]))] : [])),
     ...appendix(book, o),
     supportPage(book, o), partnerOrder(book, o), partnerServices(book, o), portalPage(book, o), dealerBack(o),
   ].filter(Boolean);

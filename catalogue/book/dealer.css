@@ -467,3 +467,49 @@ table.matrix .modc.big .shot, table.matrix .modc.big .mat { width: 50px; height:
 .d-arch .abody > .agrp.mesh { flex: 2.7 1 0; }
 .d-arch .abody > .agrp.wifi { flex: 1 1 0; }
 .d-arch .abody > .agrp.wifi .athumbs.col { grid-template-columns: 1fr 1fr; }
+
+/* 10d: text marks for standards with no mark in Simple Icons (KNX, DALI, Matter) */
+.tmark { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: #3B4656; border: 1.5px solid #5B6B80; border-radius: 5px; padding: 2px 5px; line-height: 1.1; white-space: nowrap; }
+.it-logo.tm { width: auto; min-width: 46px; padding: 0 6px; }
+.eco .tmark { font-size: 10.5px; height: 26px; }
+
+/* 10d: Convergia spread */
+.dcv-left { position: absolute; left: 0; top: 0; bottom: 0; width: 520px; background: var(--band); display: flex; align-items: center; justify-content: center; }
+.dcv-shot { width: 380px; height: 380px; }
+.dcv-shot img { filter: drop-shadow(0 16px 22px rgba(15, 23, 42, .2)); }
+.dcv-right { position: absolute; left: 590px; right: 70px; top: 60px; }
+.dcv-right h2 { font-size: 44px; margin-top: 8px; }
+.dcv-right .lede { font-size: 16px; margin-top: 12px; margin-bottom: 18px; }
+.cring { position: relative; width: 760px; height: 500px; margin-left: 100px; }
+.cring svg { position: absolute; inset: 0; }
+.rt { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rt-art { width: 64px; height: 50px; background: #fff; border: 1px solid var(--line); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.rt-art .lg { width: 26px; height: 26px; }
+.rt-art .ic { width: 24px; height: 24px; stroke: var(--ink); }
+.rt-art .tmark { font-size: 12px; }
+.rt-n { font-size: 12px; color: var(--ink); font-weight: 500; }
+.rc { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; background: #E7F2F4; border: 1.5px solid var(--accent); border-radius: 16px; padding: 12px 18px; }
+.rc .shot, .rc .mat { width: 80px; height: 60px; }
+.rc b { font-size: 15px; color: var(--ink); }
+.rc span { font-size: 11.5px; color: var(--accent); }
+.d-conv2 { padding: 64px 100px 0; }
+.d-conv2 h2 { font-size: 36px; }
+.d-conv2 .lede { font-size: 15.5px; }
+.cv2 { display: grid; grid-template-columns: 1fr 520px; gap: 40px; margin-top: 28px; }
+.dchecks.c2 { grid-template-columns: 1fr 1fr; margin-top: 0; gap: 14px; }
+.dchecks.c2 .dcheck { min-height: 0; padding: 16px 18px; }
+.dchecks.c2 .dcheck p { font-size: 13.5px; }
+.cv2-warn { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink); margin-top: 16px; }
+.cv2-warn .ic { width: 18px; height: 18px; stroke: var(--accent); flex: none; }
+.cvs { margin-top: 20px; }
+.cvs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cvs-c { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.cvs-c.on { border-color: var(--accent); background: #F3FAFB; }
+.cvs-c .shot, .cvs-c .mat { width: 44px; height: 44px; display: inline-flex; margin-right: 6px; }
+.cvs-c b { display: block; font-size: 15px; color: var(--ink); margin-top: 8px; }
+.cvs-c p { font-size: 13px; margin-top: 4px; }
+.cv2-specs dl.dspec > div { grid-template-columns: 130px 1fr; }
+
+/* 10d: the back page, one button */
+.db-quiet { margin-top: 26px; font-size: 15px; color: var(--cap); }
+.db-quiet a { color: var(--body); text-decoration: none; }
