@@ -402,3 +402,10 @@ table.matrix .modc.big .shot, table.matrix .modc.big .mat { width: 50px; height:
 .lcard { min-height: 300px; }
 .kit-pair img { height: 226px; }
 .dsv2 { margin-top: 20px; }
+
+/* Portal call to action: a button, never a lone URL (owner, 2026-11-29). */
+.dpo-mark .dpo-txt { flex: 1; }
+.dpo-mark .dpo-txt h3 { font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.dpo-mark .dpo-txt p { margin-top: 6px; font-size: 15px; }
+.btn.dpo-btn { flex: none; align-self: center; font-size: 16px; padding: 14px 22px; }
+.d-portal .btn.dpo-btn { display: inline-block; margin-top: 36px; }

@@ -9,7 +9,7 @@ export const REF = 'CAT-D';
 // The cover: the whole range at a common scale (width in px per product, about 1 px per mm where the data gives a size),
 // in two rows on a light band: wall products above, hubs, modules and sensors below.
 export const COVER = {
-  scale: 1.05, label: 'For installers and dealers', title: ['Smartify technical', 'catalogue 2026–27'], sub: 'Products, wiring, specifications and the partner programme',
+  scale: 1.05, label: 'For installers and dealers · 2026–27', title: ['Plan, install', 'and hand over', 'a Smartify home'], sub: 'The full range, with wiring, back-box sizes and specifications. Prices and ordering on business.smartify.in.',
   lineup: [
     [['Interface 10', 259], ['TOQ 10T', 236], ['TAC 6', 86], ['TAC 3', 86], ['Interface 4', 86]],
     [['Convergia', 118], ['Core Matter', 90], ['Layer Relay 1', 52], ['Lume CV RGB+', 84], ['Reach IR', 68], ['Reach IR Pro', 65], ['Aware Wave Pro', 96], ['Aware Motion', 52], ['Aware Contact', 40]],
@@ -260,6 +260,8 @@ export const PARTNER = {
       ['cart', 'See prices and stock, and order', 'Dealer prices and stock show on the portal, and you order there.'],
     ],
     site: 'business.smartify.in',
+    portalName: 'Smartify Business',
+    cta: 'Sign up at business.smartify.in',
   },
   services: {
     title: 'Demo kits, experience centres and services',

@@ -553,7 +553,7 @@ export function partnerOrder(book, o) {
   const flow = signup ? `<ol class="dflow">${P3.steps.map(([ic, h, t], i) => `<li><span class="df-ic">${icon(ic)}</span><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>` : '';
   return section('d-partner d-order', `<div class="label">${esc(X.PARTNER.label)}</div><h2>${esc(P3.title)}</h2><p class="lede">${esc(P3.lede)}</p>
   ${flow}
-  <div class="dpo-mark"><span class="dpo-ic">${icon('store')}</span><div><div class="dpo-site">${esc(P3.site)}</div>${signup ? `<p>${esc(sentence(book.facts.partner_signup.value))}</p>` : ''}</div></div>`, X.PARTNER.label);
+  <div class="dpo-mark"><span class="dpo-ic">${icon('store')}</span><div class="dpo-txt"><h3>${esc(P3.portalName)}</h3>${signup ? `<p>${esc(sentence(book.facts.partner_signup.value))}</p>` : ''}</div><a class="btn dpo-btn" href="https://business.smartify.in/sign-up/">${esc(P3.cta)}</a></div>`, X.PARTNER.label);
 }
 
 /** The partner services fact as list items: "a, b, c and d" reads as four rows, each starting with a capital. */
@@ -593,7 +593,7 @@ export function portalPage(book, o) {
   </div><figcaption>${esc(M.label)}. ${esc(M.note)}</figcaption></figure>`;
   return section('d-portal', `<div class="text"><div class="label">${esc(P4.label)}</div><h2>${esc(P4.title)}</h2><p class="lede">${esc(P4.lede)}</p>
     <div class="pblocks">${blocks.map(([ic, h, v]) => `<div class="pblock"><span class="df-ic">${icon(ic)}</span><div><h3>${esc(h)}</h3>${p(v)}</div></div>`).join('')}</div>
-    <div class="dpo-site small">${esc(P4.site)}</div></div>
+    <a class="btn dpo-btn" href="https://business.smartify.in/sign-up/">${esc(X.PARTNER.order.cta)}</a></div>
   ${mock}`, P4.label);
 }
 
