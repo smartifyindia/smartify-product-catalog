@@ -73,10 +73,10 @@ const CHAPTER_START = {
   lume: ' explain dimming', reach: ' light', aware: ' explain sensors', how: ' explain stack', core: ' range core',
   privacy: ' photo privacy', specs: ' specs-page', prices: ' prices', back: ' back',
 };
-export function chapterPages(pages) {
+export function chapterPages(pages, starts = CHAPTER_START) {
   const cls = pages.map(h => h.slice(h.indexOf('class="page') + 11));
   const out = {};
-  for (const [id, start] of Object.entries(CHAPTER_START)) {
+  for (const [id, start] of Object.entries(starts)) {
     const i = cls.findIndex(c => c.startsWith(start));
     if (i < 0) continue;
     out[id] = (cls[i - 1]?.startsWith(' photo"') ? i : i + 1);
@@ -94,7 +94,7 @@ export function contents(book, o = {}) {
   <ol class="ixl">${rows}</ol>`, T.label);
 }
 
-const ICONS = {
+export const ICONS = {
   wall: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><rect x="9" y="7" width="6" height="10" rx=".8"/>',
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>',
   voice: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
@@ -108,7 +108,7 @@ const ICONS = {
   chat: '<path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
   sensor: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>',
 };
-const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;
+export const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;
 
 /** Book-wide facts as plain sentences: the warranty with its add-on line, and the local-only setup. */
 const warrantyLine = facts => {
@@ -547,7 +547,12 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
     back(variant, o),
   ].filter(Boolean);
 
-  const chapters = chapterPages(pages);
+  return assemble(pages, CHAPTER_START, `Smartify ${C.EDITION}`);
+}
+
+/** Fill the contents page numbers, product page refs and folios, and wrap the pages in the document. */
+export function assemble(pages, starts, title, css = '') {
+  const chapters = chapterPages(pages, starts);
   const filled = pages.map(html => html
     .replace(/<li class="ix" data-ch="([^"]+)">[\s\S]*?<\/li>/g, (li, id) => (chapters[id] ? li.replace(`<span class="cref" data-ch="${id}"></span>`, `<span class="cref">${chapters[id]}</span>`) : '')));
   pages.splice(0, pages.length, ...filled);
@@ -558,11 +563,11 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Smartify ${esc(C.EDITION)}</title>
+<title>${esc(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="${FONTS}" rel="stylesheet">
 <style>
-${STYLES}
+${STYLES}${css}
 </style>
 </head>
 <body>
@@ -571,4 +576,3 @@ ${numbered.join('\n')}
 </html>
 `;
 }
-

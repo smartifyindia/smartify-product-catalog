@@ -96,7 +96,7 @@ function needs(prod, copy, o) {
 }
 
 /** Assistant logos the product data confirms; Zigbee when the protocol says so. */
-function worksWith(prod, o) {
+export function worksWith(prod, o) {
   if (prod.specs.some(r => r.label === 'Smart or plain' && r.status === 'pending')) {
     return o.draft ? `<div class="pp-ww"><div class="label">${esc(P.HEAD.worksWith)}</div><span class="pending">Confirming</span></div>` : '';
   }
@@ -118,7 +118,7 @@ function worksWith(prod, o) {
   return `<div class="pp-ww"><div class="label">${esc(P.HEAD.worksWith)}</div>${logos(o, ids)}${note ? `<span class="caption">${esc(note)}</span>` : ''}</div>`;
 }
 
-function finishBlock(prod, o) {
+export function finishBlock(prod, o) {
   if (prod.family === 'tac') {
     const tiles = prod.finishRenders.map(f => `<figure class="ft"><div class="shot"><img src="${esc(`file://${encodeURI(f.photo)}`)}" alt=""></div><figcaption>${esc(f.name)}</figcaption></figure>`).join('');
     const combos = o.finishes?.tac?.status === 'pending' && o.draft ? ` ${esc(P.FINISH_LINE.combos)}: <span class="pending">Confirming</span>` : '';
@@ -261,3 +261,10 @@ export function rangeProducts(book, familyId) {
 }
 
 export const productPages = (book, familyId, o) => rangeProducts(book, familyId).map(x => productPage(x, o));
+
+/** The product's "How it works" drawing (the same drawing as its customer page), for other editions. */
+export function drawingFor(prod) {
+  const copy = P.PRODUCTS[prod.name];
+  if (!copy) throw new Error(`No product-page copy for ${prod.name}`);
+  return DRAW[diagramKind(prod)]({ ...copy.dg, img: thumbSrc(prod) });
+}

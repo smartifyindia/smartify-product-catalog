@@ -10,6 +10,7 @@ import { resolvePhoto } from './photos.mjs';
 import { loadRooms } from './compose.mjs';
 import { bookHtml } from './templates.mjs';
 import { renderPdf } from './render.mjs';
+import { dealerHtml, dealerPending } from './dealer.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -24,7 +25,8 @@ const TILE_PX = Number(process.env.BOOK_TILE_PX ?? 280);
 const THUMB_PX = Number(process.env.BOOK_THUMB_PX ?? 112);
 const SHADOW_SCALE = Number(process.env.BOOK_SHADOW_SCALE ?? 1.5);
 const MAX_BYTES = 15 * 1024 * 1024;
-const FILES = { a: 'Smartify-Catalogue-2026-27-A.pdf', b: 'Smartify-Catalogue-2026-27-B.pdf' };
+const FILES = { a: 'Smartify-Catalogue-2026-27-A.pdf', b: 'Smartify-Catalogue-2026-27-B.pdf', dealer: 'Smartify-Catalogue-2026-27-Dealer.pdf' };
+export const EDITIONS = Object.keys(FILES);
 
 const exists = p => access(p).then(() => true, () => false);
 
@@ -84,6 +86,8 @@ export async function buildVariant(variant, { final = false, outDir, log = conso
   assertFamiliesResolve(families, productsAll);
   const book = loadBook({ products: productsAll, families, finishes, facts });
   if (final) assertFinal(book, { finishes });
+  // The dealer book also holds its own open items (dealer-copy.mjs PENDING), which the customer book never prints.
+  if (final && variant === 'dealer' && dealerPending().length) throw new Error(`Pending facts: ${dealerPending().join(', ')}`);
 
   const work = await mkdtemp(join(tmpdir(), 'book-build-'));
   try {
@@ -119,7 +123,9 @@ export async function buildVariant(variant, { final = false, outDir, log = conso
     else log('Fonts: download failed, falling back to the Google Fonts link');
 
     const rooms = await loadRooms(join(HERE, 'assets', 'rooms'));
-    const html = useLocalFonts(bookHtml(book, { variant, draft: !final, assetBase: 'assets', rooms, finishes }), css);
+    const html = useLocalFonts(variant === 'dealer'
+      ? dealerHtml(book, { products: productsAll, facts, draft: !final, assetBase: 'assets', rooms, finishes })
+      : bookHtml(book, { variant, draft: !final, assetBase: 'assets', rooms, finishes }), css);
     if (final && missing.length) throw new Error(`Final build refused: missing photos: ${missing.join(', ')}`);
     // Render beside the other temp files; the final-named PDF only appears once every check has passed.
     const outPath = join(outDir, FILES[variant]);
@@ -143,9 +149,10 @@ export async function buildVariant(variant, { final = false, outDir, log = conso
 }
 
 function args(argv) {
-  const o = { variants: ['a', 'b'], final: false, out: join(ROOT, 'catalogue', '.verify', 'book') };
+  const o = { variants: [...EDITIONS], final: false, out: join(ROOT, 'catalogue', '.verify', 'book') };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--variant') { const v = argv[++i]; if (!['a', 'b'].includes(v)) throw new Error('--variant must be a or b'); o.variants = [v]; }
+    else if (argv[i] === '--edition') { const v = argv[++i]; if (!EDITIONS.includes(v)) throw new Error(`--edition must be ${EDITIONS.join(', ')}`); o.variants = [v]; }
     else if (argv[i] === '--final') o.final = true;
     else if (argv[i] === '--out') o.out = resolve(argv[++i]);
     else throw new Error(`Unknown argument ${argv[i]}`);

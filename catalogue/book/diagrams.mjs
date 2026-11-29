@@ -511,3 +511,47 @@ export function stackFlow(d, logos = {}) {
   ${ICON.router(370, ry)}${t(370, ry + 34, d.router, '', 'middle')}
   <path d="M400 ${ry} H${592 - 6}" class="wire"/>${tip(592, ry)}${t(612, ry + 4.5, d.reachTo, 'b')}`);
 }
+
+// --- Dealer edition: the whole system on one drawing -----------------------------------------------
+
+/**
+ * The system map: the cloud path at the top, the router and the Core gateways on the LAN in the middle, the Zigbee mesh
+ * below (mains devices repeat, battery devices do not), Reach on Wi-Fi, Apple Home through Core Matter, Core VRV and
+ * Core DALI bridging to their buses. `d.img` maps a product name to its small render; `d.l` holds every label.
+ */
+export function systemMap(d) {
+  const L = d.l, img = n => d.img?.[n] ?? null;
+  const Wd = 1000, H = 560;
+  const node = (x, y, w, h, label, name, cls = 'node') => box(x, y, w, h, label, cls, name ? img(name) : null);
+  const mesh = { x: 20, y: 344, w: 960, h: 206 };
+  const mains = [['TAC', 40], ['TOQ', 218], ['Layer', 396], ['Wave Pro', 574]];
+  const mainsName = { TAC: 'TAC 6+', TOQ: 'TOQ 10T', Layer: 'Layer Relay 1', 'Wave Pro': 'Aware Wave Pro' };
+  const my = mesh.y + 40;
+  return svg(Wd, H, `
+  <rect x="330" y="8" width="340" height="62" rx="10" class="ghost-node"/>
+  ${t(500, 32, L.cloud[0], 'b', 'middle')}${t(500, 50, L.cloud[1], '', 'middle')}
+  <path d="M500 70 V122" class="wire"/>${t(510, 100, L.internet, '')}
+  ${ICON.router(500, 140)}${t(500, 172, L.router, '', 'middle')}
+  ${node(40, 112, 210, 52, L.app, null)}
+  ${dashed(250, 138, 474, 138)}${t(362, 130, L.wifi, 'a', 'middle')}
+  ${dashed(526, 138, 742, 138)}${t(634, 130, L.wifi, 'a', 'middle')}
+  ${t(861, 102, L.irTo, '', 'middle')}
+  ${node(742, 112, 238, 52, L.reach, 'Reach IR Pro')}
+  ${dashed(526, 146, 742, 200)}
+  ${node(742, 176, 238, 50, L.screens, 'Interface 10')}
+  <path d="M500 182 V232 H170 V250 M500 232 V250 M500 232 H830 V250" class="wire"/>${t(510, 224, L.lan, '')}
+  ${node(60, 250, 220, 56, L.matter, 'Core Matter', 'hl')}
+  ${node(390, 250, 220, 56, L.lan2, 'Core LAN', 'hl')}
+  ${node(700, 250, 280, 56, L.convergia, 'Convergia')}
+  ${t(60, 326, L.apple, 'a')}
+  <rect x="${mesh.x}" y="${mesh.y}" width="${mesh.w}" height="${mesh.h}" rx="12" class="room-box"/>
+  ${t(36, mesh.y + 22, L.mesh, 'm')}
+  ${dashed(170, 306, 120, my)}${dashed(500, 306, 476, my)}
+  ${mains.map(([n, x]) => node(x, my, 160, 50, [n, L.repeats], mainsName[n])).join('')}
+  ${mains.map(([, x]) => dashed(x + 160, my + 25, x + 178, my + 25)).join('')}
+  ${node(752, my, 208, 50, L.vrv, 'Core VRV')}
+  ${node(40, my + 86, 280, 50, L.battery, null, 'ghost-node')}${dashed(120, my + 50, 120, my + 86)}
+  ${node(340, my + 86, 280, 50, L.sceneBattery, null, 'ghost-node')}${dashed(476, my + 50, 480, my + 86)}
+  ${node(640, my + 86, 320, 50, L.dali, 'Core DALI')}${dashed(654, my + 50, 760, my + 86)}
+  `, 'sysmap');
+}
