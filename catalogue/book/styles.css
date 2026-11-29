@@ -581,3 +581,12 @@ ol.ixl { list-style: none; margin-top: 34px; display: grid; grid-template-column
 .ix-icon svg { width: 22px; height: 22px; fill: none; stroke: #5B6B80; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ix-art .mat.ix-shot > .shot, .used .mat.tiny > .shot { width: 76%; height: 76%; }
 .used .mat.tiny { width: 56px; height: 56px; flex: none; border-radius: 8px; }
+
+/* Final visual pass (both books) */
+/* No lone word at the end of a heading or a one-line description; paragraphs avoid a single-word last line. */
+h1, h2, h3, .pp-does, .trigger { text-wrap: balance; }
+p, li, dd, .caption, .lede, .pp-note, .finish-note { text-wrap: pretty; }
+/* Lume cells: the page reference sits on the name's line; the spec rows line up across the three cells. */
+.lc { position: relative; padding-bottom: 86px; }
+.lc figcaption b { display: inline; }
+.lc dl.mini { position: absolute; left: 0; right: 0; bottom: 0; }

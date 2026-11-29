@@ -513,3 +513,23 @@ table.matrix .modc.big .shot, table.matrix .modc.big .mat { width: 50px; height:
 /* 10d: the back page, one button */
 .db-quiet { margin-top: 26px; font-size: 15px; color: var(--cap); }
 .db-quiet a { color: var(--body); text-decoration: none; }
+
+/* Final visual pass */
+/* Range openers and the support page: keep the product in the photo inside the narrow crop. */
+.d-open.fam-tac .do-photo { object-position: 26% 50%; }
+.d-open.fam-interface .do-photo { object-position: 85% 50%; }
+.dsup-photo { object-position: 27% 50%; }
+/* Convergia, second page: the comparison runs the full width under the cards and the specifications, so the page fills. */
+.d-conv2 .cv2 { grid-template-columns: 1fr 520px; column-gap: 40px; row-gap: 0; margin-top: 34px; }
+.d-conv2 .cv2-main { display: contents; }
+.d-conv2 .cv2-main .dchecks { grid-column: 1; grid-row: 1; }
+.d-conv2 .cv2-warn { grid-column: 1; grid-row: 2; }
+.d-conv2 .cv2-specs { grid-column: 2; grid-row: 1 / span 2; }
+.d-conv2 .cvs { grid-column: 1 / -1; grid-row: 3; margin-top: 30px; }
+.d-conv2 .dchecks.c2 .dcheck { min-height: 190px; padding: 22px 24px; }
+.d-conv2 .dchecks.c2 .dcheck p { font-size: 14px; }
+.d-conv2 .cv2-specs dl.dspec > div { padding: 11px 0; }
+.d-conv2 .cv2-specs dl.dspec dt { font-size: 12.5px; }
+.d-conv2 .cv2-specs dl.dspec dd { font-size: 13.5px; }
+.d-conv2 .cvs-c { padding: 20px 24px 22px; min-height: 124px; }
+.d-conv2 .cvs-c p { font-size: 14px; }
