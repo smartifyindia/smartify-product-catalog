@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { esc, asset, section, mark, roomSrc, shot, onMaterial, visible, specRow, specList, factRow, specOf, productsOf, named, unique, units, logos, pageRef, rangeIndex } from './ui.mjs';
 import * as C from './copy.mjs';
 import * as D from './diagrams.mjs';
-import { productPages, rangeProducts } from './product-pages.mjs';
+import { productPages, rangeProducts, leader } from './product-pages.mjs';
 import { PLACEMENT, WHITE_CASING } from './product-copy.mjs';
 
 export { esc } from './ui.mjs';
@@ -234,12 +234,25 @@ const specValue = (prod, label, o) => {
 const cell = v => (v ? `<span${v.pending ? ' class="pending"' : ''}>${esc(v.value)}</span>` : '');
 const named1 = (book, n) => named(book, [n])[0];
 
+// The exploded view on the Layer explainer: shown this wide (styles.css .lh-lead), from a 1200 px image.
+const LEAD_W = 820;
+
+/** Keep your switches: the steps, and an exploded view of the switch (box, Layer module, plate) labelled in HTML. */
 export function layerHow(book, o = {}) {
   const L = C.LAYER;
-  return section('explain layer-how', `<div class="text"><div class="label">${esc(L.label)}</div><h2>${esc(L.title)}</h2><p class="lede">${esc(L.lede)}</p>
+  const ex = o.rooms?.[L.exploded];
+  const marks = ex?.marks?.lead;
+  const text = `<div class="text"><div class="label">${esc(L.label)}</div><h2>${esc(L.title)}</h2><p class="lede">${esc(L.lede)}</p>
     <ol class="steps-v">${L.steps.map(([h, t]) => `<li><h3>${esc(h)}</h3>${p(t)}</li>`).join('')}</ol>
-    <p class="note">${esc(L.note)}</p></div>
+    <p class="note">${esc(L.note)}</p></div>`;
+  if (!ex?.lead || !marks) return section('explain layer-how drawn', `${text}
   <figure class="drawing">${D.cutaway(L.diagram)}</figure>`, 'Layer');
+  const k = LEAD_W / 1200;
+  const lift = { box: 46, module: 92, plate: 74 };
+  const labels = Object.entries(L.labels).filter(([id]) => marks[id])
+    .map(([id, say]) => leader(marks[id].x * k, marks[id].y * k, esc(say), 'up', lift[id] ?? 60)).join('');
+  return section('explain layer-how', `${text}
+  <figure class="lh-lead"><img src="${esc(asset(o, ex.lead))}" alt="Layer Relay 1 between the wall box and the switch plate">${labels}</figure>`, 'Layer');
 }
 
 export function layerPick(book, o = {}) {
@@ -419,27 +432,6 @@ export function warrantyPage(facts = {}, o = {}) {
 
 // --- Closing ---------------------------------------------------------------
 
-/** What if: a room photo and a light list of the answered questions; the open ones wait in one quiet line. */
-export function whatIf(facts = {}, o = {}) {
-  const Q = C.WHAT_IF;
-  const warranty = factRow(facts, 'warranty', 'warranty');
-  const ext = fact(facts, 'warranty_extendable', 'ext');
-  const extLine = ext && ext.status !== 'pending' ? ` ${sentence(ext.value)}` : '';
-  const matter = factRow(facts, 'matter', 'matter');
-  const confirmed = row => row && row.status !== 'pending';
-  const items = [
-    ...Object.entries(Q.asked).filter(([f]) => confirmed(factRow(facts, f))).map(([f, q]) => [q, sentence(facts[f].value)]),
-    confirmed(warranty) && ['A device fails', `It is covered by the warranty: ${warranty.value}.${extLine}`],
-    ['You add rooms later', 'New rooms join the same app.'],
-    confirmed(matter) && ['You want Apple Home', 'Your switches and devices stay the same. Apple Home works through Core Matter.'],
-  ].filter(Boolean);
-  const src = roomSrc(o.rooms?.[Q.photo], o, true);
-  return section('split whatif', `${src ? `<img class="half" src="${esc(src)}" alt="">` : ''}
-  <div class="side"><div class="label">${esc(Q.label)}</div><h2>${esc(Q.title)}</h2>${p(Q.lede)}
-    <dl class="answers">${items.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${keep(a)}</dd></div>`).join('')}</dl>
-    ${pendingLine(facts, Q.pending, o)}</div>`, Q.label);
-}
-
 const SPEC_COLUMNS = [['Channels', ['Channels']], ['Load', ['Load', 'Output']], ['Size', ['Plate', 'Size', 'Box modules', 'Wall box']], ['Neutral', ['Neutral']], ['Installation', ['Installation']]];
 const SPEC_ROWS_PER_PAGE = 18;
 
@@ -539,7 +531,7 @@ export function bookHtml(book, { variant = 'b', draft = false, assetBase = 'asse
     photo(C.HOW.stackPhoto[0], { tag: C.HOW.stackPhoto[1] }), openStack(book, o),
     photo(C.HOW.comparePhoto[0], { tag: C.HOW.comparePhoto[1] }), compare(book, o),
     photo('router-shelf', { tag: C.CORE.photoTag }), coreRange(book, o), ...productPages(book, 'core', o),
-    privacy(book, o), whatIf(book.facts, o), warrantyPage(book.facts, o),
+    privacy(book, o), warrantyPage(book.facts, o),
     ...specStrips(book.families.flatMap(f => productsOf(f.groups.flatMap(g => g.skus), book.products)), o),
     ...(variant === 'a' ? priceList(book.families, book.products, o) : []),
     back(variant, o),

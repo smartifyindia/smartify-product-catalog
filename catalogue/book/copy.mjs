@@ -32,7 +32,7 @@ export const CONTENTS = {
     ['aware', 'Aware', 'Sensors'],
     ['how', 'How it works', 'How the parts connect, and why Zigbee and Matter'],
     ['core', 'Core', 'The hub'],
-    ['privacy', 'Privacy, what if and warranty', 'Local-only setup, failures and the warranty'],
+    ['privacy', 'Privacy and warranty', 'Local-only setup and the warranty'],
     ['specs', 'Specifications', 'Every product, side by side'],
     ['prices', 'Price list', 'Prices including GST'],
     ['back', 'Book a consultation', 'Message us on WhatsApp'],
@@ -197,6 +197,9 @@ export const LAYER = {
     ['The switch stays', 'Your switch keeps working as it always has.'],
     ['App, voice and schedules', 'The same light or fan now also works from the app, your voice and schedules.'],
   ],
+  // The lead visual: an exploded view of the switch with Layer Relay 1 in it, labelled in HTML.
+  exploded: 'layer-exploded-relay-1',
+  labels: { box: 'Wall box', module: 'Layer module', plate: 'Your switch plate' },
   note: 'Use Layer when the walls are finished and you want to keep your switchboards as they are.',
   diagram: {
     module: ['Layer module', 'In the box, behind the switch'],
@@ -367,22 +370,13 @@ export const BACK = {
 
 // Privacy: a full-bleed photo with a card. Unconfirmed details go in one quiet line, never a table of "Confirming".
 export const PRIVACY = {
-  photo: 'bedroom-night',
+  photo: 'bedroom-toq',
   label: 'Privacy',
   title: 'Your home\'s data can stay in your home',
   lede: 'Most Wi-Fi smart panels need the maker\'s cloud to work. A Smartify home doesn\'t have to.',
   body: 'Your switches, modules and sensors talk to the hub over Zigbee, inside your home.',
-  pending: { local_only_hubs: 'which hubs support local-only', offline: 'what works without the internet', local_only_remote: 'control from outside the home' },
-};
-
-// What if: a room photo and a light list of answered questions; unanswered ones are grouped in one quiet line.
-export const WHAT_IF = {
-  photo: 'hallway',
-  label: 'What if',
-  title: 'When something goes wrong',
-  lede: 'How the system behaves when something fails.',
-  pending: { offline: 'when the internet goes down', hub_offline: 'when the hub goes down', power_cut: 'when the power goes off' },
-  asked: { offline: 'The internet goes down', hub_offline: 'The hub goes down', power_cut: 'The power goes off' },
+  // hub_offline and power_cut print here since the What if page was dropped: still pending, so they still hold a --final build.
+  pending: { local_only_hubs: 'which hubs support local-only', offline: 'what works without the internet', local_only_remote: 'control from outside the home', hub_offline: 'what happens when the hub is down', power_cut: 'what happens in a power cut' },
 };
 
 // Warranty: the gold TAC on oak, full bleed, with the warranty said once.

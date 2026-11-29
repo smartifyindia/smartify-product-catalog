@@ -138,6 +138,8 @@ const PANEL_CROP = (800 - 700) / 2;
  * material. Everything else keeps the band. Returns the extra page class and the panel's inner HTML.
  */
 function leftPanel(prod, o) {
+  const layer = layerPanel(prod, o);
+  if (layer) return layer;
   const placed = P.PLACEMENT[prod.name];
   const room = placed && o.rooms?.[placed.room];
   if (room?.half && room.detail) {
@@ -157,6 +159,58 @@ function leftPanel(prod, o) {
   const material = P.MATERIAL[prod.name];
   if (material) return [` on-mat mat-${material}`, `${onMaterial(prod, o, material, 'pp-mat')}`];
   return ['', `<div class="pp-stage">${shot(prod, 'pp-shot')}</div>`];
+}
+
+// --- Layer: the module's job in a room, with live app controls drawn over the photo (HTML, never baked in) ---------
+
+const px = v => `${Math.round(v)}px`;
+/** A hairline leader from a point (x, y) to a small white label; dir is where the label sits. */
+export const leader = (x, y, body, dir = 'up', len = 56) => `<div class="lx ${dir}" style="left:${px(x)};top:${px(y)};--len:${px(len)}"><i></i><span class="lx-tag">${body}</span></div>`;
+/** An app-style slider: the label and value, a slim track with the knob, and 0 and 100 at the ends. */
+export const slider = ({ label, value }) => `<div class="sl"><div class="sl-row"><span>${esc(label)}</span><b>${esc(value)}%</b></div><div class="sl-track"><i style="width:${value}%"></i><u style="left:${value}%"></u></div><div class="sl-ends"><span>0</span><span>100</span></div></div>`;
+const state = (s, on) => `<em class="${on ? 'on' : 'off'}">${esc(s)}</em>`;
+
+function layerOverlay(v, marks, dx) {
+  const at = name => marks?.[name] && { x: marks[name].x - dx, y: marks[name].y };
+  const out = [];
+  for (const p of v.pins ?? []) {
+    const a = at(p.at);
+    const dir = { left: 'down-left', right: 'down-right', up: 'up' }[p.side] ?? 'down-right';
+    if (a) out.push(leader(a.x, a.y, `<b>${esc(p.label)}</b>${state(p.state, p.on)}`, dir, dir === 'up' ? 90 : 120));
+  }
+  if (v.ring && marks?.[v.ring]) {
+    const r = marks[v.ring];
+    const pad = 14;
+    out.push(`<span class="lx-ring" style="left:${px(r.x - dx - pad)};top:${px(r.y - pad)};width:${px(r.w + 2 * pad)};height:${px(r.h + 2 * pad)}"></span>`);
+    out.push(`<div class="lx-card lx-sched" style="left:${px(r.x - dx + r.w + pad + 26)};top:${px(r.y + r.h * 0.42)}"><span class="lx-ic"></span><div><b>${esc(v.chip.title)}</b><span>${esc(v.chip.value)}</span></div>${state('On', true)}</div>`);
+  }
+  if (v.sliders) {
+    const where = { wall: 'left:404px;top:300px', top: 'left:404px;top:48px' }[v.place] ?? 'left:404px;top:300px';
+    out.push(`<div class="lx-card lx-sliders" style="${where}">${v.sliders.map(slider).join('')}</div>`);
+  }
+  if (v.buttons) {
+    const a = at(v.at);
+    const left = 40, top = a ? a.y - 52 : 400, width = 236;
+    out.push(`<div class="lx-card lx-shutter" style="left:${px(left)};top:${px(top)};width:${px(width)}"><div class="sl-row"><span>${esc(v.level.replace(/\s*\d+%$/, ''))}</span><b>${esc(v.level.match(/\d+%$/)?.[0] ?? '')}</b></div><div class="seg">${v.buttons.map(b => `<span>${esc(b)}</span>`).join('')}</div></div>`);
+    if (a) out.push(`<span class="lx-hair" style="left:${px(left + width)};top:${px(a.y)};width:${px(a.x - left - width)}"></span><span class="lx-dot" style="left:${px(a.x)};top:${px(a.y)}"></span>`);
+  }
+  return out.join('');
+}
+
+/** Layer: the outcome photo with its live controls, and an inset of the module where it goes. */
+function layerPanel(prod, o) {
+  const v = P.LAYER_VIEW[prod.name];
+  const room = v && o.rooms?.[v.room];
+  const box = v && o.rooms?.[v.box];
+  const src = room && roomSrc(room, o, true);
+  if (!src || !box) return null;
+  const marks = room.marks?.half;
+  const inst = specOf(prod, 'Installation')?.value ?? '';
+  const [head, tail] = v.inset ?? [P.BEHIND, v.din && /DIN/i.test(inst) ? P.IN_BOX_DIN : P.IN_BOX];
+  // The live controls are examples of what the app shows, not specs (book-templates' figure check skips .pp-live).
+  return [' layer-view', `<img class="pp-photo" src="${esc(src)}" alt="">
+    <div class="pp-live">${layerOverlay(v, marks, PANEL_CROP)}</div><!--/live-->
+    <figure class="pp-inset card"><img src="${esc(roomSrc(box, o))}" alt="${esc(prod.name)}"><figcaption><b>${esc(head)}:</b> ${esc(tail)}</figcaption></figure>`];
 }
 
 export function productPage(prod, o = {}) {

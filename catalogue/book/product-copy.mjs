@@ -47,11 +47,31 @@ export const OUT_OF_SIGHT = 'The controller, out of sight';
 // Other white casings: the render on a warm material instead of the grey band. Dark products stay on the band.
 export const MATERIAL = {
   'Interface Scene': 'stone',
-  'Layer Relay 1 HL': 'oak', 'Layer Dimmer Analog': 'oak', 'Layer Shutter': 'oak',
   'Core LAN': 'stone', 'Core Matter': 'stone', 'Core VRV': 'stone', 'Core DALI': 'stone',
 };
+// Layer pages lead with what the module does in a room, with live app controls drawn over the photo, and an inset of
+// the module in an exploded view of the switch ("Behind your switch"): box at the back, module, plate in front. `room` is the half-page plate, `box` the inset; the overlay's
+// positions come from the plate's `marks` in rooms/manifest.json. The values shown are examples, not specs.
+export const BEHIND = 'Behind your switch';
+export const IN_BOX = 'it fits in the box, and your switch plate goes back on.';
+export const IN_BOX_DIN = 'it fits in the box, or on a DIN rail in the panel, and your switch plate goes back on.';
+export const LAYER_VIEW = {
+  'Layer Relay 1': { room: 'layer-switch-on', box: 'layer-exploded-relay-1', pins: [{ at: 'switch', label: 'Your switch · Light', state: 'On', on: true, side: 'up' }] },
+  'Layer Relay 2': {
+    room: 'layer-relay2', box: 'layer-exploded-relay-2',
+    pins: [{ at: 'light', label: 'Channel 1 · Ceiling light', state: 'On', on: true, side: 'left' }, { at: 'fan', label: 'Channel 2 · Fan', state: 'Off', side: 'right' }],
+  },
+  'Layer Relay 1 HL': { room: 'layer-hl', box: 'layer-exploded-relay-1-hl', din: true, ring: 'geyser', chip: { title: 'Geyser', value: 'On at 6:00 am' } },
+  'Layer Dimmer 1': { room: 'layer-dimmer', box: 'layer-exploded-dimmer-1', sliders: [{ label: 'Brightness', value: 40 }], place: 'wall' },
+  'Layer Dimmer 2': { room: 'layer-dimmer-2', box: 'layer-exploded-dimmer-2', sliders: [{ label: 'Downlights', value: 60 }, { label: 'Pendant', value: 30 }], place: 'top' },
+  'Layer Dimmer Analog': {
+    room: 'layer-analog', box: 'layer-box-dimmer-analog', sliders: [{ label: 'Linear lights', value: 70 }], place: 'wall',
+    inset: ['In the panel', 'it sits on a DIN rail in the electrical panel, not behind a switch.'],
+  },
+  'Layer Shutter': { room: 'layer-shutter', box: 'layer-exploded-shutter', buttons: ['Open', 'Stop', 'Close'], level: 'Curtain 50%', at: 'curtain' },
+};
 /** Every white casing in the book: small thumbnails of these sit on stone too (contents, scenes). */
-export const WHITE_CASING = new Set([...Object.keys(PLACEMENT), ...Object.keys(OUTCOME), ...Object.keys(MATERIAL)]);
+export const WHITE_CASING = new Set([...Object.keys(PLACEMENT), ...Object.keys(OUTCOME), ...Object.keys(MATERIAL), 'Layer Relay 1 HL', 'Layer Dimmer Analog', 'Layer Shutter']);
 
 export const HEAD = { how: 'How it works', goodFor: 'Good for', need: 'You need', worksWith: 'Works with', finishes: 'Finishes', warranty: 'Warranty' };
 export const FINISH_LINE = { tac: 'Shown in White, Grey and Gold.', toq: 'Glass in White or Black. Frame in Silver, Gold or Black.', combos: 'Combinations' };

@@ -99,9 +99,11 @@ PLATES = {
     'cove-light': ('cove-light', 80, dict(sat=0.7), []),
     'media-room': ('media-room', 260, {}, [(lambda: PHOTO('38668925286'), 840, 668, 0, 3.4, 6.8, dict(shadow=(1, 3, 3, 0.35)))]),
     'router-shelf': ('router-shelf', 250, {}, [(lambda: PHOTO('38623861651'), 640, 660, 0, 10.8, 9.0, dict(shadow=(2, 4, 4, 0.35)))]),
+    # the front-on black TOQ at 105 cm beside the bed; bedside table 55 cm = 3.6 px/cm
+    'bedroom-toq': ('toq-bed', 400, {}, [(TOQ, 712, 998, 105, 3.6, 8.6, dict(tint=(0.98, 0.98, 1.0)))]),
 }
 # 800x900 single-page variants: id -> x offset into the 1600x900 plate
-HALF = {'foyer': 560, 'living-evening': 120, 'bedroom-night': 560, 'media-room': 760, 'toq-wall': 400}
+HALF = {'foyer': 560, 'living-evening': 120, 'bedroom-night': 560, 'media-room': 760, 'toq-wall': 400, 'bedroom-toq': 600}
 
 
 def build(pid):

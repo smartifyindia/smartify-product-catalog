@@ -1,5 +1,5 @@
-// White hardware (sensors, Lume, Core, white Layer modules) must not sit washed out on the grey band:
-// sensors are shown in place, Lume leads with the light it makes, other white casings sit on a warm material.
+// White hardware (sensors, Lume, Core, Layer modules) must not sit washed out on the grey band: sensors are shown in
+// place, Lume and Layer lead with what they do in a room (Layer: book-layer.test.mjs), other white casings sit on a warm material.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -68,8 +68,8 @@ test('other white casings sit on a warm material; dark products keep the band', 
     assert.ok(p.includes(`<div class="mat mat-${material} pp-mat"><img class="tex" src="assets/rooms/${tex}.jpg"`), `${name} on ${material}`);
     assert.equal(p.includes('pp-stage'), false, `${name} is not on the band`);
   }
-  for (const name of ['Core LAN', 'Core Matter', 'Core VRV', 'Core DALI', 'Layer Dimmer Analog', 'Layer Shutter']) assert.ok(MATERIAL[name], `${name} is listed`);
-  for (const name of ['TAC 1', 'TOQ 10T', 'Interface 10', 'Reach IR', 'Convergia', 'Layer Relay 1', 'Layer Dimmer 1']) {
+  for (const name of ['Core LAN', 'Core Matter', 'Core VRV', 'Core DALI']) assert.ok(MATERIAL[name], `${name} is listed`);
+  for (const name of ['TAC 1', 'TOQ 10T', 'Interface 10', 'Reach IR', 'Convergia']) {
     const p = productPage(h, name);
     assert.ok(p.includes('<div class="pp-stage"><div class="shot pp-shot">'), `${name} keeps the band`);
     assert.equal(/class="mat |pp-photo/.test(p), false, `${name} has no material or photo`);

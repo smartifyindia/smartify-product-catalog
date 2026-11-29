@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadBook, readJson } from '../book/data.mjs';
 import { loadRooms } from '../book/compose.mjs';
-import { bookHtml, priceList, back, whatIf, specStrips, interfaceRange, coreRange } from '../book/templates.mjs';
+import { bookHtml, priceList, back, specStrips, interfaceRange, coreRange } from '../book/templates.mjs';
 
 const root = new URL('../../', import.meta.url);
 const ROOMS = fileURLToPath(new URL('catalogue/book/assets/rooms', root));
@@ -70,11 +70,10 @@ test('draft shows Confirming for pending facts; a non-draft build hides them', a
   const book = await realBook();
   assert.ok((await fullBook('b', true)).includes('Confirming'));
   assert.equal((await fullBook('b', false)).includes('Confirming'), false);
-  const draft = text(whatIf(book.facts, { draft: true }));
-  assert.match(draft, /Being confirmed: when the internet goes down, when the hub goes down and when the power goes off\./);
-  const final = text(whatIf(book.facts, { draft: false }));
-  assert.equal(/Being confirmed|internet goes down/.test(final), false);
-  assert.match(final, /5 years on every Smartify product\. You can extend it with an add-on\./);
+  const draft = text(pageOf(await fullBook('b', true), 'photo privacy'));
+  assert.match(draft, /what happens when the hub is down and what happens in a power cut\./);
+  const final = text(pageOf(await fullBook('b', false), 'photo privacy'));
+  assert.equal(/Being confirmed|power cut/.test(final), false);
 });
 
 test('a product with no photo renders a placeholder frame, a photo renders as a file URL', () => {
@@ -104,7 +103,7 @@ test('page flow: four scenes, then TAC before TOQ and the other ranges, then the
   const at = cls => s.findIndex(x => x.startsWith(` ${cls}`));
   const scenes = s.map(x => x.match(/<h2>([^<]+)<\/h2>/)?.[1]).filter(h => ['Good morning', 'Leaving home', 'Movie night', 'Good night'].includes(h));
   assert.deepEqual(scenes, ['Good morning', 'Leaving home', 'Movie night', 'Good night']);
-  const order = ['cover', 'open', 'contents', 'split summary', 'scene-strip', 'split triggers', 'range-open', 'product fam-tac', 'range toq', 'product fam-toq', 'range-wide', 'product fam-interface', 'explain layer-how', 'explain layer-pick', 'explain dimming', 'explain strips', 'light', 'explain sensors', 'explain sensor-plan', 'explain stack', 'explain compare', 'range core', 'photo privacy', 'split whatif', 'photo warranty', 'specs-page', 'prices', 'back'];
+  const order = ['cover', 'open', 'contents', 'split summary', 'scene-strip', 'split triggers', 'range-open', 'product fam-tac', 'range toq', 'product fam-toq', 'range-wide', 'product fam-interface', 'explain layer-how', 'explain layer-pick', 'explain dimming', 'explain strips', 'light', 'explain sensors', 'explain sensor-plan', 'explain stack', 'explain compare', 'range core', 'photo privacy', 'photo warranty', 'specs-page', 'prices', 'back'];
   const idx = order.map(at);
   for (const [i, n] of idx.entries()) assert.ok(n >= 0, `${order[i]} is in the book`);
   for (let i = 1; i < idx.length; i++) assert.ok(idx[i] > idx[i - 1], `${order[i]} comes after ${order[i - 1]}`);
@@ -172,10 +171,10 @@ test('Apple Home is described through Core Matter', async () => {
 
 const page = (html, cls) => sections(html).find(x => x.startsWith(` explain ${cls}`)) ?? '';
 
-test('the retrofit, dimming and sensor explainers render, each with a line drawing', async () => {
+test('the retrofit, dimming and sensor explainers render; dimming and the sensor plan with a line drawing', async () => {
   const html = await fullBook('b');
   for (const cls of ['layer-how', 'layer-pick', 'dimming', 'strips', 'sensors', 'sensor-plan']) assert.ok(page(html, cls), `${cls} page`);
-  for (const cls of ['layer-how', 'dimming', 'sensor-plan']) assert.match(page(html, cls), /<svg class="dg/, `${cls} drawing`);
+  for (const cls of ['dimming', 'sensor-plan']) assert.match(page(html, cls), /<svg class="dg/, `${cls} drawing`);
 });
 
 test('the explainers name the dimmers, the Lume controllers and the sensor kinds', async () => {
@@ -290,7 +289,8 @@ test('every figure printed on a product page is in products.json or facts.json f
       const p = products.find(x => x.sku === sku);
       const source = norm(JSON.stringify(p) + JSON.stringify(facts.filter(f => f.sku === sku || f.sku === '*').map(f => f.value)));
       // Product names (TAC 1, Interface 10) are not figures; each element is read on its own.
-      const body = page.replace(/<div class="folio">[\s\S]*?<\/div>/, '').replace(/<h2 class="pp-name">[^<]*<\/h2>/, '').replace(/<[^>]+>/g, ' | ');
+      // Layer's live app controls (Brightness 40%) are examples drawn over the photo, not specs.
+      const body = page.replace(/<div class="folio">[\s\S]*?<\/div>/, '').replace(/<div class="pp-live">[\s\S]*?<!--\/live-->/, '').replace(/<h2 class="pp-name">[^<]*<\/h2>/, '').replace(/<[^>]+>/g, ' | ');
       for (const [fig] of body.matchAll(FIGURE)) assert.ok(source.includes(norm(fig)), `${p.name}: "${fig}" is not in the data`);
     }
   }
@@ -479,20 +479,19 @@ test('how it works sits beside Core: each detail page follows a photo page; no f
   }
 });
 
-test('privacy, what-if and warranty are photo-led, with no boxes of Confirming', async () => {
+test('privacy and warranty are photo-led, with no boxes of Confirming; there is no What if page', async () => {
   const html = await fullBook('b');
   const priv = pageOf(html, 'photo privacy');
-  assert.match(priv, /<img class="bleed"[^>]*bedroom-night\.jpg/);
+  assert.match(priv, /<img class="bleed"[^>]*bedroom-toq\.jpg/, 'privacy shows the black TOQ by the bed');
   assert.match(text(priv), /Most Wi-Fi smart panels need the maker's cloud to work\. A Smartify home doesn't have to\./);
   assert.match(text(priv), /A local-only setup is available: automations run on the hub in your home, with no cloud account\./);
   assert.match(text(priv), /talk to the hub over Zigbee, inside your home/);
   assert.equal(/do not connect to the internet/i.test(text(priv)), false);
-  assert.match(text(priv), /Being confirmed: which hubs support local-only, what works without the internet and control from outside the home\./);
+  assert.match(text(priv), /Being confirmed: which hubs support local-only, what works without the internet, control from outside the home, what happens when the hub is down and what happens in a power cut\./);
   assert.equal((text(priv).match(/Confirming/g) ?? []).length, 0);
-  const wi = pageOf(html, 'split whatif');
-  assert.match(wi, /<img class="half"/);
-  for (const t of ['A device fails', 'You add rooms later', 'You want Apple Home']) assert.ok(text(wi).includes(t), t);
-  assert.equal(/class="card"/.test(wi), false);
+  assert.equal(pageOf(html, 'split whatif'), '');
+  assert.equal(/What if|When something goes wrong/.test(text(html)), false);
+  assert.equal(/what if/i.test(text(sections(html).find(x => x.startsWith(' contents')))), false, 'the contents has no what if');
   const w = pageOf(html, 'photo warranty');
   assert.match(w, /<img class="bleed"[^>]*oak\.jpg/);
   assert.match(text(w), /5-year warranty on every Smartify product You can extend it with an add-on\. Your quote, warranty and support stay with Smartify\. A vetted local partner installs your system\./);
@@ -500,7 +499,7 @@ test('privacy, what-if and warranty are photo-led, with no boxes of Confirming',
   assert.equal((text(w).match(/5 years|5-year/g) ?? []).length, 1, 'the warranty is said once');
 });
 
-test('warranty wording comes from facts.json: proof line, summary, warranty page, what-if and product pages', async () => {
+test('warranty wording comes from facts.json: proof line, summary, warranty page and product pages', async () => {
   const book = await realBook();
   assert.equal(book.facts.warranty.value, '5 years on every Smartify product');
   const facts = { ...book.facts, warranty: { value: '7 years on every Smartify product', status: 'confirmed' } };
@@ -508,7 +507,6 @@ test('warranty wording comes from facts.json: proof line, summary, warranty page
 
   assert.match(text(pageOf(html, 'split summary')), /Warranty: 7 years on every Smartify product\. You can extend it with an add-on\./);
   assert.match(text(pageOf(html, 'photo warranty')), /7-year warranty on every Smartify product/);
-  assert.match(text(pageOf(html, 'split whatif')), /It is covered by the warranty: 7 years on every Smartify product\. You can extend it with an add-on\./);
   assert.match(text(sections(html).find(x => x.startsWith(' product'))), /Warranty 7 years/);
   assert.equal(/5 years|5-year/.test(text(html)), false);
   const none = bookHtml({ ...book, facts: { ...book.facts, warranty: undefined } }, { variant: 'b', draft: true, rooms: await loadRooms(ROOMS) });
@@ -534,7 +532,7 @@ test('pending local-only and Lume mechanics block --final and leave final pages;
   assert.match(text(pageOf(draft, 'explain compare')), /Without the internet: Confirming/);
   assert.match(text(pageOf(draft, 'explain stack')), /Lume Network: Confirming/);
   const final = await fullBook('b', false);
-  for (const cls of ['explain stack', 'explain compare', 'photo privacy', 'split whatif', 'photo warranty', 'split summary']) {
+  for (const cls of ['explain stack', 'explain compare', 'photo privacy', 'photo warranty', 'split summary']) {
     const body = text(pageOf(final, cls));
     assert.ok(body.length > 100, `${cls} prints in a final build`);
     assert.equal(/Confirming|Being confirmed/.test(body), false, cls);
