@@ -63,7 +63,7 @@ test('new plates: right size, under 450 KB, scale note and product image recorde
   const plates = manifest.filter(e => e.id);
   const ids = plates.map(e => e.id);
   for (const id of ['cover', 'living', 'bedroom', 'kitchen', 'oak', 'foyer', 'living-evening', 'bedroom-night',
-    'toq-wall', 'dining', 'switchboard', 'hallway', 'cove-light', 'media-room', 'router-shelf',
+    'toq-wall', 'dining', 'switchboard', 'hallway', 'cove-light', 'in-short', 'scene-movie', 'router-shelf',
     'scene-aware-motion', 'scene-aware-wave-pro', 'scene-aware-wave', 'scene-aware-contact', 'scene-aware-vibration', 'reach-open', 'lume-cv-dim', 'lume-rgb', 'lume-cct', 'stone-warm', 'oak-texture']) assert.ok(ids.includes(id), id);
   for (const e of plates) {
     assert.ok('productImage' in e && e.scale_note, `${e.id} records productImage and scale_note`);
@@ -84,7 +84,7 @@ test('new plates: right size, under 450 KB, scale note and product image recorde
 
 test('loadRooms maps manifest families to template room objects', async () => {
   const rooms = await loadRooms(ROOMS);
-  for (const k of ['foyer', 'media-room', 'switchboard']) assert.match(rooms[k].image, /^rooms\/.+\.jpg$/);
+  for (const k of ['foyer', 'in-short', 'switchboard']) assert.match(rooms[k].image, /^rooms\/.+\.jpg$/);
   assert.match(rooms['foyer'].image, /^rooms\/foyer\.jpg$/);
   assert.equal(rooms['foyer'].half, 'rooms/foyer-half.jpg');
   assert.equal(rooms['cover'].half, undefined);

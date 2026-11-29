@@ -41,7 +41,7 @@ export const CONTENTS = {
 
 // The short summary after the promise: a photo and a few plain lines. Local-only and warranty lines come from facts.json.
 export const SUMMARY = {
-  photo: 'media-room',
+  photo: 'in-short',
   label: 'In short',
   title: 'What you get with Smartify',
   works: 'Works with Alexa, Google Home and Apple Home. Apple Home works through Core Matter.',
@@ -130,7 +130,7 @@ export const SCENES = [
 ];
 
 export const TRIGGERS = {
-  photo: 'cover',
+  photo: 'scene-movie',
   label: 'Scenes',
   title: 'Start a scene from the wall, your phone, your voice or the clock',
   body: 'We set up your scenes when the system is installed. You can rename them, change them and add more in the app later.',
@@ -349,7 +349,7 @@ export const AWARE = {
 };
 
 export const CORE = {
-  photoTag: 'Core Matter on a shelf, next to the router',
+  photoTag: 'Core Matter next to the router',
   label: 'The hub and open standards',
   title: 'Core',
   lede: 'Core is the hub. Switches, panels and sensors connect to it over Zigbee, and it connects them to the app and your voice assistant.',
@@ -377,6 +377,9 @@ export const PRIVACY = {
   lede: 'Most Wi-Fi smart panels need the maker\'s cloud to work. A Smartify home doesn\'t have to.',
   body: 'Your switches, modules and sensors talk to the hub over Zigbee, inside your home.',
   // hub_offline and power_cut print here since the What if page was dropped: still pending, so they still hold a --final build.
+  // A quiet block at the bottom of the card: self-hosting and your own apps, from the self_hosting and own_apps_ai facts
+  // (FACT_WORDING). Claude and ChatGPT are cloud services: the apps run in the home and may connect to them.
+  own: { label: 'Run it yourself', facts: ['self_hosting', 'own_apps_ai'], logos: [['homeassistant', 'Home Assistant'], ['claude', 'Claude'], ['openai', 'ChatGPT']] },
   pending: { local_only_hubs: 'which hubs support local-only', offline: 'what works without the internet', local_only_remote: 'control from outside the home', hub_offline: 'what happens when the hub is down', power_cut: 'what happens in a power cut' },
 };
 
@@ -397,4 +400,6 @@ export const FACT_WORDING = {
   matter: ['Devices stay the same; Matter needs Core Matter', 'Devices stay the same. Apple Home and Matter need Core Matter.'],
   warranty_extendable: ['Extendable with an add-on', 'You can extend it with an add-on.'],
   local_only: ['A local-only setup is available: automations run on the hub in your home, with no cloud account', 'Available. Automations run on the hub in your home, with no cloud account.'],
+  self_hosting: ['Self-hosting on Home Assistant is available, on your own hardware', 'Your home can also run on Home Assistant, on your own hardware.'],
+  own_apps_ai: ['You can build your own apps that run in your home and connect them to Claude or ChatGPT', 'You can build your own apps that run in your home and, if you choose, connect them to Claude or ChatGPT.'],
 };

@@ -536,6 +536,13 @@ p.being { font-size: 14px; margin-top: 20px; }
 .photo .overlay p { font-size: 16px; margin-top: 12px; }
 .photo .overlay p.being { font-size: 13.5px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .photo.warranty .overlay { left: auto; right: 64px; }
+/* Privacy: self-hosting and your own apps, a quiet block under a hairline */
+.photo .overlay .own { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.own-h { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -0.005em; }
+.photo .overlay .own p { font-size: 14px; line-height: 1.5; margin-top: 4px; color: var(--body); }
+.own-logos { display: flex; gap: 18px; margin-top: 10px; }
+.own-logos span { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--cap); }
+.own-logos img { width: 15px; height: 15px; opacity: .62; filter: brightness(0) saturate(100%) invert(42%) sepia(12%) saturate(640%) hue-rotate(176deg) brightness(92%); }
 .photo .folio { color: var(--ink); }
 
 .quiet.lume { background: none; padding: 0; }

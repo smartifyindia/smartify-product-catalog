@@ -54,8 +54,8 @@ export const SCENE = {
 // far the 800x900 plate (shown 700 wide) is lifted inside the scene box, so the light stays in view.
 export const OUTCOME = {
   'Lume CV Dim': { room: 'lume-cv-dim', oy: 0, tag: 'A fixed-colour strip under a shelf, dimmed to a glow' },
-  'Lume CV RGB+': { room: 'lume-rgb', oy: 70, tag: 'A soft colour behind the TV' },
-  'Lume CC-CCT': { room: 'lume-cct', oy: 0, tag: 'Daytime white from a linear ceiling fixture' },
+  'Lume CV RGB+': { room: 'lume-rgb', oy: 190, tag: 'A soft colour glow behind the headboard' },
+  'Lume CC-CCT': { room: 'lume-cct', oy: 110, tag: 'Daytime white from a linear fixture over the island' },
 };
 export const OUT_OF_SIGHT = 'The controller, out of sight';
 // Layer pages lead with what the module does in a room, with live app controls drawn over the photo, and the module

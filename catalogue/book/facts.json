@@ -11,6 +11,8 @@
  { "sku": "*", "field": "warranty_extendable", "value": "Extendable with an add-on", "status": "confirmed" },
  { "sku": "*", "field": "local_only", "value": "A local-only setup is available: automations run on the hub in your home, with no cloud account", "status": "confirmed" },
  { "sku": "*", "field": "fees", "value": "No mandatory fees", "status": "confirmed" },
+ { "sku": "*", "field": "self_hosting", "value": "Self-hosting on Home Assistant is available, on your own hardware", "status": "confirmed", "source": "owner in chat, 2026-11-29" },
+ { "sku": "*", "field": "own_apps_ai", "value": "You can build your own apps that run in your home and connect them to Claude or ChatGPT", "status": "confirmed", "source": "owner in chat, 2026-11-29" },
  { "sku": "*", "field": "mixing_brands", "value": "Zigbee 3.0 alone does not guarantee cross-brand working; mix brands through Home Assistant", "status": "confirmed" },
  { "sku": "38627276917", "field": "box", "value": "86 mm box, at least 50 mm deep", "status": "confirmed" },
  { "sku": "38627276917", "field": "plate", "value": "86 × 86 mm, 10.5 mm projection", "status": "confirmed" },

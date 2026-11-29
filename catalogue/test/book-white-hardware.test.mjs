@@ -46,20 +46,51 @@ test('each scene page shows the generated scene, then the real render on a light
   assert.ok(productPage(h, 'Reach IR Pro').includes('On the wall below the AC, about 150 cm up'));
 });
 
-test('the scene plates are generated look-alikes, recorded as such in the manifest', () => {
+const LOOK = 'generated look-alike; real render shown below';
+const REAL = 'real render matched into the generated scene (hybrid); real render also shown below';
+// Front-on wall devices with screens, and every product whose drawn look-alike differed from ours, show our real
+// render in the scene (Task 9e): the hybrid. The rest are close look-alikes.
+const HYBRID = ['Interface 10', 'Interface 4', 'Interface Scene', 'Reach IR', 'Reach IR Pro', 'Aware Motion', 'Aware Vibration', 'Core Matter', 'Core VRV', 'Core DALI'];
+
+test('scene plates: our real render in the scene where the look-alike differed; the rest recorded as look-alikes', () => {
   const man = new Map(manifest().map(e => [e.id, e]));
-  for (const { room } of Object.values(SCENE)) {
+  for (const [name, { room }] of Object.entries(SCENE)) {
     const e = man.get(room);
     assert.ok(e, room);
     assert.equal(e.generated, true, room);
-    assert.equal(e.productImage, null, `${room}: no pasted product`);
-    assert.equal(e.product_in_scene, 'generated look-alike; real render shown below', room);
     assert.ok(e.prompt.length > 100 && /unbranded/i.test(e.prompt) && /no logos/i.test(e.prompt), `${room}: prompt asks for plain, unbranded, no logos`);
+    if (HYBRID.includes(name)) {
+      assert.equal(e.product_in_scene, REAL, `${name} is our real product in the scene`);
+      assert.ok(e.productImage, `${name} records the render used`);
+    } else {
+      assert.equal(e.product_in_scene, LOOK, room);
+      assert.equal(e.productImage, null, room);
+    }
   }
-  for (const id of ['dining', 'router-shelf', 'reach-open']) {
-    assert.equal(man.get(id).productImage, null, `${id} opener has no pasted product`);
-    assert.equal(man.get(id).product_in_scene, 'generated look-alike; real render shown below', id);
-  }
+  for (const id of ['dining', 'router-shelf', 'scene-movie']) assert.equal(man.get(id).product_in_scene, REAL, `${id}: real render in the scene`);
+  assert.equal(man.get('reach-open').product_in_scene, LOOK);
+  assert.equal(man.get('in-short').product_in_scene, 'no product');
+  assert.equal(man.get('scene-movie').productImage, 'images/TAC 6 Scene Switch - Grey.png');
+});
+
+test('cleaned renders: Wave Pro without its orange clips, Aware Motion without its top face', async () => {
+  const sharp = (await import('sharp')).default;
+  const dir = fileURLToPath(new URL('catalogue/book/assets/renders/', root));
+  const { data, info } = await sharp(join(dir, '38678738240.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let orange = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 128 && data[i] > 190 && data[i + 1] < 160 && data[i + 2] < 130) orange++;
+  assert.ok(orange < info.width * info.height * 0.0005, `Wave Pro has ${orange} orange pixels`);
+  const m = await sharp(join(dir, '38687599521.png')).metadata();
+  assert.ok(m.height / m.width < 501 / 404 - 0.1, 'Aware Motion is cropped below its top face');
+  const build = readFileSync(fileURLToPath(new URL('catalogue/book/build-book.mjs', root)), 'utf8');
+  assert.match(build, /assets', 'renders'/, 'the build prefers the cleaned renders everywhere');
+});
+
+test('the In short page and the "Start a scene" page use the new generated scenes; the old media-room plate is gone', async () => {
+  const s = pages(await html());
+  assert.ok(s.find(x => x.startsWith(' split summary')).includes('assets/rooms/in-short-half.jpg'));
+  assert.ok(s.find(x => x.startsWith(' split triggers')).includes('assets/rooms/scene-movie-half.jpg'));
+  assert.equal(manifest().some(e => e.id === 'media-room'), false);
 });
 
 test('no orphan plates: the manifest and the files in assets/rooms match, and the pasted sensor plates are gone', () => {
@@ -110,5 +141,5 @@ test('range pages: sensors, Lume, Core and the Layer table on a material; the op
   assert.equal(reach.includes('class="mat '), false, 'Reach is dark and stays as it was');
   assert.ok(reach.includes('<img class="half" src="assets/rooms/reach-open-half.jpg"'), 'Reach opener is the generated scene');
   assert.ok(s.some(x => x.startsWith(' photo') && x.includes('assets/rooms/dining.jpg') && x.includes('Interface 10 on the dining-room wall')));
-  assert.ok(s.some(x => x.startsWith(' photo') && x.includes('assets/rooms/router-shelf.jpg') && x.includes('Core Matter on a shelf, next to the router')));
+  assert.ok(s.some(x => x.startsWith(' photo') && x.includes('assets/rooms/router-shelf.jpg') && x.includes('Core Matter next to the router')));
 });

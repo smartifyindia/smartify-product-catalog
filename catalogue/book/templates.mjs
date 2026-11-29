@@ -413,8 +413,12 @@ const photoCard = (cls, src, body, folio) => section(`photo ${cls}`, `${src ? `<
 export function privacy(book, o = {}) {
   const R = C.PRIVACY;
   const local = localLine(book.facts);
+  // Self-hosting and your own apps: only what the facts confirm, worded through FACT_WORDING; quiet, with small marks.
+  const own = R.own.facts.map(f => fact(book.facts, f, f)).filter(r => r && r.status !== 'pending').map(r => r.value);
+  const marks = `<div class="own-logos">${R.own.logos.map(([id, name]) => `<span><img src="${esc(asset(o, `logos/${id}.svg`))}" alt="">${esc(name)}</span>`).join('')}</div>`;
+  const ownBlock = own.length ? `<div class="own"><div class="own-h">${esc(R.own.label)}</div><p>${own.map(esc).join(' ')}</p>${marks}</div>` : '';
   return photoCard('privacy', roomSrc(o.rooms?.[R.photo], o), `<div class="label">${esc(R.label)}</div><h2>${esc(R.title)}</h2>
-    <p class="lede">${esc(R.lede)}</p>${local ? `<p>${keep(local)}</p>` : ''}<p>${esc(R.body)}</p>${pendingLine(book.facts, R.pending, o)}`, R.label);
+    <p class="lede">${esc(R.lede)}</p>${local ? `<p>${keep(local)}</p>` : ''}${ownBlock ? '' : `<p>${esc(R.body)}</p>`}${ownBlock}${pendingLine(book.facts, R.pending, o)}`, R.label);
 }
 
 /** "5" and "on every Smartify product" from the warranty fact, or null when it does not start with a length in years. */

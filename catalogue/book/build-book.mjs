@@ -90,7 +90,9 @@ export async function buildVariant(variant, { final = false, outDir, log = conso
     const heroSkus = new Set(book.families.map(f => f.opener.heroSku));
     const missing = [];
     for (const p of book.products.values()) {
-      const { path } = await resolvePhoto(p.sku, { products: productsAll });
+      // A cleaned render (make-renders.py: Aware Motion's top face cropped, Wave Pro's clips keyed out) wins over the cache.
+      const clean = join(HERE, 'assets', 'renders', `${p.sku}.png`);
+      const path = (await exists(clean)) ? clean : (await resolvePhoto(p.sku, { products: productsAll })).path;
       if (!path) { missing.push(p.sku); continue; }
       p.photo = await shrink(path, heroSkus.has(p.sku) ? HERO_PX : PHOTO_PX, work);
       p.thumb = await trimShrink(path, THUMB_PX, work); // the small render in its drawing's node

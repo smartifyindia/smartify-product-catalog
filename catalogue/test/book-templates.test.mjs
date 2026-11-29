@@ -485,7 +485,10 @@ test('privacy and warranty are photo-led, with no boxes of Confirming; there is 
   assert.match(priv, /<img class="bleed"[^>]*bedroom-toq\.jpg/, 'privacy shows the black TOQ by the bed');
   assert.match(text(priv), /Most Wi-Fi smart panels need the maker's cloud to work\. A Smartify home doesn't have to\./);
   assert.match(text(priv), /A local-only setup is available: automations run on the hub in your home, with no cloud account\./);
-  assert.match(text(priv), /talk to the hub over Zigbee, inside your home/);
+  // Self-hosting and your own apps, from facts.json (self_hosting, own_apps_ai), with the three marks.
+  assert.match(text(priv), /Run it yourself Your home can also run on Home Assistant, on your own hardware\. You can build your own apps that run in your home and, if you choose, connect them to Claude or ChatGPT\./);
+  for (const id of ['homeassistant', 'claude', 'openai']) assert.ok(priv.includes(`<img src="assets/logos/${id}.svg" alt="">`), `${id} mark`);
+  assert.equal(/Claude[^.]*(runs?|running) (locally|in your home)|AI (runs|that runs) (locally|in your home)/i.test(text(priv)), false, 'never says the AI runs locally');
   assert.equal(/do not connect to the internet/i.test(text(priv)), false);
   assert.match(text(priv), /Being confirmed: which hubs support local-only, what works without the internet, control from outside the home, what happens when the hub is down and what happens in a power cut\./);
   assert.equal((text(priv).match(/Confirming/g) ?? []).length, 0);
@@ -556,4 +559,14 @@ test('"How it works": where a node is the product itself, the node carries its o
   // Without a photo the drawing falls back to the label alone.
   const any = [...book.products.values()].find(p => p.family === 'core');
   assert.equal(productPage({ ...any, thumb: undefined, photo: undefined }, { draft: true }).includes('pthumb'), false);
+});
+
+test('the self-hosting lines come from confirmed facts and drop out if the facts are not confirmed', async () => {
+  const book = await realBook();
+  const facts = await readJson(new URL('catalogue/book/facts.json', root));
+  for (const f of ['self_hosting', 'own_apps_ai']) assert.equal(facts.find(x => x.field === f)?.status, 'confirmed', f);
+  const { privacy } = await import('../book/templates.mjs');
+  const off = { ...book, facts: { ...book.facts, self_hosting: { ...book.facts.self_hosting, status: 'pending' }, own_apps_ai: { ...book.facts.own_apps_ai, status: 'pending' } } };
+  const page = privacy(off, { draft: true, rooms: {} });
+  assert.equal(/Home Assistant|Claude|ChatGPT/.test(page), false);
 });
