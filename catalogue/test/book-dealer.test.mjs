@@ -268,3 +268,9 @@ test('the mesh page draws a floor plan and prints the coverage rule from the fac
   const at = pages.findIndex(x => x.startsWith(' d-system d-arch'));
   assert.ok(pages[at + 1].startsWith(' d-system d-mesh') && pages[at + 2].startsWith(' d-table d-cores'), 'architecture, mesh, then Which Core');
 });
+
+test('the dealer cover keeps the owner-approved headline', async () => {
+  const { COVER } = await import('../book/dealer-copy.mjs').then(m => ({ COVER: Object.values(m).find(v => v && Array.isArray(v.title) && v.title.join(' ').includes('Smartify home')) }));
+  assert.ok(COVER, 'cover copy with the headline');
+  assert.equal(COVER.title.join(' '), 'Plan, install and hand over a Smartify home');
+});

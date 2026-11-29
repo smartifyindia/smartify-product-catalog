@@ -8,7 +8,7 @@ export const REF = 'CAT-D';
 
 // The cover: a composed wall vignette on the right half (rooms/dealer-cover.jpg, real renders in a generated room).
 export const COVER = {
-  label: 'For installers and dealers', title: ['Smartify technical', 'catalogue 2026–27'], sub: 'Products, wiring, specifications and the partner programme',
+  label: 'For installers and dealers · 2026–27', title: ['Plan, install', 'and hand over', 'a Smartify home'], sub: 'The full range, with wiring, back-box sizes and specifications. Prices and ordering on business.smartify.in.',
   photo: 'dealer-cover',
 };
 
