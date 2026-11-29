@@ -37,6 +37,8 @@ export const CONTENTS = {
     ['prices', 'Price list', 'Prices including GST'],
     ['back', 'Book a consultation', 'Message us on WhatsApp'],
   ],
+  // Line icons for chapters that have no product thumbnail.
+  icons: { scenes: 'scenes', how: 'network', privacy: 'shield', specs: 'table', prices: 'rupee', back: 'chat' },
 };
 
 // The short summary after the promise: a photo and a few plain lines. Local-only and warranty lines come from facts.json.

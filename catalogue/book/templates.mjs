@@ -88,7 +88,8 @@ export function chapterPages(pages) {
 export function contents(book, o = {}) {
   const T = C.CONTENTS;
   const thumbs = Object.fromEntries(Object.entries(T.thumbs).map(([id, name]) => [id, named(book, [name])[0]]));
-  const rows = T.chapters.map(([id, h, line]) => `<li class="ix" data-ch="${id}"><span class="ix-art">${thumbs[id] ? thumb(thumbs[id], o, 'ix-shot') : ''}</span><span class="ix-t"><b>${esc(h)}</b><span>${esc(line)}</span></span><span class="cref" data-ch="${id}"></span></li>`).join('');
+  const art = id => (thumbs[id] ? thumb(thumbs[id], o, 'ix-shot') : T.icons[id] ? `<span class="ix-icon">${icon(T.icons[id])}</span>` : '');
+  const rows = T.chapters.map(([id, h, line]) => `<li class="ix" data-ch="${id}"><span class="ix-art">${art(id)}</span><span class="ix-t"><b>${esc(h)}</b><span>${esc(line)}</span></span><span class="cref" data-ch="${id}"></span></li>`).join('');
   return section('contents', `<div class="label">${esc(T.label)}</div><h2>${esc(T.title)}</h2>
   <ol class="ixl">${rows}</ol>`, T.label);
 }
@@ -100,6 +101,11 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><rect x="10" y="14" width="4" height="6"/>',
   shield: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/>',
+  scenes: '<circle cx="9" cy="10" r="4"/><path d="M9 3v1.5M9 15.5V17M2 10h1.5M14.5 10H16M4 5l1 1M13 14l1 1M4 15l1-1M13 6l1-1"/><path d="M18 13a4 4 0 1 0 3 6.5A4.5 4.5 0 0 1 18 13Z"/>',
+  network: '<circle cx="12" cy="12" r="2.5"/><circle cx="4.5" cy="5" r="1.8"/><circle cx="19.5" cy="5" r="1.8"/><circle cx="4.5" cy="19" r="1.8"/><circle cx="19.5" cy="19" r="1.8"/><path d="m6 6.4 4.2 4M18 6.4l-4.2 4M6 17.6l4.2-4M18 17.6l-4.2-4"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18M3 14h18M9 4v16"/>',
+  rupee: '<path d="M7 5h10M7 9h10M7 5h3.5a4 4 0 0 1 0 8H7l7 6"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
   sensor: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>',
 };
 const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>`;

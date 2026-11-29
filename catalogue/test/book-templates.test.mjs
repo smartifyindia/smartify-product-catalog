@@ -570,3 +570,13 @@ test('the self-hosting lines come from confirmed facts and drop out if the facts
   const page = privacy(off, { draft: true, rooms: {} });
   assert.equal(/Home Assistant|Claude|ChatGPT/.test(page), false);
 });
+
+test('every contents row has a product thumbnail or a line icon', async () => {
+  const book = await realBook();
+  for (const variant of ['a', 'b']) {
+    const html = bookHtml(book, { variant, draft: true });
+    const rows = [...html.matchAll(/<li class="ix" data-ch="([^"]+)"><span class="ix-art">([\s\S]*?)<\/span><span class="ix-t">/g)];
+    assert.ok(rows.length >= 13, `${variant}: expected the contents rows`);
+    for (const [, id, art] of rows) assert.match(art, /<svg|class="mat|class="shot|<img/, `${variant}: contents row ${id} has no art`);
+  }
+});
