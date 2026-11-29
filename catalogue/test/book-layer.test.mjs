@@ -1,5 +1,6 @@
-// Layer pages lead with what the module does in a room, with live controls drawn in HTML over the photo, and an inset
-// of the module in an exploded view of the switch (or, for the analog dimmer, on stone: it lives in the panel).
+// Layer pages lead with what the module does in a room, with live controls drawn in HTML over the photo, and on the
+// light band below it the module in an exploded view of the switch (or, for the analog dimmer, its render: it lives in
+// the panel).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -21,40 +22,42 @@ const productPage = (h, name) => pages(h).find(x => x.startsWith(' product ') &&
 const text = s => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const LAYER = ['Layer Relay 1', 'Layer Relay 2', 'Layer Relay 1 HL', 'Layer Dimmer 1', 'Layer Dimmer 2', 'Layer Dimmer Analog', 'Layer Shutter'];
 
-test('every Layer product page has an outcome photo and a "Behind your switch" or panel inset', async () => {
+test('every Layer product page has an outcome photo and a "Behind your switch" or panel band', async () => {
   const h = await html();
   for (const name of LAYER) {
     const p = productPage(h, name);
     assert.ok(p, name);
     const v = LAYER_VIEW[name];
-    assert.match(p, /^ product fam-layer small layer-view"/, name);
-    assert.ok(p.includes(`<img class="pp-photo" src="assets/rooms/${v.room}-half.jpg"`), `${name} photo`);
-    assert.match(p, /<figure class="pp-inset card"><img src="assets\/rooms\/[a-z0-9-]+\.jpg" alt="[^"]+"[^>]*><figcaption><b>(Behind your switch|In the panel):<\/b>/, `${name} inset`);
+    assert.match(p, /^ product fam-layer small scene layer-view"/, name);
+    assert.match(p, new RegExp(`<div class="pp-scene"><img class="pp-half" src="assets/rooms/${v.room}-half.jpg" alt="" style="top:-?\\d+px">`), `${name} photo`);
+    assert.match(p, /<div class="pp-band"><div class="pb-art">[\s\S]*?<\/div><div class="pb-cap"><b>[^<]+<\/b><span><em>(Behind your switch|In the panel):<\/em>/, `${name} band`);
+    assert.equal(/pp-inset|class="mat /.test(p), false, `${name}: no inset or stone`);
     assert.equal(p.includes('pp-stage'), false, `${name} is not on the band`);
     assert.match(p, /<div class="pp-lists">[\s\S]*Good for[\s\S]*You need/, `${name} keeps the right column`);
   }
   const wallBox = LAYER.filter(n => n !== 'Layer Dimmer Analog');
   for (const name of wallBox) {
     assert.match(LAYER_VIEW[name].box, /^layer-exploded-/, `${name} uses an exploded view`);
-    assert.ok(productPage(h, name).includes(`<img src="assets/rooms/${LAYER_VIEW[name].box}.jpg"`), `${name} exploded inset`);
+    assert.ok(productPage(h, name).includes(`<img class="pb-exploded" src="assets/rooms/${LAYER_VIEW[name].box}.jpg"`), `${name} exploded view on the band`);
   }
   assert.match(text(productPage(h, 'Layer Relay 1 HL')), /Behind your switch: it fits in the box, or on a DIN rail in the panel, and your switch plate goes back on\./);
   assert.match(text(productPage(h, 'Layer Relay 2')), /Behind your switch: it fits in the box, and your switch plate goes back on\./);
   assert.match(text(productPage(h, 'Layer Dimmer Analog')), /In the panel: it sits on a DIN rail in the electrical panel, not behind a switch\./);
-  assert.ok(productPage(h, 'Layer Dimmer Analog').includes('assets/rooms/layer-box-dimmer-analog.jpg'));
+  assert.ok(productPage(h, 'Layer Dimmer Analog').includes('<div class="pb-art"><div class="shot pb-shot">'), 'Analog: its render on the band');
+  assert.equal(LAYER_VIEW['Layer Dimmer Analog'].box, undefined);
 });
 
 test('the Relay 1 HL page shows the geyser plate, a ring and a schedule row; Relay 2 pins both channels', async () => {
   const h = await html();
   const hl = productPage(h, 'Layer Relay 1 HL');
-  assert.ok(hl.includes('<img class="pp-photo" src="assets/rooms/layer-hl-half.jpg"'));
-  assert.match(hl, /<span class="lx-ring" style="left:\d+px;top:\d+px;width:\d+px;height:\d+px">/);
+  assert.ok(hl.includes('<img class="pp-half" src="assets/rooms/layer-hl-half.jpg"'));
+  assert.match(hl, /<span class="lx-ring" style="left:\d+px;top:\d+px;width:\d+px;height:\d+px">/, 'the ring sits inside the scene (no negative offsets)');
   assert.match(text(hl), /Geyser On at 6:00 am On/);
   const r2 = text(productPage(h, 'Layer Relay 2'));
   assert.match(r2, /Channel 1 · Ceiling light On/);
   assert.match(r2, /Channel 2 · Fan Off/);
   const r1 = productPage(h, 'Layer Relay 1');
-  assert.ok(r1.includes('<img src="assets/rooms/layer-exploded-relay-1.jpg"'), 'Relay 1 exploded inset');
+  assert.ok(r1.includes('<img class="pb-exploded" src="assets/rooms/layer-exploded-relay-1.jpg"'), 'Relay 1 exploded view');
   assert.match(text(r1), /Your switch · Light On/);
 });
 
@@ -94,7 +97,25 @@ test('the Layer explainer leads with the exploded view of Relay 1, labelled in H
 test('the rooms manifest lists every Layer plate the book uses, generated, and no superseded box plates', async () => {
   const man = await json('catalogue/book/assets/rooms/manifest.json');
   const ids = new Set(man.map(e => e.id));
-  for (const v of Object.values(LAYER_VIEW)) for (const id of [v.room, v.box]) assert.ok(ids.has(id), id);
+  for (const v of Object.values(LAYER_VIEW)) for (const id of [v.room, v.box].filter(Boolean)) assert.ok(ids.has(id), id);
   for (const e of man.filter(e => /^layer-/.test(e.id))) assert.equal(e.generated, true, e.id);
-  for (const id of ['layer-box-close', 'layer-plate-off', 'layer-box-relay-1']) assert.equal(ids.has(id), false, id);
+  for (const id of ['layer-box-close', 'layer-plate-off', 'layer-box-relay-1', 'layer-box-dimmer-analog']) assert.equal(ids.has(id), false, id);
+});
+
+test('the exploded view keeps the module in true proportion: only the tilt follows the plate (Task 9d fix)', async () => {
+  // Load the plate script's geometry and check the module quad: 52 x 47 mm must not read as squashed.
+  const { execFileSync } = await import('node:child_process');
+  const script = fileURLToPath(new URL('catalogue/book/make-layer-plates.py', root));
+  const out = execFileSync('python3', ['-c', `
+import importlib.util, json
+spec = importlib.util.spec_from_file_location('lp', ${JSON.stringify(script)})
+lp = importlib.util.module_from_spec(spec); spec.loader.exec_module(lp)
+q = [lp.plane_pt(u, v) for u, v in ((0, 0), (52, 0), (52, 47), (0, 47))]
+print(json.dumps({'q': q, 'fore': lp.FORE}))`], { cwd: '/tmp' }).toString();
+  const { q, fore } = JSON.parse(out);
+  const across = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) / fore; // undo the plane's foreshortening
+  const down = q[3][1] - q[0][1];
+  const ratio = across / down;
+  assert.ok(Math.abs(ratio - 52 / 47) < 0.06, `module reads ${ratio.toFixed(2)}:1, should be about ${(52 / 47).toFixed(2)}:1`);
+  assert.ok(fore > 0.85 && fore < 1, 'foreshortening measured from the wall box, not the card');
 });

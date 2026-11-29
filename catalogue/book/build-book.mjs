@@ -21,6 +21,7 @@ const HERO_PX = Number(process.env.BOOK_HERO_PX ?? 1400);
 const PHOTO_PX = Number(process.env.BOOK_PHOTO_PX ?? 750);
 const FINISH_PX = Number(process.env.BOOK_FINISH_PX ?? 700);
 const TILE_PX = Number(process.env.BOOK_TILE_PX ?? 280);
+const THUMB_PX = Number(process.env.BOOK_THUMB_PX ?? 112);
 const SHADOW_SCALE = Number(process.env.BOOK_SHADOW_SCALE ?? 1.5);
 const MAX_BYTES = 15 * 1024 * 1024;
 const FILES = { a: 'Smartify-Catalogue-2026-27-A.pdf', b: 'Smartify-Catalogue-2026-27-B.pdf' };
@@ -92,6 +93,7 @@ export async function buildVariant(variant, { final = false, outDir, log = conso
       const { path } = await resolvePhoto(p.sku, { products: productsAll });
       if (!path) { missing.push(p.sku); continue; }
       p.photo = await shrink(path, heroSkus.has(p.sku) ? HERO_PX : PHOTO_PX, work);
+      p.thumb = await trimShrink(path, THUMB_PX, work); // the small render in its drawing's node
     }
     // TAC finish tiles: the product's own render in each finish, trimmed to the plate.
     for (const p of book.products.values()) {

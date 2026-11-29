@@ -28,30 +28,41 @@ export const ORDER = {
   core: ['Core LAN', 'Core Matter', 'Convergia', 'Core VRV', 'Core DALI'],
 };
 
-// The left panel for white hardware, which washes out on the grey band.
-// Sensors are shown where they go: the room plate, with a close-up inset so the device is legible.
-export const PLACEMENT = {
-  'Aware Motion': { room: 'aware-motion', caption: 'Aware Motion high in a corridor corner' },
-  'Aware Wave': { room: 'aware-wave', caption: 'Aware Wave on the wall above a study desk, on USB power' },
-  'Aware Wave Pro': { room: 'aware-wave-pro', caption: 'Aware Wave Pro in the living-room ceiling' },
-  'Aware Contact': { room: 'aware-contact', caption: 'Aware Contact on the main door frame' },
-  'Aware Vibration': { room: 'aware-vibration', caption: 'Aware Vibration on a wardrobe door' },
+// Product pages that show the product in a room: the scene is generated with a look-alike of the product already in
+// it (never a pasted render), and our real render sits below it on a light band with the name and where it goes
+// (owner, 2026-11-29). `room` is the scene plate (rooms/manifest.json), `caption` the one-line placement, `dark` puts
+// the render on a white band instead of the grey one, so a black product reads.
+export const SCENE = {
+  'Interface 10': { room: 'scene-interface-10', caption: 'On the dining-room wall, beside the doorway', dark: true },
+  'Interface 4': { room: 'scene-interface-4', caption: 'On the wall by the bedroom door, at switch height' },
+  'Interface Scene': { room: 'scene-interface-scene', caption: 'On the wall beside the sofa, or picked up and used in the hand' },
+  'Reach IR': { room: 'scene-reach-ir', caption: 'On the TV console, next to the set-top box', dark: true },
+  'Reach IR+': { room: 'scene-reach-ir-plus', caption: 'On the media console, next to the set-top box', dark: true },
+  'Reach IR Pro': { room: 'scene-reach-ir-pro', caption: 'On the wall below the AC, about 150 cm up', dark: true },
+  'Aware Motion': { room: 'scene-aware-motion', caption: 'High in a corridor corner' },
+  'Aware Wave': { room: 'scene-aware-wave', caption: 'On the wall above a study desk, on USB power' },
+  'Aware Wave Pro': { room: 'scene-aware-wave-pro', caption: 'Flush in the living-room ceiling' },
+  'Aware Contact': { room: 'scene-aware-contact', caption: 'On the main door frame, with the magnet on the door' },
+  'Aware Vibration': { room: 'scene-aware-vibration', caption: 'On a wardrobe door' },
+  'Core LAN': { room: 'scene-core-lan', caption: 'On a shelf next to the router, on a network cable' },
+  'Core Matter': { room: 'scene-core-matter', caption: 'On a shelf next to the router, on a network cable' },
+  'Convergia': { room: 'scene-convergia', caption: 'On a shelf in the media cabinet', dark: true },
+  'Core VRV': { room: 'scene-core-vrv', caption: 'In the electrical panel', dark: true },
+  'Core DALI': { room: 'scene-core-dali', caption: 'On the DIN rail in the electrical panel' },
 };
-// Hidden hardware led by what it does: the light it makes, with the device small on a material tile.
+// Hidden hardware led by what it does: the light it makes, with the controller's render on the band below. `oy`: how
+// far the 800x900 plate (shown 700 wide) is lifted inside the scene box, so the light stays in view.
 export const OUTCOME = {
-  'Lume CV Dim': { room: 'lume-cv-dim', tag: 'A fixed-colour strip under a shelf, dimmed to a glow' },
-  'Lume CV RGB+': { room: 'lume-rgb', tag: 'A soft colour behind the TV' },
-  'Lume CC-CCT': { room: 'lume-cct', tag: 'Daytime white from a linear ceiling fixture' },
+  'Lume CV Dim': { room: 'lume-cv-dim', oy: 0, tag: 'A fixed-colour strip under a shelf, dimmed to a glow' },
+  'Lume CV RGB+': { room: 'lume-rgb', oy: 70, tag: 'A soft colour behind the TV' },
+  'Lume CC-CCT': { room: 'lume-cct', oy: 0, tag: 'Daytime white from a linear ceiling fixture' },
 };
 export const OUT_OF_SIGHT = 'The controller, out of sight';
-// Other white casings: the render on a warm material instead of the grey band. Dark products stay on the band.
-export const MATERIAL = {
-  'Interface Scene': 'stone',
-  'Core LAN': 'stone', 'Core Matter': 'stone', 'Core VRV': 'stone', 'Core DALI': 'stone',
-};
-// Layer pages lead with what the module does in a room, with live app controls drawn over the photo, and an inset of
-// the module in an exploded view of the switch ("Behind your switch"): box at the back, module, plate in front. `room` is the half-page plate, `box` the inset; the overlay's
-// positions come from the plate's `marks` in rooms/manifest.json. The values shown are examples, not specs.
+// Layer pages lead with what the module does in a room, with live app controls drawn over the photo, and the module
+// in an exploded view of the switch ("Behind your switch": box at the back, module, plate in front) on the band below.
+// `room` is the half-page plate, `box` the exploded view (none for Dimmer Analog: its render goes on the band), `oy`
+// how far the 800x900 plate (shown 700 wide) is lifted inside the scene box; the overlay's positions come from the
+// plate's `marks` in rooms/manifest.json. The values shown are examples, not specs.
 export const BEHIND = 'Behind your switch';
 export const IN_BOX = 'it fits in the box, and your switch plate goes back on.';
 export const IN_BOX_DIN = 'it fits in the box, or on a DIN rail in the panel, and your switch plate goes back on.';
@@ -61,17 +72,18 @@ export const LAYER_VIEW = {
     room: 'layer-relay2', box: 'layer-exploded-relay-2',
     pins: [{ at: 'light', label: 'Channel 1 · Ceiling light', state: 'On', on: true, side: 'left' }, { at: 'fan', label: 'Channel 2 · Fan', state: 'Off', side: 'right' }],
   },
-  'Layer Relay 1 HL': { room: 'layer-hl', box: 'layer-exploded-relay-1-hl', din: true, ring: 'geyser', chip: { title: 'Geyser', value: 'On at 6:00 am' } },
+  'Layer Relay 1 HL': { room: 'layer-hl', oy: 0, box: 'layer-exploded-relay-1-hl', din: true, ring: 'geyser', chip: { title: 'Geyser', value: 'On at 6:00 am' } },
   'Layer Dimmer 1': { room: 'layer-dimmer', box: 'layer-exploded-dimmer-1', sliders: [{ label: 'Brightness', value: 40 }], place: 'wall' },
   'Layer Dimmer 2': { room: 'layer-dimmer-2', box: 'layer-exploded-dimmer-2', sliders: [{ label: 'Downlights', value: 60 }, { label: 'Pendant', value: 30 }], place: 'top' },
   'Layer Dimmer Analog': {
-    room: 'layer-analog', box: 'layer-box-dimmer-analog', sliders: [{ label: 'Linear lights', value: 70 }], place: 'wall',
+    room: 'layer-analog', sliders: [{ label: 'Linear lights', value: 70 }], place: 'wall',
     inset: ['In the panel', 'it sits on a DIN rail in the electrical panel, not behind a switch.'],
   },
   'Layer Shutter': { room: 'layer-shutter', box: 'layer-exploded-shutter', buttons: ['Open', 'Stop', 'Close'], level: 'Curtain 50%', at: 'curtain' },
 };
 /** Every white casing in the book: small thumbnails of these sit on stone too (contents, scenes). */
-export const WHITE_CASING = new Set([...Object.keys(PLACEMENT), ...Object.keys(OUTCOME), ...Object.keys(MATERIAL), 'Layer Relay 1 HL', 'Layer Dimmer Analog', 'Layer Shutter']);
+export const WHITE_CASING = new Set(['Aware Motion', 'Aware Wave', 'Aware Wave Pro', 'Aware Contact', 'Aware Vibration', 'Interface Scene',
+  'Core LAN', 'Core Matter', 'Core VRV', 'Core DALI', ...Object.keys(OUTCOME), 'Layer Relay 1 HL', 'Layer Dimmer Analog', 'Layer Shutter']);
 
 export const HEAD = { how: 'How it works', goodFor: 'Good for', need: 'You need', worksWith: 'Works with', finishes: 'Finishes', warranty: 'Warranty' };
 export const FINISH_LINE = { tac: 'Shown in White, Grey and Gold.', toq: 'Glass in White or Black. Frame in Silver, Gold or Black.', combos: 'Combinations' };

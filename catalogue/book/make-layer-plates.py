@@ -1,22 +1,22 @@
-"""Task 9c plates: Layer modules in an exploded view of the switch, Layer outcome rooms, and Dimmer Analog on stone.
+"""Task 9c/9d plates: Layer modules in an exploded view of the switch, and Layer outcome rooms.
 Needs the inventory photo cache (`node catalogue/book/photos.mjs --fetch`) for the Layer renders.
 Reuses trim()/grade()/save()/PHOTO() from make-plates.py. Sources: assets/rooms/src/<id>.jpg (generated, no products).
 
 The exploded view: `layer-exploded` is a generated render of a wall box at the back, a blank placeholder card in the
 middle and a plain white modular plate in front, with dashed guide lines. The card is erased (wall filled in from just
 beside it, the guide line through it redrawn) and the product's real render (the image the book already uses; never
-repainted) is warped into the card's plane with the same perspective, with an 18 mm side edge, a soft shadow and a
-light warm grade. Assumptions:
-  - the card's face stands for 52 mm across, so a 52 mm module fills its width and a 40 mm one is narrower (kept at
-    the card's top-left corner, which hid the box's edge);
+repainted) is warped into the plate's plane in its TRUE proportions: only the tilt follows the plane. The plane's
+foreshortening is measured on the plate's own parts (the square wall-box frame), not taken from the card's pixel aspect
+(Task 9d fix: the module had been squashed about 1.35:1). The module's 18 mm depth is its own outline extruded back
+along the guide lines, so the side is one solid with the face. Made at 2x and cropped down, so it stays sharp.
+Assumptions:
   - module W x H from products.json (Dimensions): Relay 1 and Shutter 52 x 47 mm, Relay 2, Dimmer 1 and Dimmer 2
     40 x 40 mm. Layer Relay 1 HL has no size in the data (its size fact is pending): assumed 52 mm wide, with the
-    render's own aspect;
-  - Layer Dimmer Analog sits on a DIN rail in the panel, so it gets no exploded view: it is shown small on warm stone.
+    render's own aspect. Smaller modules keep the card's top-left corner (the card hid the box's lower-right edge);
+  - Layer Dimmer Analog sits on a DIN rail in the panel, so it gets no exploded view (its page shows the render itself).
 Outputs (assets/rooms/):
   layer-exploded-<slug>.jpg       800x640 inset crop (box, module and plate) for each wall-box product
   layer-exploded-relay-1-lead.jpg 1200x1000 the large view for the "Keep your switches" explainer
-  layer-box-dimmer-analog.jpg     800x450 Dimmer Analog on stone
   layer-<room>-half.jpg           800x900 outcome rooms: relay2, hl, dimmer, dimmer-2 (a second crop), analog, shutter,
                                   and switch-on (the switchboard plate's wall, closer in, for Relay 1)
 and `marks` in rooms/manifest.json: where the box, module, plate, fan, geyser and so on sit in each image (in that
@@ -29,6 +29,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location('mp', os.path.join(HERE, 'make-plates.py'))
@@ -45,12 +46,19 @@ MODULES = {
     'dimmer-2': ('38625458903', 40, 40),
     'shutter': ('38684154573', 52, 47),
 }
-ON_STONE = {'dimmer-analog': ('38637323117', 39)}
 
-# The placeholder card in layer-exploded (1024 px): corners TL, TR, BR, BL; its face stands for 52 mm across.
+# The placeholder card in layer-exploded (1024 px): corners TL, TR, BR, BL. Only its position and the tilt of its edges
+# are used; its pixel aspect is not the module's (an earlier version took it as true and squashed the module ~1.35:1).
 CARD = [(387, 462), (558, 426), (558, 568), (388, 612)]
-CARD_MM = (52, 52 * 146 / 171)
-GUIDE = ((332, 458), (578, 559))  # the dashed guide line that ran behind the card
+# The plane's perspective, measured on the plate's own parts: the wall box's square frame shows 302 px across for
+# 327 px down, so a millimetre across reads 0.92 of a millimetre down (FORE). The card's top edge falls 0.21 px per px
+# across (SLOPE) and its right edge is 0.95 of its left (CONVERGE). PX_MM: px per mm down at the card's left edge: the box
+# frame (about 86 mm) is 327 px down at the back, and the module sits in front of it, so 3.6 px/mm (52 mm fills the card).
+FORE, SLOPE, CONVERGE, PX_MM = 0.92, -0.21, 0.95, 3.6
+CARD_W_MM = (CARD[1][0] - CARD[0][0]) / (PX_MM * FORE)  # the card's width in mm in this plane (about 52)
+GUIDE = ((332, 458), (578, 559))  # the dashed guide line that ran behind the card; also the plane's depth direction
+DEPTH_PX_MM = 0.72  # the switch plate's ~10 mm edge shows about 7 px along the guide lines
+SS = 2  # the composite is made at 2x (the render is 1538 px) and then cropped, so the module stays sharp
 INSET = (190, 236, 930, 828)  # part of the box, the module and the plate, 5:4
 LEAD = (60, 110, 960, 860)  # the explainer's view, 6:5
 # Points the explainer's labels point at, in source px.
@@ -66,12 +74,11 @@ def homography(src, dst):
     return np.linalg.solve(np.array(A, float), np.array(b, float))
 
 
-def apply(h, x, y):
-    d = h[6] * x + h[7] * y + 1
-    return ((h[0] * x + h[1] * y + h[2]) / d, (h[3] * x + h[4] * y + h[5]) / d)
-
-
-PLANE = homography(CARD, [(0, 0), (CARD_MM[0], 0), CARD_MM, (0, CARD_MM[1])])  # card mm -> image px
+def plane_pt(u, v):
+    """A point u mm across and v mm down from the card's top-left corner, in source px."""
+    x0, y0 = CARD[0]
+    k = 1 + (CONVERGE - 1) * u / CARD_W_MM  # the far side is slightly shorter
+    return (x0 + u * PX_MM * FORE, y0 + u * PX_MM * FORE * SLOPE + v * PX_MM * k)
 
 
 def dashes(draw, a, b, dash, gap, fill, width):
@@ -111,76 +118,71 @@ def empty_exploded():
 
 
 def exploded(sku, wmm, hmm):
-    """The real render warped into the card's plane at its size, with a side edge, a soft shadow and a warm grade.
-    Returns the image and the module's quad (image px)."""
+    """The real render warped into the card's plane in its true proportions (W x H mm; only the tilt follows the
+    plane), with its 18 mm depth as a side face joined to it, a soft shadow and a light warm grade. Made at SS x.
+    Returns the image (SS x the source size) and the module's quad in source px."""
     mod = mp.trim(mp.PHOTO(sku))
     mw, mh = mod.size
     hmm = hmm or wmm * mh / mw
-    # The card stood in front of the box's lower-right corner, so what it hid there is unknown: a smaller module keeps
-    # the card's top-left corner and covers it; a larger one is centred on the card.
-    u0, v0 = 0.0, min(0.0, (CARD_MM[1] - hmm) / 2)
-    quad = [apply(PLANE, u, v) for u, v in ((u0, v0), (u0 + wmm, v0), (u0 + wmm, v0 + hmm), (u0, v0 + hmm))]
+    quad = [plane_pt(u, v) for u, v in ((0, 0), (wmm, 0), (wmm, hmm), (0, hmm))]
     bg = empty_exploded()
-    W, H = bg.size
-    warped = mod.transform((W, H), Image.PERSPECTIVE, homography([(0, 0), (mw, 0), (mw, mh), (0, mh)], quad).tolist(), Image.BICUBIC)
+    W, H = bg.size[0] * SS, bg.size[1] * SS
+    bg = bg.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.4, percent=30, threshold=2))
+    q2 = [(x * SS, y * SS) for x, y in quad]
+    warped = mod.transform((W, H), Image.PERSPECTIVE, homography([(0, 0), (mw, 0), (mw, mh), (0, mh)], q2).tolist(), Image.BICUBIC)
     a = warped.split()[-1]
-    # the module's 18 mm depth shows as a left side edge, in a darker shade of its own casing
-    strip = max(2, mw // 30)
-    edge_rgb = np.asarray(mod.convert('RGB'))[:, :strip].reshape(-1, 3)
-    edge_a = np.asarray(mod.split()[-1])[:, :strip].reshape(-1)
-    base = edge_rgb[edge_a > 200].mean(0) if (edge_a > 200).any() else np.array([160, 160, 160])
-    depth = 14 * wmm / 52
-    side = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    (tlx, tly), (blx, bly) = quad[0], quad[3]
-    ImageDraw.Draw(side).polygon([(tlx - depth, tly + 6), (tlx, tly), (blx, bly), (blx - depth, bly - 4)], fill=tuple(int(c * 0.66) for c in base) + (255,))
-    sh = Image.new('RGBA', (W, H), (60, 55, 50, 0))
-    sh.putalpha(a.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.28)))
-    canvas = bg.convert('RGBA')
-    canvas.alpha_composite(sh, (26, 34))
-    canvas.alpha_composite(side.filter(ImageFilter.GaussianBlur(0.6)))
-    arr = np.array(warped).astype(float)
+    # The casing colour, from the render's own outer band.
+    rgb = np.asarray(mod.convert('RGB')).astype(float)
+    al = np.asarray(mod.split()[-1])
+    band = np.zeros(al.shape, bool)
+    t = max(3, mw // 40)
+    band[:, :t] = True
+    band[:t, :] = True
+    sel = band & (al > 220)
+    base = rgb[sel].mean(0) if sel.any() else np.array([170, 170, 170])
+    # The depth: the module's own outline extruded back along the plane's depth direction (the guide lines run from the
+    # box to the plate, so the back is up and to the left). Built from the warped alpha itself, so the rounded corners
+    # carry through and the side is one solid with the face, not a separate slab.
+    gx, gy = GUIDE[1][0] - GUIDE[0][0], GUIDE[1][1] - GUIDE[0][1]
+    n = np.hypot(gx, gy)
+    d = 18 * DEPTH_PX_MM * SS
+    bx, by = -gx / n * d, -gy / n * d
+    steps = max(2, int(np.ceil(d)))
+    A = np.asarray(a).astype(float) / 255
+    depth = np.zeros_like(A)  # 0 = front, 1 = back, where the side shows
+    solid = np.zeros_like(A)
+    for i in range(steps, 0, -1):
+        t = i / steps
+        sh_a = ndimage.shift(A, (by * t, bx * t), order=1)
+        newer = sh_a > solid
+        depth = np.where(newer, t, depth)
+        solid = np.maximum(solid, sh_a)
     yy, xx = np.mgrid[0:H, 0:W]
-    g = 1.04 - 0.08 * ((xx - CARD[0][0]) / 176 + (yy - 430) / 190) / 2  # light from the upper left, as on the plate
+    (tlx, tly), (blx, bly) = q2[0], q2[3]
+    tv = np.clip((yy - tly) / max(1, bly - tly), 0, 1)
+    shade_f = (0.84 - 0.10 * depth - 0.05 * tv)[..., None]
+    side = Image.fromarray(np.clip(base[None, None, :] * shade_f, 0, 255).astype('uint8'), 'RGB').convert('RGBA')
+    side.putalpha(Image.fromarray((solid * 255).astype('uint8')))
+    sh = Image.new('RGBA', (W, H), (60, 55, 50, 0))
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(14 * SS)).point(lambda v: int(v * 0.26)))
+    canvas = bg.convert('RGBA')
+    canvas.alpha_composite(sh, (26 * SS, 34 * SS))
+    canvas.alpha_composite(side)
+    arr = np.array(warped).astype(float)
+    g = 1.04 - 0.08 * ((xx / SS - CARD[0][0]) / 176 + (yy / SS - 430) / 190) / 2  # light from the upper left, as on the plate
     arr[..., :3] = np.clip(arr[..., :3] * g[..., None] * np.array([1.02, 1.0, 0.97]), 0, 255)
     canvas.alpha_composite(Image.fromarray(arr.astype('uint8'), 'RGBA'))
     return canvas.convert('RGB'), quad
 
 
-def crop(im, box, size, sharpen=35):
-    c = im.crop(tuple(round(v) for v in box)).resize(size, Image.LANCZOS)
+def crop(im, box, size, sharpen=35, k=1):
+    c = im.crop(tuple(round(v * k) for v in box)).resize(size, Image.LANCZOS)
     return c.filter(ImageFilter.UnsharpMask(radius=1.0, percent=sharpen, threshold=3))
 
 
 def to(box, size, pt):
     k = size[0] / (box[2] - box[0])
     return {'x': round((pt[0] - box[0]) * k), 'y': round((pt[1] - box[1]) * k)}
-
-
-def shade(rgb, warm=(1.0, 0.99, 0.96)):
-    a = np.asarray(rgb).astype(float)
-    h, w = a.shape[:2]
-    yy, xx = np.mgrid[0:h, 0:w]
-    g = 1.0 - 0.12 * (xx / max(1, w - 1) * 0.45 + yy / max(1, h - 1) * 0.55)
-    return Image.fromarray(np.clip(a * g[..., None] * np.array(warm)[None, None, :], 0, 255).astype('uint8'))
-
-
-def build_stone(sku, wmm):
-    """Dimmer Analog lives on a DIN rail in the panel: shown on warm stone, with a soft shadow, light from the upper left."""
-    st = mp.grade(mp.load('stone-warm'), bright=0.94, tint=(0.99, 1.0, 0.98))
-    bg = st.crop((112, 224, 912, 674)).resize((800, 450), Image.LANCZOS)
-    p = mp.trim(mp.PHOTO(sku))
-    side = round(wmm * 6.4)
-    h = round(p.height * side / p.width)
-    p = p.resize((side, h), Image.LANCZOS)
-    x, y = 400 - side // 2, 222 - h // 2
-    a = p.split()[-1]
-    for dx, dy, blur, op in ((0, 0, 20, 0.18), (12, 18, 12, 0.36), (3, 4, 3, 0.4)):
-        pad = blur * 3 + 4
-        s = Image.new('L', (side + 2 * pad, h + 2 * pad), 0)
-        s.paste(a.point(lambda v, op=op: int(v * op)), (pad, pad))
-        bg.paste(Image.new('RGB', s.size, (42, 34, 28)), (x - pad + dx, y - pad + dy), s.filter(ImageFilter.GaussianBlur(blur)))
-    bg.paste(shade(mp.grade(p.convert('RGB'), 0.96, 0.97)), (x, y), a)
-    return bg
 
 
 # Outcome rooms. id: (source, x0, y0, crop width); the crop is 8:9, resized to 800x900.
@@ -245,14 +247,12 @@ if __name__ == '__main__':
     marks = {}
     for slug, (sku, wmm, hmm) in MODULES.items():
         im, quad = exploded(sku, wmm, hmm)
-        mp.save(crop(im, INSET, (800, 640)), os.path.join(RD, f'layer-exploded-{slug}.jpg'), q=90)
+        mp.save(crop(im, INSET, (800, 640), sharpen=20, k=SS), os.path.join(RD, f'layer-exploded-{slug}.jpg'), q=90)
         if slug == 'relay-1':
             size = (1200, 1000)
-            mp.save(crop(im, LEAD, size, sharpen=25), os.path.join(RD, 'layer-exploded-relay-1-lead.jpg'), q=90)
+            mp.save(crop(im, LEAD, size, sharpen=15, k=SS), os.path.join(RD, 'layer-exploded-relay-1-lead.jpg'), q=90)
             top = ((quad[0][0] + quad[1][0]) / 2, (quad[0][1] + quad[1][1]) / 2)
             marks['layer-exploded-relay-1'] = {'lead': {'box': to(LEAD, size, LEAD_MARKS['box']), 'module': to(LEAD, size, top), 'plate': to(LEAD, size, LEAD_MARKS['plate'])}}
-    for slug, (sku, wmm) in ON_STONE.items():
-        mp.save(build_stone(sku, wmm), os.path.join(RD, f'layer-box-{slug}.jpg'), q=90)
     for rid in ROOMS:
         mp.save(room_half(rid), os.path.join(RD, f'{rid}-half.jpg'))
     marks.update({rid: {'half': room_marks(rid)} for rid in ROOM_MARKS})

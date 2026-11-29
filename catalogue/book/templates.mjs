@@ -5,7 +5,7 @@ import { esc, asset, section, mark, roomSrc, shot, onMaterial, visible, specRow,
 import * as C from './copy.mjs';
 import * as D from './diagrams.mjs';
 import { productPages, rangeProducts, leader } from './product-pages.mjs';
-import { PLACEMENT, WHITE_CASING } from './product-copy.mjs';
+import { WHITE_CASING } from './product-copy.mjs';
 
 export { esc } from './ui.mjs';
 
@@ -300,7 +300,7 @@ export function lumeStrips(book, o = {}) {
 export function reachPage(book, o = {}) {
   const R = C.REACH;
   const reach = rangeProducts(book, 'reach').map(x => [x, useFor(x)]);
-  const half = roomSrc(o.rooms?.['media-room'], o, true);
+  const half = roomSrc(o.rooms?.[R.photo], o, true);
   return section('light', `<div class="side"><div class="label">${esc(R.label)}</div><h2 class="name">${esc(R.title)}</h2><p class="lede">${esc(R.lede)}</p>
     ${quietGrid(reach, o, R.reachLabel, 3)}
     <p class="caption">${esc(R.reachNote)}</p></div>
@@ -331,7 +331,7 @@ export function sensors(book, o = {}) {
     }).join('');
     const uses = (ty.uses ?? []).map(u => `<li>${esc(u)}</li>`).join('');
     // Each sensor where it goes (the close-up of its room plate); on stone when there is no plate.
-    const art = x => { const d = o.rooms?.[PLACEMENT[x.name]?.room]?.detail; return d ? `<img class="det" src="${esc(roomSrc({ image: d }, o))}" alt="${esc(x.name)}">` : onMaterial(x, o, 'stone', 'det'); };
+    const art = x => onMaterial(x, o, 'stone', 'det');
     return `<div class="sense"><div class="sh n${prods.length}">${prods.map(art).join('')}</div>
       <div class="how">${esc(ty.how)}</div><h3>${esc(ty.kind)}</h3><div class="names">${prods.map(x => `${esc(x.name)} ${pageRef(x.sku)}`).join(' · ')}</div>${p(ty.body)}
       ${variants ? `<ul class="vars">${variants}</ul>` : ''}${uses ? `<ul class="vars">${uses}</ul>` : ''}<dl class="mini">${rows}</dl></div>`;

@@ -64,7 +64,7 @@ test('new plates: right size, under 450 KB, scale note and product image recorde
   const ids = plates.map(e => e.id);
   for (const id of ['cover', 'living', 'bedroom', 'kitchen', 'oak', 'foyer', 'living-evening', 'bedroom-night',
     'toq-wall', 'dining', 'switchboard', 'hallway', 'cove-light', 'media-room', 'router-shelf',
-    'aware-motion', 'aware-wave-pro', 'aware-wave', 'aware-contact', 'aware-vibration', 'lume-cv-dim', 'lume-rgb', 'lume-cct', 'stone-warm', 'oak-texture']) assert.ok(ids.includes(id), id);
+    'scene-aware-motion', 'scene-aware-wave-pro', 'scene-aware-wave', 'scene-aware-contact', 'scene-aware-vibration', 'reach-open', 'lume-cv-dim', 'lume-rgb', 'lume-cct', 'stone-warm', 'oak-texture']) assert.ok(ids.includes(id), id);
   for (const e of plates) {
     assert.ok('productImage' in e && e.scale_note, `${e.id} records productImage and scale_note`);
     if (e.productImage) {

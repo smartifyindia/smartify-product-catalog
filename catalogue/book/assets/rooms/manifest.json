@@ -131,16 +131,15 @@
     "file": "dining.jpg",
     "id": "dining",
     "generated": true,
-    "prompt": "Photorealistic dining area, white wall with large empty clear area above a light oak table with four grey chairs, pale stone floor.",
-    "productImage": {
-      "sku": "38694583069",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Interface 10 is 259 mm wide at ~132 cm; table 75 cm = 3.9 px/cm",
+    "prompt": "Editorial architecture photograph, wide view of a premium urban Indian dining room, calm and minimal: a solid oak dining table with pale linen upholstered chairs, a ceramic bowl, a warm greige lime-plaster wall, a brass pendant lamp. On the wall to the right of the table at about 140 cm height, a wall-mounted tablet-style touchscreen in landscape, shaped like a 10-inch tablet with 16:10 proportions (26 cm wide, 16 cm tall), thin black glass flush to the wall, the screen showing a white digital clock reading 17:21 on the left and a rust-orange planet on the right. Plain and unbranded. Clearly visible at realistic size. Soft late-afternoon light. No logos, no other text. Square format, camera at standing eye height, the table in the lower half and the screen in the upper right third.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Interface 10",
+    "scale_note": "Interface 10 drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
     "width": 1600,
     "height": 900,
     "source": "src/dining.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
   },
   {
     "file": "switchboard.jpg",
@@ -202,16 +201,15 @@
     "file": "router-shelf.jpg",
     "id": "router-shelf",
     "generated": true,
-    "prompt": "Photorealistic light oak shelf on a white wall, row of books, plant, ceramic vase, with a clear space for a small box; no devices.",
-    "productImage": {
-      "sku": "38623861651",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Core Matter 90 mm on the shelf; plant pot 12 cm = 10.8 px/cm",
+    "prompt": "Editorial architecture photograph, premium urban Indian living room corner, calm and minimal: a long light oak floating shelf across a white lime-plaster wall, holding a row of books, a ceramic vase, a small plant, a slim matte white Wi-Fi router, and next to the router a small flat matte white square hub 9 cm across and 2.2 cm tall with softly rounded edges and a tiny status light, joined to the router by a short white network cable. Plain and unbranded, no logos. The hub is clearly visible at realistic size. Soft morning daylight with gentle shadows. No text anywhere. Square format, camera at shelf height, the shelf across the middle of the frame.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Core Matter",
+    "scale_note": "Core Matter drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
     "width": 1600,
     "height": 900,
     "source": "src/router-shelf.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
   },
   {
     "file": "tile-white.jpg",
@@ -248,186 +246,6 @@
     "height": 520,
     "source": "src/oak.jpg",
     "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
-  },
-  {
-    "file": "aware-motion.jpg",
-    "id": "aware-motion",
-    "generated": true,
-    "prompt": "Photorealistic premium corridor corner, white walls, oak floor, oak console with vase, large plain empty wall high near the ceiling.",
-    "productImage": {
-      "sku": "38687599521",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Aware Motion 52 mm wide at ~220 cm in the wall corner; console ~2.9 px/cm. Render cropped above its rim so the faint third-party emboss on the top face is not shown.",
-    "width": 1600,
-    "height": 900,
-    "source": "src/aware-motion.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
-    "half": "aware-motion-half.jpg",
-    "halfSize": [
-      800,
-      900
-    ],
-    "detail": "aware-motion-detail.jpg",
-    "detailSize": [
-      800,
-      450
-    ],
-    "detail_crop": {
-      "x": 1205,
-      "y": 162,
-      "w": 91,
-      "h": 51
-    },
-    "half_device": {
-      "x": 450,
-      "y": 188,
-      "d": 50
-    }
-  },
-  {
-    "file": "aware-wave-pro.jpg",
-    "id": "aware-wave-pro",
-    "generated": true,
-    "prompt": "Photorealistic living room seen from low and far back: grey sofa, oak coffee table, large plain white ceiling with a thin cove edge and nothing on it.",
-    "productImage": {
-      "sku": "38678738240",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Aware Wave Pro assumed 80 mm, flush in the ceiling centre; shown small in a wide shot. Orange clips keyed out and back end cropped so it reads flush.",
-    "width": 1600,
-    "height": 900,
-    "source": "src/aware-wave-pro.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
-    "half": "aware-wave-pro-half.jpg",
-    "halfSize": [
-      800,
-      900
-    ],
-    "detail": "aware-wave-pro-detail.jpg",
-    "detailSize": [
-      800,
-      450
-    ],
-    "detail_crop": {
-      "x": 744,
-      "y": 171,
-      "w": 112,
-      "h": 63
-    },
-    "half_device": {
-      "x": 400,
-      "y": 202,
-      "d": 62
-    }
-  },
-  {
-    "file": "aware-wave.jpg",
-    "id": "aware-wave",
-    "generated": true,
-    "prompt": "Photorealistic study: oak desk, laptop without logo, desk lamp, white bookshelf, plain white wall above the desk.",
-    "productImage": {
-      "sku": "38626055855",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Aware Wave assumed 70 mm disc on the wall above the desk, USB cable ending behind the laptop; laptop 31 cm = 9.2 px/cm.",
-    "width": 1600,
-    "height": 900,
-    "source": "src/aware-wave.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
-    "half": "aware-wave-half.jpg",
-    "halfSize": [
-      800,
-      900
-    ],
-    "detail": "aware-wave-detail.jpg",
-    "detailSize": [
-      800,
-      450
-    ],
-    "detail_crop": {
-      "x": 612,
-      "y": 475,
-      "w": 345,
-      "h": 194
-    },
-    "half_device": {
-      "x": 584,
-      "y": 572,
-      "d": 90
-    }
-  },
-  {
-    "file": "aware-contact.jpg",
-    "id": "aware-contact",
-    "generated": true,
-    "prompt": "Photorealistic premium walnut main door with matching frame, brushed steel handle, white wall, stone floor.",
-    "productImage": {
-      "sku": "38640080710",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Aware Contact host 26x40 mm on the frame, magnet 9.5x26 mm on the door edge, ~3 cm apart; door ~205 cm = 3.75 px/cm.",
-    "width": 1600,
-    "height": 900,
-    "source": "src/aware-contact.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
-    "half": "aware-contact-half.jpg",
-    "halfSize": [
-      800,
-      900
-    ],
-    "detail": "aware-contact-detail.jpg",
-    "detailSize": [
-      800,
-      450
-    ],
-    "detail_crop": {
-      "x": 1121,
-      "y": 211,
-      "w": 82,
-      "h": 46
-    },
-    "half_device": {
-      "x": 362,
-      "y": 234,
-      "d": 45
-    }
-  },
-  {
-    "file": "aware-vibration.jpg",
-    "id": "aware-vibration",
-    "generated": true,
-    "prompt": "Photorealistic dressing room: closed light oak wardrobe doors with slim handles, grey stone floor, white walls.",
-    "productImage": {
-      "sku": "3864587193",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Aware Vibration assumed 70 mm long on the right door near hip height; wardrobe 230 cm = 3.3 px/cm.",
-    "width": 1600,
-    "height": 900,
-    "source": "src/aware-vibration.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
-    "half": "aware-vibration-half.jpg",
-    "halfSize": [
-      800,
-      900
-    ],
-    "detail": "aware-vibration-detail.jpg",
-    "detailSize": [
-      800,
-      450
-    ],
-    "detail_crop": {
-      "x": 1141,
-      "y": 375,
-      "w": 93,
-      "h": 52
-    },
-    "half_device": {
-      "x": 688,
-      "y": 401,
-      "d": 51
-    }
   },
   {
     "file": "lume-cv-dim.jpg",
@@ -502,21 +320,6 @@
     "width": 1024,
     "height": 1024,
     "source": "src/oak.jpg",
-    "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
-  },
-  {
-    "file": "layer-box-dimmer-analog.jpg",
-    "id": "layer-box-dimmer-analog",
-    "generated": true,
-    "prompt": "Flat honed pale warm limestone texture, fine natural veining, no objects.",
-    "productImage": {
-      "sku": "38637323117",
-      "source": "inventory-cache"
-    },
-    "scale_note": "Layer Dimmer Analog (39 x 39 mm) on warm stone: it sits on a DIN rail in the panel, not in a wall box. Shown at about the wall-box insets' scale.",
-    "width": 800,
-    "height": 450,
-    "source": "src/stone-warm.jpg",
     "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)"
   },
   {
@@ -718,8 +521,8 @@
           "y": 115
         },
         "module": {
-          "x": 550,
-          "y": 440
+          "x": 551,
+          "y": 445
         },
         "plate": {
           "x": 933,
@@ -815,6 +618,249 @@
     "source": "src/toq-bed.jpg",
     "service": "Reepl generate_image (room/wall/texture only; product pixels are real renders)",
     "half": "bedroom-toq-half.jpg",
+    "halfSize": [
+      800,
+      900
+    ]
+  },
+  {
+    "file": "scene-interface-10.jpg",
+    "id": "scene-interface-10",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian dining room, calm and minimal: a warm greige lime-plaster wall, the edge of a solid oak dining table with a linen runner and a ceramic bowl in the foreground, a brass pendant light just visible at the top. On the wall at about 140 cm height beside a doorway, a large wall-mounted touchscreen tablet panel in landscape: thin black glass 26 cm wide and 16 cm tall, flush to the wall, the screen showing a large white digital time \"17:21\" on the left over black, and a large rust-orange planet on the right half of the screen. A slim black edge with small buttons on the right side. Plain and unbranded. The screen is sharply in focus, clearly visible, realistic size. Soft late-afternoon light. No logos, no brand names, no other text. Square format, camera at standing eye height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Interface 10",
+    "scale_note": "Interface 10 drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-interface-10.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-interface-4.jpg",
+    "id": "scene-interface-4",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian bedroom entrance, calm and minimal, warm greige plaster wall, light oak door frame to one side, a slim walnut bench below. On the wall at switch height, a square wall touch panel 8.6 cm across: a smooth glass front with a thin silver-grey frame, its screen lit showing a large white clock time over a soft dark blue-grey background and two rounded tile buttons at the bottom. Plain and unbranded. Clearly visible, sharply in focus, realistic small size. Soft daylight. No logos, no brand names, no other text. Square format, camera at chest height, panel in the upper middle third.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Interface 4",
+    "scale_note": "Interface 4 drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-interface-4.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-interface-scene.jpg",
+    "id": "scene-interface-scene",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian living room, calm and minimal, warm greige plaster wall next to a pale linen sofa arm and a light oak side table with a ceramic lamp. On the wall beside the sofa at about 110 cm, a small square wireless scene keypad 8.6 cm across and 1.3 cm thick: matte white, four equal square push buttons in a 2 by 2 grid with fine gaps, inside a thin white frame with softly rounded corners. Plain and unbranded, no icons. Clearly visible, sharply in focus, realistic size. Soft daylight from the side. No logos, no text anywhere. Square format, camera at chest height, keypad in the middle of the frame.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Interface Scene",
+    "scale_note": "Interface Scene drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-interface-scene.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-reach-ir.jpg",
+    "id": "scene-reach-ir",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian living room, calm and minimal: a large wall-mounted black TV (screen off) on a warm greige plaster wall, below it a low floating walnut TV console. On the console top: a slim black set-top box, a small ceramic vase and two books. Next to the set-top box sits a small round glossy black puck about 7 cm across and 2 cm tall, with softly rounded edges like a smooth black pebble, plain and unbranded. The puck is clearly visible, sharply in focus, at realistic small size. Soft evening lamp light, warm tones. No logos, no brand names, no text anywhere. Square format, camera at console height, the console and puck in the lower middle of the frame, TV above.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Reach IR",
+    "scale_note": "Reach IR drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-reach-ir.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-reach-ir-plus.jpg",
+    "id": "scene-reach-ir-plus",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian family lounge, bright daytime, calm and minimal: a wall-mounted black TV (screen off) on a pale lime-plaster wall with light oak slatted panelling to one side, below it a low light oak media console with a pale stone top. On the console: a slim black set-top box, a small brass bowl and a plant. Next to the set-top box sits a small glossy black rounded-square box about 7 cm across and 2.7 cm tall, with soft rounded corners and a matte black base band, plain and unbranded. The box is clearly visible and sharply in focus at realistic small size. No logos, no brand names, no text anywhere. Square format, camera at console height, console and box in the lower middle, TV above.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Reach IR+",
+    "scale_note": "Reach IR+ drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-reach-ir-plus.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-reach-ir-pro.jpg",
+    "id": "scene-reach-ir-pro",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian study-bedroom, calm and minimal, warm greige plaster wall, light oak panel edge. A plain white wall-mounted split air conditioner high on the wall. About 50 cm below it, at eye height, a small square wall display 6.5 cm across: a matte black rounded-square frame around a pale grey reflective monochrome LCD with crisp black segment digits showing a temperature and a time, like a digital desk clock. Plain and unbranded. Sharply in focus, clearly readable, realistic small size, soft natural shadow on the wall. A walnut desk corner and a ceramic lamp at the bottom. Soft daylight. No logos, no brand names. Square format, camera at chest height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Reach IR Pro",
+    "scale_note": "Reach IR Pro drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-reach-ir-pro.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-aware-motion.jpg",
+    "id": "scene-aware-motion",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian apartment corridor seen from about two metres away: warm white lime-plaster walls, a light oak door frame on one side, a slim walnut console with a ceramic vase at the bottom of the frame, soft daylight. In the top corner where the two walls meet, about 220 cm up, a small matte white cylindrical motion sensor 5 cm across and 4.6 cm tall on a short round base, with a squarish frosted lens window facing down into the corridor. It is small compared with the console and the door, clearly visible and sharply in focus. Plain and unbranded. No logos, no text. Square format, camera at standing height looking slightly up.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Aware Motion",
+    "scale_note": "Aware Motion drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-aware-motion.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-aware-wave.jpg",
+    "id": "scene-aware-wave",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian home study: an oak desk with a closed laptop without logo, a ceramic desk lamp and a notebook, against a warm greige plaster wall. On the wall about 40 cm above the desk, a small round matte white disc sensor 6 cm across and 2 cm thick, with a small dark oval lens window in its centre, and a thin white USB cable running straight down from its bottom to behind the desk. Plain and unbranded. Clearly visible, sharply in focus, realistic size. Soft daylight from a window on the left. No logos, no text anywhere. Square format, camera at seated eye height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Aware Wave",
+    "scale_note": "Aware Wave drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-aware-wave.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-aware-wave-pro.jpg",
+    "id": "scene-aware-wave-pro",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian living room, camera low and looking up at a smooth white plaster ceiling with a recessed cove light edge, the top of a walnut bookshelf and a linen curtain at the side. Set flush in the ceiling centre, a small round matte white domed sensor about 8 cm across, like a small smoke detector with no vents, with a tiny pinhole in the middle. Plain and unbranded. The sensor is clearly visible and sharply in focus in the upper middle of the frame. Soft warm daylight. No logos, no text. Square format.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Aware Wave Pro",
+    "scale_note": "Aware Wave Pro drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-aware-wave-pro.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-aware-contact.jpg",
+    "id": "scene-aware-contact",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian apartment entrance: a tall solid walnut main door, slightly open, in a matching walnut frame, a greige plaster wall and a pale stone floor. On the door frame at about head height, near the latch side, a small matte white rounded rectangular door sensor 4 cm tall and 2.6 cm wide, and right beside it on the door edge a slim matching white magnet bar 2.6 cm tall, a few millimetres apart. Plain and unbranded. Clearly visible, sharply in focus, realistic small size, framed close enough that the sensor is easy to see. Soft daylight. No logos, no text. Square format.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Aware Contact",
+    "scale_note": "Aware Contact drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-aware-contact.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-aware-vibration.jpg",
+    "id": "scene-aware-vibration",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian dressing room: a tall light oak wardrobe with flat handleless doors and a slim brass pull, a pale linen ottoman, warm greige walls. On the right wardrobe door at about hip height, a small matte white sensor shaped like a rounded oblong pebble, 7 cm long and 2.5 cm wide, stuck flat on the door, with a tiny dot on its front. Plain and unbranded. Clearly visible, sharply in focus, realistic small size, the sensor in the middle of the frame. Soft daylight. No logos, no text. Square format, camera at waist height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Aware Vibration",
+    "scale_note": "Aware Vibration drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-aware-vibration.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-core-lan.jpg",
+    "id": "scene-core-lan",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian home office niche: a walnut shelf inside a pale stone-clad wall niche, with a slim matte white Wi-Fi router and a small woven basket. Next to the router stands a small matte white square hub about 9 cm across and 2.5 cm tall, with generously rounded edges and corners like a soft pillow, a tiny network port on its side and a short white network cable to the router. Plain and unbranded, no logos. Clearly visible and sharply in focus, realistic size, the hub near the middle of the frame. Soft warm daylight. No text anywhere. Square format, camera at shelf height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Core LAN",
+    "scale_note": "Core LAN drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-core-lan.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-core-matter.jpg",
+    "id": "scene-core-matter",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian home: a light oak floating shelf on a warm greige plaster wall, with a few books, a small plant in a ceramic pot and a slim matte white Wi-Fi router with two short antennas. Next to the router on the shelf sits a small flat matte white square hub 9 cm across and 2.2 cm tall, with softly rounded corners and edges, one tiny status light on its front, and a short white network cable going from its back to the router. Plain and unbranded, no logos. Clearly visible, sharply in focus at realistic size, the shelf in the middle of the frame. Soft daylight. No text anywhere. Square format, camera at shelf height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Core Matter",
+    "scale_note": "Core Matter drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-core-matter.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-convergia.jpg",
+    "id": "scene-convergia",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian living room media cabinet: an open walnut cabinet shelf with a pale stone top, holding a slim black AV receiver and a few books. On the shelf sits a small dark graphite-grey compact computer box, about 12 cm square and 5 cm tall, with a matte metal shell, softly rounded edges, a fine vent grille on one side and a thin white light line on the front. Plain and unbranded, no logos. Clearly visible, sharply in focus, realistic size, in the middle of the frame. Warm evening light. No text anywhere. Square format, camera at shelf height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Convergia",
+    "scale_note": "Convergia drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-convergia.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-core-vrv.jpg",
+    "id": "scene-core-vrv",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian apartment utility wall: a neat white metal electrical distribution board with its white door swung open, set into a smooth greige plaster wall next to light oak cabinetry. Inside, one tidy horizontal DIN rail with a neat row of white circuit breakers, and at the right end of the rail a light grey modular DIN-rail controller about 16 cm wide and 9 cm tall, with a small dark LCD window, a few round buttons and a ring of tiny screw terminals at the top and bottom. Wiring hidden behind a clean white cover strip, very tidy and orderly, premium installation. Plain and unbranded, no logos. Sharply in focus, clearly visible. Soft daylight. No text anywhere. Square format, camera straight on at chest height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Core VRV",
+    "scale_note": "Core VRV drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-core-vrv.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "scene-core-dali.jpg",
+    "id": "scene-core-dali",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, premium urban Indian apartment utility wall: a neat white metal electrical distribution board with its white door swung open, set into a smooth greige plaster wall beside a light oak cabinet. Inside, one tidy horizontal DIN rail with a neat row of white circuit breakers, and next to them a narrow white DIN-rail module about 5 cm wide and 11 cm tall, with two network sockets on top, a small printed label panel on its face, and a few small orange and green terminal blocks at the bottom. Wiring hidden behind a clean white cover strip, very tidy, premium installation. Plain and unbranded, no logos. Sharply in focus, clearly visible. Soft daylight. No legible text. Square format, camera straight on at chest height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Core DALI",
+    "scale_note": "Core DALI drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 860,
+    "height": 688,
+    "source": "src/scene-core-dali.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page"
+  },
+  {
+    "file": "reach-open.jpg",
+    "id": "reach-open",
+    "generated": true,
+    "prompt": "Editorial architecture photograph, wide view of a premium urban Indian living room in the evening: a pale linen sofa, a wall-mounted black TV (screen off) above a low walnut console on a warm greige plaster wall, and a plain white split air conditioner high on the side wall. On the console, next to a slim black set-top box, a small round glossy black puck about 7 cm across. Plain and unbranded. Warm lamp light, calm and minimal. No logos, no brand names, no text anywhere. Square format, camera far back at seated height.",
+    "productImage": null,
+    "product_in_scene": "generated look-alike; real render shown below",
+    "product": "Reach IR",
+    "scale_note": "Reach IR drawn by the image model at about its real size from the prompt (sizes from products.json); not measured. The page shows the real render below the scene.",
+    "width": 1600,
+    "height": 900,
+    "source": "src/reach-open.jpg",
+    "service": "Reepl generate_image (style custom): room and product look-alike drawn together; the real render is shown below it on the page",
+    "half": "reach-open-half.jpg",
     "halfSize": [
       800,
       900

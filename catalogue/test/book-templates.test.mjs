@@ -253,8 +253,8 @@ test('every enabled product has exactly one product page, and no product page ho
     const sku = page.match(/data-product="([^"]+)"/)[1];
     const names = [...page.matchAll(/<h2 class="pp-name">([^<]+)<\/h2>/g)].map(m => m[1]);
     assert.deepEqual(names, [book.products.get(sku).name.replace(/&/g, '&amp;')]);
-    // The render on the band, the render on a material, or the sensor's close-up in its room: exactly one.
-    assert.equal((page.match(/class="shot pp-shot"|class="mat mat-\w+(?: pp-mat)?"|class="pp-inset card"/g) ?? []).length, 1, 'a single render per page');
+    // The render on the band, or the render (or Layer's exploded view) on the light band under a scene: exactly one.
+    assert.equal((page.match(/class="shot pp-shot"|class="shot pb-shot"|class="pb-exploded"/g) ?? []).length, 1, 'a single render per page');
   }
 });
 
@@ -538,4 +538,22 @@ test('pending local-only and Lume mechanics block --final and leave final pages;
     assert.equal(/Confirming|Being confirmed/.test(body), false, cls);
   }
   assert.equal(text(pageOf(final, 'explain stack')).includes('Lume'), false);
+});
+
+test('"How it works": where a node is the product itself, the node carries its own small render', async () => {
+  const { productPage } = await import('../book/product-pages.mjs');
+  const book = await realBook();
+  const fams = new Set(['layer', 'lume', 'core', 'reach']);
+  let n = 0;
+  for (const p of book.products.values()) {
+    if (!fams.has(p.family)) continue;
+    const page = productPage({ ...p, thumb: `/thumbs/${p.sku}.png` }, { draft: true });
+    const dg = page.match(/<figure class="pp-dg">([\s\S]*?)<\/figure>/)[1];
+    assert.ok(dg.includes(`<image class="pthumb" href="file:///thumbs/${p.sku}.png"`), `${p.name}: its render is in the drawing`);
+    n++;
+  }
+  assert.ok(n >= 18, `checked ${n} product pages`);
+  // Without a photo the drawing falls back to the label alone.
+  const any = [...book.products.values()].find(p => p.family === 'core');
+  assert.equal(productPage({ ...any, thumb: undefined, photo: undefined }, { draft: true }).includes('pthumb'), false);
 });

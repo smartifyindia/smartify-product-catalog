@@ -1,10 +1,11 @@
-"""Needs the inventory photo cache (dining, media-room, router-shelf products): run
+"""Needs the inventory photo cache (the media-room product): run
 `node catalogue/book/photos.mjs --fetch` first; cache dir = photos.mjs CACHE_DIR = catalogue/.photos.
 Room plates for the catalogue: crop generated rooms to 16:9, upscale, light sharpen, and place REAL product
 renders at real scale (furniture as the scale reference), with a contact shadow and the wall's light carried
 onto the product. Product pixels are never generated. Run: python3 catalogue/book/make-plates.py
 Sources: assets/rooms/src/<id>.jpg (generated rooms/textures, 1024 px). Output: assets/rooms/<id>.jpg (1600x900)
-and <id>-half.jpg (800x900 single-page crop) where listed in HALF."""
+and <id>-half.jpg (800x900 single-page crop) where listed in HALF. The Interface and Core openers (dining,
+router-shelf) are generated with the product in them: make-scene-plates.py."""
 import os
 from PIL import Image, ImageFilter, ImageEnhance, ImageChops
 
@@ -93,12 +94,10 @@ PLATES = {
     'living-evening': ('living-evening', 250, dict(sat=0.3, bright=1.0), [(TOQ, 512, 985, 120, 4.2, 8.6, dict(tint=(0.98, 0.99, 1.02)))]),
     'bedroom-night': ('bedroom-night', 330, dict(sat=0.55, bright=1.02), [(lambda: TAC('White'), 640, 1011, 96, 5.2, 8.6, dict(tint=(0.96, 0.98, 1.02), bright=0.95))]),
     'toq-wall': ('toq-wall', 250, {}, [(TOQ, 560, 885, 120, 4.2, 8.6, dict(tint=(1.0, 1.0, 1.0)))]),
-    'dining': ('dining', 250, {}, [(lambda: PHOTO('38694583069'), 512, 916, 132, 3.9, 25.9, dict(shadow=(3, 6, 5, 0.3)))]),
     'switchboard': ('switchboard', 220, {}, []),
     'hallway': ('hallway', 220, dict(sat=0.55), []),
     'cove-light': ('cove-light', 80, dict(sat=0.7), []),
     'media-room': ('media-room', 260, {}, [(lambda: PHOTO('38668925286'), 840, 668, 0, 3.4, 6.8, dict(shadow=(1, 3, 3, 0.35)))]),
-    'router-shelf': ('router-shelf', 250, {}, [(lambda: PHOTO('38623861651'), 640, 660, 0, 10.8, 9.0, dict(shadow=(2, 4, 4, 0.35)))]),
     # the front-on black TOQ at 105 cm beside the bed; bedside table 55 cm = 3.6 px/cm
     'bedroom-toq': ('toq-bed', 400, {}, [(TOQ, 712, 998, 105, 3.6, 8.6, dict(tint=(0.98, 0.98, 1.0)))]),
 }

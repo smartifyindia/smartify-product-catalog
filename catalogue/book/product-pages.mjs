@@ -1,7 +1,7 @@
 // Product pages: a page per enabled product, after its range's explainer. Left: the render on a quiet band
-// (hidden hardware small), finish tiles for TAC; white hardware in place or on a warm material (leftPanel).
+// (hidden hardware small), finish tiles for TAC; or a scene with the real render on a light band below it (leftPanel).
 // Right: what it does, a drawing of how it works, good for, you need, a spec strip and the assistants it works with. Copy lives in product-copy.mjs.
-import { esc, section, shot, visible, specOf, productsOf, units, logos, roomSrc, onMaterial } from './ui.mjs';
+import { esc, section, shot, visible, specOf, productsOf, units, logos, roomSrc, fileUrl } from './ui.mjs';
 import * as P from './product-copy.mjs';
 import * as D from './diagrams.mjs';
 
@@ -60,6 +60,9 @@ export function diagramKind(prod) {
 }
 
 const HIDDEN = new Set(['layer', 'lume', 'core']);
+// The product's own render, small, in its node of the "How it works" drawing (where the drawing has a node that is the
+// product: Layer, Lume, Core and Reach). Other drawings draw the device itself (plates, panels, screens, sensors).
+const thumbSrc = prod => (prod.thumb ?? prod.photo ? fileUrl(prod.thumb ?? prod.photo) : null);
 // Spec rows in print order; anything else the product has follows.
 const SPEC_ORDER = ['Channels', 'Load', 'Direct load', 'Fan channel', 'Socket', 'Sockets', 'Smart or plain', 'Range', 'Angle', 'Infrared range', 'RF', 'Display', 'Output',
   'DALI devices', 'Devices', 'Power', 'Battery', 'Network', 'Size', 'Magnet', 'Plate', 'Wall box', 'Box modules', 'Installation', 'Neutral', 'Operating temperature'];
@@ -129,35 +132,42 @@ function finishBlock(prod, o) {
   return '';
 }
 
-// The 800 px half crop is centred in the 700 px left panel (styles.css .pp-left), so 50 px fall off each side.
-const PANEL_CROP = (800 - 700) / 2;
+// The left panel's scene box (styles.css .pp-scene): the top of the panel; the band with the real render fills the rest.
+export const SCENE_BOX = { w: 700, h: 560 };
+// An 800x900 half plate shown 700 px wide in the scene box: scaled by K, lifted by `oy` (default: centred).
+const K = SCENE_BOX.w / 800;
+const HALF_H = 900 * K;
+const centred = (HALF_H - SCENE_BOX.h) / 2;
+
+/** The light band under a scene: our real render (or the exploded view for Layer), the name and one line. */
+function band(prod, caption, { art, white = false } = {}) {
+  return `<div class="pp-band${white ? ' white' : ''}"><div class="pb-art">${art ?? shot(prod, 'pb-shot')}</div><div class="pb-cap"><b>${esc(prod.name)}</b><span>${caption}</span></div></div>`;
+}
+/** An 800x900 half plate in the scene box, lifted by oy. */
+const halfScene = (src, oy) => `<div class="pp-scene"><img class="pp-half" src="${esc(src)}" alt="" style="top:${-Math.round(oy)}px"></div>`;
 
 /**
- * The left panel. White hardware washes out on the grey band, so: sensors stand in their room with a close-up inset;
- * Lume leads with the light it makes and shows the controller small on stone; other white casings sit on a warm
- * material. Everything else keeps the band. Returns the extra page class and the panel's inner HTML.
+ * The left panel: a scene at the top and the real render on a light band below it.
+ * Products in a room (SCENE) show a generated scene with a look-alike drawn in; Lume leads with the light it makes;
+ * Layer with the module's job and live controls. Everything else keeps the render on the band. Returns the extra page
+ * class and the panel's inner HTML.
  */
 function leftPanel(prod, o) {
   const layer = layerPanel(prod, o);
   if (layer) return layer;
-  const placed = P.PLACEMENT[prod.name];
-  const room = placed && o.rooms?.[placed.room];
-  if (room?.half && room.detail) {
-    // A thin ring round the device in the photo, so a small sensor is easy to find.
-    const d = room.device;
-    const ring = d ? `<span class="pp-ring" style="left:${d.x - PANEL_CROP - d.d / 2}px;top:${d.y - d.d / 2}px;width:${d.d}px;height:${d.d}px"></span>` : '';
-    return [' placed', `<img class="pp-photo" src="${esc(roomSrc(room, o, true))}" alt="">${ring}
-    <figure class="pp-inset card"><img src="${esc(roomSrc({ image: room.detail }, o))}" alt="${esc(prod.name)}"><figcaption>${esc(placed.caption)}</figcaption></figure>`];
+  const sc = P.SCENE[prod.name];
+  const room = sc && o.rooms?.[sc.room];
+  if (room) {
+    return [' scene', `<div class="pp-scene"><img class="pp-photo" src="${esc(roomSrc(room, o))}" alt=""></div>
+    ${band(prod, esc(sc.caption), { white: sc.dark })}`];
   }
   const out = P.OUTCOME[prod.name];
   const plate = out && roomSrc(o.rooms?.[out.room], o, true);
   if (plate) {
-    return [' outcome', `<img class="pp-photo" src="${esc(plate)}" alt="">
+    return [' scene outcome', `${halfScene(plate, out.oy ?? centred)}
     <div class="pp-tag">${esc(out.tag)}</div>
-    <figure class="pp-device card">${onMaterial(prod, o, 'stone')}<figcaption>${esc(P.OUT_OF_SIGHT)}</figcaption></figure>`];
+    ${band(prod, esc(P.OUT_OF_SIGHT))}`];
   }
-  const material = P.MATERIAL[prod.name];
-  if (material) return [` on-mat mat-${material}`, `${onMaterial(prod, o, material, 'pp-mat')}`];
   return ['', `<div class="pp-stage">${shot(prod, 'pp-shot')}</div>`];
 }
 
@@ -170,47 +180,53 @@ export const leader = (x, y, body, dir = 'up', len = 56) => `<div class="lx ${di
 export const slider = ({ label, value }) => `<div class="sl"><div class="sl-row"><span>${esc(label)}</span><b>${esc(value)}%</b></div><div class="sl-track"><i style="width:${value}%"></i><u style="left:${value}%"></u></div><div class="sl-ends"><span>0</span><span>100</span></div></div>`;
 const state = (s, on) => `<em class="${on ? 'on' : 'off'}">${esc(s)}</em>`;
 
-function layerOverlay(v, marks, dx) {
-  const at = name => marks?.[name] && { x: marks[name].x - dx, y: marks[name].y };
+function layerOverlay(v, marks, oy) {
+  const at = name => marks?.[name] && { x: marks[name].x * K, y: marks[name].y * K - oy };
   const out = [];
   for (const p of v.pins ?? []) {
     const a = at(p.at);
     const dir = { left: 'down-left', right: 'down-right', up: 'up' }[p.side] ?? 'down-right';
-    if (a) out.push(leader(a.x, a.y, `<b>${esc(p.label)}</b>${state(p.state, p.on)}`, dir, dir === 'up' ? 90 : 120));
+    if (a) out.push(leader(a.x, a.y, `<b>${esc(p.label)}</b>${state(p.state, p.on)}`, dir, dir === 'up' ? 90 : 110));
   }
   if (v.ring && marks?.[v.ring]) {
     const r = marks[v.ring];
-    const pad = 14;
-    out.push(`<span class="lx-ring" style="left:${px(r.x - dx - pad)};top:${px(r.y - pad)};width:${px(r.w + 2 * pad)};height:${px(r.h + 2 * pad)}"></span>`);
-    out.push(`<div class="lx-card lx-sched" style="left:${px(r.x - dx + r.w + pad + 26)};top:${px(r.y + r.h * 0.42)}"><span class="lx-ic"></span><div><b>${esc(v.chip.title)}</b><span>${esc(v.chip.value)}</span></div>${state('On', true)}</div>`);
+    const { x, y } = at(v.ring);
+    const w = r.w * K, h = r.h * K;
+    const pad = 12;
+    out.push(`<span class="lx-ring" style="left:${px(x - pad)};top:${px(y - pad)};width:${px(w + 2 * pad)};height:${px(h + 2 * pad)}"></span>`);
+    out.push(`<div class="lx-card lx-sched" style="left:${px(x + w + pad + 26)};top:${px(y + h * 0.42)}"><span class="lx-ic"></span><div><b>${esc(v.chip.title)}</b><span>${esc(v.chip.value)}</span></div>${state('On', true)}</div>`);
   }
   if (v.sliders) {
-    const where = { wall: 'left:404px;top:300px', top: 'left:404px;top:48px' }[v.place] ?? 'left:404px;top:300px';
+    const where = { wall: 'left:404px;top:250px', top: 'left:404px;top:40px' }[v.place] ?? 'left:404px;top:250px';
     out.push(`<div class="lx-card lx-sliders" style="${where}">${v.sliders.map(slider).join('')}</div>`);
   }
   if (v.buttons) {
     const a = at(v.at);
-    const left = 40, top = a ? a.y - 52 : 400, width = 236;
+    const left = 40, top = a ? a.y - 52 : 300, width = 236;
     out.push(`<div class="lx-card lx-shutter" style="left:${px(left)};top:${px(top)};width:${px(width)}"><div class="sl-row"><span>${esc(v.level.replace(/\s*\d+%$/, ''))}</span><b>${esc(v.level.match(/\d+%$/)?.[0] ?? '')}</b></div><div class="seg">${v.buttons.map(b => `<span>${esc(b)}</span>`).join('')}</div></div>`);
     if (a) out.push(`<span class="lx-hair" style="left:${px(left + width)};top:${px(a.y)};width:${px(a.x - left - width)}"></span><span class="lx-dot" style="left:${px(a.x)};top:${px(a.y)}"></span>`);
   }
   return out.join('');
 }
 
-/** Layer: the outcome photo with its live controls, and an inset of the module where it goes. */
+/** Layer: the outcome photo with its live controls, and on the band the module in the exploded view (or, for a DIN
+ * module, its render) with where it goes. */
 function layerPanel(prod, o) {
   const v = P.LAYER_VIEW[prod.name];
   const room = v && o.rooms?.[v.room];
-  const box = v && o.rooms?.[v.box];
   const src = room && roomSrc(room, o, true);
-  if (!src || !box) return null;
+  if (!src) return null;
+  const box = v.box && o.rooms?.[v.box];
+  if (v.box && !box) return null;
   const marks = room.marks?.half;
+  const oy = v.oy ?? centred;
   const inst = specOf(prod, 'Installation')?.value ?? '';
   const [head, tail] = v.inset ?? [P.BEHIND, v.din && /DIN/i.test(inst) ? P.IN_BOX_DIN : P.IN_BOX];
+  const art = box ? `<img class="pb-exploded" src="${esc(roomSrc(box, o))}" alt="${esc(prod.name)} between the wall box and the switch plate">` : undefined;
   // The live controls are examples of what the app shows, not specs (book-templates' figure check skips .pp-live).
-  return [' layer-view', `<img class="pp-photo" src="${esc(src)}" alt="">
-    <div class="pp-live">${layerOverlay(v, marks, PANEL_CROP)}</div><!--/live-->
-    <figure class="pp-inset card"><img src="${esc(roomSrc(box, o))}" alt="${esc(prod.name)}"><figcaption><b>${esc(head)}:</b> ${esc(tail)}</figcaption></figure>`];
+  return [' scene layer-view', `${halfScene(src, oy)}
+    <div class="pp-live">${layerOverlay(v, marks, oy)}</div><!--/live-->
+    ${band(prod, `<em>${esc(head)}:</em> ${esc(tail)}`, { art })}`];
 }
 
 export function productPage(prod, o = {}) {
@@ -228,7 +244,7 @@ export function productPage(prod, o = {}) {
     <div class="label">${esc(P.RANGE[prod.family] ?? prod.family)}</div>
     <h2 class="pp-name">${esc(prod.name)}</h2>
     <p class="pp-does">${esc(copy.does)}</p>
-    <div class="pp-how"><div class="label sub">${esc(P.HEAD.how)}</div><figure class="pp-dg">${DRAW[kind](copy.dg)}</figure><p class="pp-note">${esc(copy.how)}</p></div>
+    <div class="pp-how"><div class="label sub">${esc(P.HEAD.how)}</div><figure class="pp-dg">${DRAW[kind]({ ...copy.dg, img: thumbSrc(prod) })}</figure><p class="pp-note">${esc(copy.how)}</p></div>
     <div class="pp-lists"><div><h3>${esc(P.HEAD.goodFor)}</h3>${list(copy.goodFor)}</div><div><h3>${esc(P.HEAD.need)}</h3>${list(needs(prod, copy, o))}</div></div>
     <div class="pp-foot">${specStrip(prod, o)}${worksWith(prod, o)}</div>
   </div>`, prod.name);

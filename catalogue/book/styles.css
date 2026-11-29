@@ -226,6 +226,7 @@ dl.mini dd { color: var(--ink); }
 .dg .room-box { fill: none; stroke: var(--line); stroke-width: 1.4; }
 .dg .wire.on { stroke: var(--accent); }
 .dg .ghost { fill: none; stroke: var(--line); }
+.dg .ptile { fill: #fff; stroke: var(--line); stroke-width: 1; }
 
 /* Explainer pages */
 .explain { padding: 92px 120px 0; }
@@ -405,30 +406,28 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .pp-ww .logos img { width: 15px; height: 15px; }
 .pp-ww .caption { font-size: 12px; }
 .pp-ww .pending { font-size: 13px; }
-/* White hardware: a warm material tile with a soft shadow, or the device in its room */
+/* White hardware elsewhere in the book: a warm material tile with a soft shadow */
 .mat { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .mat > .tex { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mat > .shot { position: relative; width: 70%; height: 70%; }
 .mat > .shot img { filter: drop-shadow(0 6px 9px rgba(42, 32, 24, .32)) drop-shadow(0 1px 2px rgba(42, 32, 24, .25)); }
-.product .pp-mat { position: absolute; inset: 0; }
-.product .pp-mat > .shot { width: 250px; height: 250px; margin-top: -60px; }
-.product.small .pp-mat > .shot { width: 210px; height: 210px; }
-.product .pp-mat > .shot img { filter: drop-shadow(0 16px 22px rgba(42, 32, 24, .34)) drop-shadow(0 3px 5px rgba(42, 32, 24, .28)); }
+/* Product pages with a scene: the room on top (with the product drawn in it), our real render on a light band below */
+.pp-scene { position: absolute; left: 0; top: 0; width: 700px; height: 560px; overflow: hidden; }
 .pp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pp-ring { position: absolute; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .18), 0 2px 8px rgba(15, 23, 42, .18); }
-.pp-inset { position: absolute; left: 40px; bottom: 40px; width: 360px; padding: 8px 8px 12px; }
-.pp-inset img { display: block; width: 100%; height: auto; border-radius: 7px; }
-.pp-inset figcaption { font-size: 13px; line-height: 1.4; color: var(--ink); margin: 10px 6px 0; }
+.pp-half { position: absolute; left: 0; width: 700px; height: 787.5px; }
+.pp-band { position: absolute; left: 0; right: 0; top: 560px; bottom: 0; display: flex; flex-direction: column; align-items: center; padding-top: 28px; background: var(--band); }
+.pp-band.white { background: #fff; border-right: 1px solid var(--line); }
+.pb-art .shot { width: 230px; height: 166px; }
+.pb-art .shot img { filter: drop-shadow(0 8px 12px rgba(15, 23, 42, .14)) drop-shadow(0 1px 2px rgba(15, 23, 42, .12)); }
+.pb-exploded { width: 240px; height: 192px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.pb-cap { margin-top: 14px; max-width: 640px; text-align: center; }
+.pb-cap b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.pb-cap span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--cap); }
+.pb-cap em { font-style: normal; font-weight: 500; color: var(--ink); }
 .pp-tag { position: absolute; left: 40px; top: 40px; max-width: 420px; padding: 10px 14px; font-size: 13px; line-height: 1.4; color: var(--ink); border-radius: 10px; background: #fff; border: 1px solid var(--line); }
-.pp-device { position: absolute; left: 40px; bottom: 40px; width: 280px; padding: 8px 8px 12px; }
-.pp-device .mat { height: 170px; border-radius: 7px; }
-.pp-device .mat > .shot { width: 62%; height: 62%; }
-.pp-device figcaption { font-size: 13px; color: var(--ink); margin: 10px 6px 0; }
 
 /* Layer: live app controls over the photo, HTML in Pro tokens (never baked into the plate) */
-.layer-view .pp-inset { width: 330px; }
-.layer-view .pp-inset figcaption b { font-weight: 600; }
-.pp-live { position: absolute; inset: 0; }
+.pp-live { position: absolute; left: 0; top: 0; width: 700px; height: 560px; overflow: hidden; }
 .lx { position: absolute; width: 0; height: 0; z-index: 2; }
 .lx::before { content: ''; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .28), 0 1px 4px rgba(15, 23, 42, .3); }
 .lx > i { position: absolute; left: -0.5px; width: 1px; height: var(--len); background: #fff; box-shadow: 0 0 2px rgba(15, 23, 42, .35); }
@@ -569,7 +568,7 @@ ol.ixl { list-style: none; margin-top: 34px; display: grid; grid-template-column
 .pick .mat.thumb > .shot { width: 80%; height: 80%; }
 .lc .lc-mat { height: 76px; border-radius: 7px; }
 .lc .lc-mat > .shot { width: 60%; height: 66%; }
-.sense .sh .det { display: block; flex: 1; min-width: 0; height: 120px; object-fit: cover; border-radius: 8px; }
+.sense .sh .det { display: flex; flex: 1; min-width: 0; height: 120px; border-radius: 8px; }
 .ix-art .mat.ix-shot { width: 48px; height: 44px; border-radius: 6px; }
 .ix-art .mat.ix-shot > .shot, .used .mat.tiny > .shot { width: 76%; height: 76%; }
 .used .mat.tiny { width: 56px; height: 56px; flex: none; border-radius: 8px; }

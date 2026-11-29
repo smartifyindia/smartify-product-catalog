@@ -39,8 +39,19 @@ export function cutaway(d) {
   `);
 }
 
-const box = (x, y, w, h, [name, sub], cls = 'node') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${cls}"/>
+/** A small real render of the product, fitted in a square at (x, y). */
+export const thumb = (x, y, size, img, tile = true) => `${tile ? `<rect x="${x - 3}" y="${y - 3}" width="${size + 6}" height="${size + 6}" rx="5" class="ptile"/>` : ''}<image class="pthumb" href="${esc(img)}" x="${x + 2}" y="${y + 2}" width="${size - 4}" height="${size - 4}" preserveAspectRatio="xMidYMid meet"/>`;
+/** A labelled node. With `img` (the product's own render), the render sits at the left inside the node and the label
+ * moves to its right. */
+const box = (x, y, w, h, [name, sub], cls = 'node', img = null) => {
+  if (img) {
+    const s = Math.min(42, h - 12), tx = x + s + 18;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${cls}"/>${thumb(x + 9, y + (h - s) / 2, s, img)}
+  ${t(tx, y + (sub ? h / 2 - 2 : h / 2 + 4.5), name, cls === 'hl' ? 'a' : 'b')}${sub ? t(tx, y + h / 2 + 14, sub, '') : ''}`;
+  }
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${cls}"/>
   ${t(x + w / 2, y + (sub ? h / 2 - 2 : h / 2 + 4.5), name, cls === 'hl' ? 'a' : 'b', 'middle')}${sub ? t(x + w / 2, y + h / 2 + 14, sub, '', 'middle') : ''}`;
+};
 const arrow = (x1, x2, y, cls = 'wire') => `<path d="M${x1} ${y} H${x2 - 6}" class="${cls}"/><path d="M${x2 - 7} ${y - 4} L${x2} ${y} L${x2 - 7} ${y + 4}" class="${cls} tip"/>`;
 const mains = (x, y, label) => `<circle cx="${x}" cy="${y}" r="17" class="ink"/><path d="M${x - 9} ${y} q4.5 -8 9 0 t9 0" class="ink"/>${t(x, y + 36, label, '', 'middle')}`;
 const app = (x, y, label) => `<rect x="${x - 9}" y="${y}" width="18" height="30" rx="3.5" class="ink"/><path d="M${x - 3} ${y + 25} h6" class="ink"/>${t(x + 18, y + 19, label, '')}`;
@@ -57,7 +68,7 @@ export function dimChain(kind, appLabel) {
   }
   if (kind.id === 'analog') {
     return svg(W, H, `${mains(40, y, c.from)}${arrow(60, 300, y)}${box(300, y - 26, 160, 52, [c.driver])}${arrow(460, 650, y)}${downlight(700, y, c.to)}
-    ${box(500, 4, 190, 52, c.ctl, 'hl')}<path d="M500 30 H380 V${y - 32}" class="sig"/><path d="M376 ${y - 37} L380 ${y - 28} L384 ${y - 37}" class="sig tip"/>${t(372, 50, c.signal, 'a', 'end')}
+    ${box(500, 4, 190, 52, c.ctl, 'hl', kind.img)}<path d="M500 30 H380 V${y - 32}" class="sig"/><path d="M376 ${y - 37} L380 ${y - 28} L384 ${y - 37}" class="sig tip"/>${t(372, 50, c.signal, 'a', 'end')}
     <path d="M690 30 H740" class="ln dash"/>${app(752, 15, appLabel)}`);
   }
   return svg(W, H, `${mains(40, y, c.from)}${arrow(60, 170, y)}${box(170, y - 30, 170, 60, c.psu)}${arrow(340, 430, y)}${box(430, y - 30, 130, 60, c.ctl, 'hl')}${radio(495, 44, y - 30)}${app(495, 6, appLabel)}${arrow(560, 610, y)}${strip(610, y, 200, c.to)}`);
@@ -196,7 +207,7 @@ export function channelFlow(d) {
     body += rocker(rx, cy, rk > 1 ? 'Your switches' : 'Your switch');
     if (rk > 1) body += `<rect x="${rx + 6}" y="${cy - 36}" width="44" height="60" rx="5" class="ink ghost"/>`;
     body += `<path d="M${rx + 22} ${cy} H250" class="wire"/>${tip(250, cy)}`;
-    body += box(250, cy - 30, 170, 60, d.module, 'hl');
+    body += box(250, cy - 30, 170, 60, d.module, 'hl', d.img);
     sx = 420; top = cy - 30; srcX = 335;
   }
   const bx = d.module ? 470 : 250, ox = d.module ? 560 : 520;
@@ -252,7 +263,7 @@ export function curtainFlow(d) {
     body = `${plate(24, cy - 70, 140, d.plate, 1, { pressed: 0 })}${t(94, cy + 92, d.caption, '', 'middle')}
     <path d="M164 ${cy} H330" class="wire on"/>${tip(334, cy, 'wire on')}`;
   } else {
-    body = `${rocker(60, cy, 'Your switch')}<path d="M82 ${cy} H170" class="wire"/>${tip(174, cy)}${box(174, cy - 30, 160, 60, d.module, 'hl')}
+    body = `${rocker(60, cy, 'Your switch')}<path d="M82 ${cy} H170" class="wire"/>${tip(174, cy)}${box(174, cy - 30, 160, 60, d.module, 'hl', d.img)}
     <path d="M334 ${cy - 14} H420" class="wire on"/>${tip(424, cy - 14, 'wire on')}<path d="M334 ${cy + 14} H420" class="wire"/>${tip(424, cy + 14)}
     ${t(378, cy - 22, d.up, 'a', 'middle')}${t(378, cy + 32, d.down, '', 'middle')}
     <path d="M392 ${cy - 8} V${cy + 8}" class="hl-line"/><path d="M386 ${cy - 8} h12 M386 ${cy + 8} h12" class="hl-line"/>
@@ -387,10 +398,10 @@ export function stripFlow(d) {
     body += d.app ? appAbove(95, cy - 32, d.app) : '';
     x = 20;
   }
-  body += box(x, cy - 32, 150, 64, d.ctl, 'hl');
+  body += box(x, cy - 32, d.img ? 166 : 150, 64, d.ctl, 'hl', d.img);
   const outs = d.outputs, n = outs.length;
   const ys = rowsY(n, cy, n > 3 ? 26 : 40);
-  const ox = x + 150, ex = ox + 120;
+  const ox = x + (d.img ? 166 : 150), ex = ox + 120;
   body += outs.map((o, i) => `<path d="M${ox} ${cy + (i - (n - 1) / 2) * 8} C${ox + 50} ${cy + (i - (n - 1) / 2) * 8} ${ox + 50} ${ys[i]} ${ex} ${ys[i]}" class="wire on"/>${t(ex - 8, ys[i] - 5, o, 'a', 'end')}`).join('');
   if (d.fixture) body += `${ICON.lamp(ex + 50, cy, true)}${t(ex + 80, cy - 2, d.to, 'b')}${t(ex + 80, cy + 15, d.toSub ?? '', '')}`;
   else body += `<path d="M${ex} ${ys[0] - 10} V${ys[n - 1] + 10}" class="ink"/>${strip(ex + 20, cy, 190, d.to)}${d.toSub ? t(ex + 115, cy + 48, d.toSub, 'a', 'middle') : ''}`;
@@ -402,8 +413,8 @@ export function hubFlow(d) {
   const H = 230, cy = 120;
   const ys = rowsY(d.devices.length, cy, 52);
   let body = `${ICON.router(60, cy)}${t(60, cy + 34, d.router, '', 'middle')}<path d="M84 ${cy} H200" class="wire"/>${tip(204, cy)}${t(144, cy - 10, d.cable, '', 'middle')}
-  ${box(204, cy - 32, 150, 64, d.hub, 'hl')}
-  ${d.devices.map((o, i) => `${dashed(354, cy, 520, ys[i])}${row(546, ys[i], o)}`).join('')}${t(440, cy - 46, d.via, 'a', 'middle')}`;
+  ${box(204, cy - 32, d.img ? 176 : 150, 64, d.hub, 'hl', d.img)}
+  ${d.devices.map((o, i) => `${dashed(d.img ? 380 : 354, cy, 520, ys[i])}${row(546, ys[i], o)}`).join('')}${t(440, cy - 46, d.via, 'a', 'middle')}`;
   if (d.bridge) body += `<path d="M279 ${cy - 32} V40" class="wire on"/><rect x="214" y="10" width="130" height="30" rx="6" class="scene"/>${t(279, 30, d.bridge, 'a', 'middle')}`;
   return svg(W, H, body);
 }
@@ -417,14 +428,14 @@ export function convergiaFlow(d) {
     const x = cx + Math.cos(a) * 280, y = cy + Math.sin(a) * 92;
     return `<path d="M${cx + Math.cos(a) * 80} ${cy + Math.sin(a) * 30} L${x - Math.cos(a) * 30} ${y - Math.sin(a) * 12}" class="wire"/>${t(x, y + 4, s, 'b', 'middle')}`;
   }).join('');
-  return svg(W, H, `${spokes}${box(cx - 80, cy - 30, 160, 60, d.hub, 'hl')}`);
+  return svg(W, H, `${spokes}${box(cx - 80, cy - 30, 160, 60, d.hub, 'hl', d.img)}`);
 }
 
 /** Core VRV: wired to the central AC's communication port, and to the hub over Zigbee. */
 export function vrvFlow(d) {
   const H = 220, cy = 110;
   const body = `${hubBox(20, cy, d.hubLabel)}${dashed(138, cy, 240, cy)}${tip(244, cy, 'sig')}${t(190, cy - 10, d.via, 'a', 'middle')}
-  ${box(244, cy - 32, 150, 64, d.gateway, 'hl')}<path d="M394 ${cy} H480" class="wire"/>${tip(484, cy)}${t(438, cy - 10, d.port, '', 'middle')}
+  ${box(244, cy - 32, 150, 64, d.gateway, 'hl', d.img)}<path d="M394 ${cy} H480" class="wire"/>${tip(484, cy)}${t(438, cy - 10, d.port, '', 'middle')}
   <rect x="484" y="${cy - 36}" width="90" height="72" rx="6" class="ink"/><circle cx="529" cy="${cy}" r="22" class="node"/>${t(529, cy + 56, d.outdoor, 'b', 'middle')}
   ${[0, 1, 2].map(i => `<path d="M574 ${cy} H610 V${50 + i * 60} H640" class="wire"/>${ICON.ac(670, 50 + i * 60, true)}`).join('')}${t(704, 114, d.indoor, 'b')}`;
   return svg(W, H, body);
@@ -434,7 +445,7 @@ export function vrvFlow(d) {
 export function daliFlow(d) {
   const H = 230, cy = 112;
   const body = `${hubBox(20, cy, d.hubLabel)}${dashed(138, cy, 220, cy)}${tip(224, cy, 'sig')}${t(180, cy - 10, d.via, 'a', 'middle')}
-  ${box(224, cy - 32, 150, 64, d.gateway, 'hl')}
+  ${box(224, cy - 32, 150, 64, d.gateway, 'hl', d.img)}
   <path d="M374 ${cy - 4} H720 M374 ${cy + 4} H720" class="ink"/>${t(548, cy - 14, d.bus, 'a', 'middle')}
   ${[0, 1, 2].map(i => `<path d="M${440 + i * 110} ${cy + 4} V${cy + 34}" class="ink"/><rect x="${410 + i * 110}" y="${cy + 34}" width="60" height="26" rx="4" class="node"/>${t(440 + i * 110, cy + 51, d.driver, '', 'middle')}${ICON.lamp(440 + i * 110, cy + 90, true)}`).join('')}
   ${t(374, 30, d.count, 'b')}`;
@@ -448,7 +459,9 @@ export function irFlow(d) {
   const beam = (y, rf) => (rf
     ? `<path d="M168 ${cy} C 300 ${cy} 380 ${y + 22} 470 ${y + 8} T 520 ${y}" class="sig"/>`
     : `<path d="M168 ${cy} L520 ${y}" class="ln dash"/>`);
-  const body = `<circle cx="120" cy="${cy}" r="40" class="hl"/>${d.screen ? `<rect x="98" y="${cy - 16}" width="44" height="32" rx="3" class="node"/>${t(120, cy + 5, d.screen, 'a', 'middle')}` : `<circle cx="120" cy="${cy}" r="10" class="node"/>`}
+  const core = d.img ? `<circle cx="120" cy="${cy}" r="34" fill="#fff"/>${thumb(96, cy - 24, 48, d.img, false)}`
+    : d.screen ? `<rect x="98" y="${cy - 16}" width="44" height="32" rx="3" class="node"/>${t(120, cy + 5, d.screen, 'a', 'middle')}` : `<circle cx="120" cy="${cy}" r="10" class="node"/>`;
+  const body = `<circle cx="120" cy="${cy}" r="40" class="hl"/>${core}
   ${t(120, cy + 62, d.name, 'b', 'middle')}${t(120, cy + 78, d.wifi, '', 'middle')}
   ${d.devices.map((o, i) => `${beam(ys[i], o.rf)}${row(546, ys[i], { ...o, on: true })}`).join('')}
   ${t(300, 30, d.ir, 'a')}${d.rf ? t(300, 214, d.rf, 'a') : ''}`;

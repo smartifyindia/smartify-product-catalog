@@ -293,9 +293,10 @@ export const REACH = {
   label: 'Climate and TV',
   title: 'Reach',
   lede: 'Reach runs the AC and TV from the app, the way their remotes do.',
-  reachLabel: 'Reach, on a shelf',
+  reachLabel: 'Reach, by the TV or on the wall',
   reachNote: 'Reach sends infrared, so it needs a clear line to the AC or TV. It joins your Wi-Fi.',
-  photoTag: 'Reach IR on the wall shelf, with the AC and TV',
+  photo: 'reach-open',
+  photoTag: 'Reach IR on the TV console, with the TV and the AC',
 };
 
 // Sensors: what each kind notices, and where each goes in a home.
@@ -348,7 +349,7 @@ export const AWARE = {
 };
 
 export const CORE = {
-  photoTag: 'Core Matter on a shelf',
+  photoTag: 'Core Matter on a shelf, next to the router',
   label: 'The hub and open standards',
   title: 'Core',
   lede: 'Core is the hub. Switches, panels and sensors connect to it over Zigbee, and it connects them to the app and your voice assistant.',
