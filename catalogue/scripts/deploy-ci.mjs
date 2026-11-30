@@ -21,7 +21,8 @@ if (execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd
 const release = JSON.parse(await readFile(join(root, 'dist/release.json')));
 if (release.commit !== revision) throw new Error('Build revision does not match checkout');
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json')));
-for (const item of Object.values(manifest.files)) await verifyFile(join(root, item.source), item);
+const documents = [...Object.values(manifest.files), ...(manifest.extras ?? [])];
+for (const item of documents) await verifyFile(join(root, item.source), item);
 
 const account = 'b9f8db8151b55e4e33b0190fd0805f38';
 const bucket = 'smartify-catalogue-pdfs';
@@ -40,7 +41,7 @@ const wrangler = (...args) => execFileSync(process.execPath, [join(root, '../nod
 });
 const temp = join(root, '.verify'); await mkdir(temp, { recursive: true });
 try {
-  for (const item of Object.values(manifest.files)) {
+  for (const item of documents) {
     const key = `${bucket}/files/${item.sha256}/${item.filename}`;
     wrangler('r2', 'object', 'put', key, '--file', join(root, item.source), '--content-type', 'application/pdf', '--cache-control', 'public, max-age=31536000, immutable', '--remote');
     const downloaded = join(temp, item.filename);

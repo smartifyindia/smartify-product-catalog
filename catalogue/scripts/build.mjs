@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { verifyFile } from './guards.mjs';
 import { fillTemplate, linkData, pageValues, rootValues, validateLinks } from './links.mjs';
+import { extraPage, validateExtra } from './extras.mjs';
 import { renderPreviews } from './previews.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -13,6 +14,11 @@ for (const [variant, filename] of [['mobile', 'SmartifyB2C-mobile.pdf'], ['full'
   const item = manifest.files[variant];
   if (item.filename !== filename || item.source !== `files/${filename}` || !/^[a-f0-9]{64}$/.test(item.sha256) || !Number.isSafeInteger(item.bytes) || item.bytes < 1) throw new Error('Invalid PDF manifest');
   await verifyFile(join(root, item.source), item);
+}
+const extras = manifest.extras ?? [];
+for (const extra of extras) {
+  validateExtra(extra);
+  await verifyFile(join(root, extra.source), extra);
 }
 const out = join(root, 'dist');
 await rm(out, { recursive: true, force: true }); await mkdir(out, { recursive: true });
@@ -42,6 +48,11 @@ await mkdir(join(out, 'p'), { recursive: true });
 for (const entry of links) await writeFile(join(out, 'p', `${entry.slug}.html`), fillTemplate(template, { ...tokens, ...pageValues(entry) }));
 await renderPreviews({ pdfPath: join(root, manifest.files.mobile.source), pdfjsDir: pdfjs, entries: links, outDir: join(out, 'previews') });
 await cp(join(root, 'pages.json'), join(out, 'pages.json'));
+// Single-document pages (a brand's price list, say): the same viewer at its own address.
+for (const extra of extras) {
+  await writeFile(join(out, `${extra.slug}.html`), extraPage(template, extra));
+  await renderPreviews({ pdfPath: join(root, extra.source), pdfjsDir: pdfjs, entries: [{ page: 1, slug: extra.slug }], outDir: join(out, 'previews') });
+}
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-await writeFile(join(out, 'release.json'), JSON.stringify({ commit, version: manifest.version, files: manifest.files }, null, 2) + '\n');
+await writeFile(join(out, 'release.json'), JSON.stringify({ commit, version: manifest.version, files: manifest.files, extras }, null, 2) + '\n');
 console.log(`Catalogue built for ${commit}; both PDF checksums verified. PDFs remain outside static assets.`);

@@ -10,8 +10,11 @@ const links = JSON.parse(viewer.dataset.links || '[]');   // [[page, slug, title
 const placeholderIndex = pageFromPath(location.pathname, links, Number(viewer.dataset.pages));   // the page the HTML's placeholder image shows
 
 const count = Number(viewer.dataset.pages);
+const base = viewer.dataset.base || '/';
+const name = viewer.dataset.name || '';   // set on single-document pages only
 let pdf, pdfjs, ready = false;
-let pageSize = { width: 720, height: 405 };   // replaced by the real first page
+const [startWidth, startHeight] = (viewer.dataset.size || '720x405').split('x').map(Number);
+let pageSize = { width: startWidth, height: startHeight };   // replaced by the real first page
 let box = { width: 0, height: 0 };            // the page's fitted size on the stage
 let geometry = { stageWidth: 0, stageHeight: 0, width: 0, height: 0 };
 let view = { zoom: 1, x: 0, y: 0 };
@@ -97,7 +100,7 @@ async function show(target, { keepView = false } = {}) {
   buttons.prev.disabled = $('#prev-edge').disabled = index === 0;
   buttons.next.disabled = $('#next-edge').disabled = index === count - 1;
   status.textContent = `Page ${index + 1} of ${count}`;
-  history.replaceState(null, '', pathForPage(index, links));
+  history.replaceState(null, '', pathForPage(index, links, base));
   const hit = cache.get(index);
   if (fresh(hit)) attach(hit);
   else {
@@ -276,13 +279,13 @@ function say(message) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
 }
 $('#share').addEventListener('click', async () => {
-  const url = SITE + pathForPage(index, links);
-  const title = titleForPage(index, links);
-  const text = index === 0 ? 'Smartify product catalogue' : `${title} | Smartify catalogue`;
+  const url = SITE + pathForPage(index, links, base);
+  const title = titleForPage(index, links, name || undefined);
+  const text = name ? `${name} | Smartify` : index === 0 ? 'Smartify product catalogue' : `${title} | Smartify catalogue`;
   try {
     if (navigator.share) { await navigator.share({ title: text, text, url }); return; }
     await navigator.clipboard.writeText(url);
-    say(index === 0 ? 'Link copied' : `Link to ${title} copied`);
+    say(index === 0 || name ? 'Link copied' : `Link to ${title} copied`);
   } catch (error) {
     if (error?.name !== 'AbortError') say(`Copy this link: ${url.replace('https://', '')}`);
   }
