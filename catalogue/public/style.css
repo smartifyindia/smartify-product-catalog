@@ -95,3 +95,6 @@ button:disabled{cursor:default}
 }
 @media(pointer:coarse){.zoom{display:none}}
 @media(prefers-reduced-motion:reduce){.loading span::before{animation:none}}
+
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#fff;border-bottom:1px solid var(--line)}
+.brandbar .brand{display:flex;align-items:center;min-height:40px}.brandbar img{display:block;height:28px;width:auto}

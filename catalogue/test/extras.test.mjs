@@ -37,3 +37,15 @@ test('page links stay under the page address; the catalogue root is unchanged', 
 test('reserved or odd addresses are refused', () => {
   for (const slug of ['p', 'files', 'index', 'brochure', 'technical', 'editions', 'Dorset', 'a/b', '']) assert.throws(() => validateExtra({ ...dorset, slug }), /Invalid page address/);
 });
+
+test('/onetouch is the same viewer inside a Smartify header, with its own address and no other page changed', () => {
+  const extra = manifest.extras.find(e => e.slug === 'onetouch');
+  validateExtra(extra);
+  const data = readFileSync(new URL(`../${extra.source}`, import.meta.url));
+  assert.equal(createHash('sha256').update(data).digest('hex'), extra.sha256);
+  const html = extraPage(template, extra);
+  assert.match(html, /class="brandbar"/);
+  assert.match(html, /wa\.me\/917949121212\?text=[^"]*Ref%3A%20ONETOUCH/);
+  assert.match(html, /data-base="\/onetouch"/);
+  assert.equal(extraPage(template, dorset).includes('brandbar'), false);
+});
