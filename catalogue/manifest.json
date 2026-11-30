@@ -29,15 +29,19 @@
     },
     {
       "slug": "onetouch",
-      "title": "OneTouch product catalogue",
-      "blurb": "Video door phones, smart locks and sensors, from Smartify",
+      "title": "OneTouch × Smartify catalogue",
+      "blurb": "OneTouch video door phones, smart locks and sensors, in collaboration with Smartify",
       "pages": 30,
       "updated": "2026-11-30",
       "branded": true,
       "source": "files/OneTouch-Product-Catalogue.pdf",
-      "sha256": "33861266a74960d1cdd783a36afe91661e32246a07b73abc0a942256ee282356",
-      "bytes": 2903963,
-      "filename": "OneTouch-Product-Catalogue.pdf"
+      "sha256": "4ccb4ef8361ed9c6ffa1f129228b86bdd60bb1fd0d4a00b505ff19d7fdea354e",
+      "bytes": 2504547,
+      "filename": "OneTouch-Product-Catalogue.pdf",
+      "partner": {
+        "name": "OneTouch",
+        "logo": "/images/onetouch-logo.png"
+      }
     }
   ]
 }

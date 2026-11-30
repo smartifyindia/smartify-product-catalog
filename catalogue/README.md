@@ -91,7 +91,7 @@ The deployment script refuses ordinary local execution. Running it with spoofed 
 
 ## Extra pages (a single PDF at its own address)
 
-`https://catalog.smartify.in/dorset` shows the Dorset digital locks price list in the same viewer, and `/onetouch` the OneTouch catalogue with a Smartify header (`branded: true`). The OneTouch PDF has a Smartify cover and enquiry page in place of the maker's cover and contact page; redo that when replacing it. Each extra page is one entry in `manifest.json` → `extras` (address, title, blurb, page count, date, PDF path, SHA-256 and size). To update it, replace the PDF in `files/`, update those values and open a PR; the PDF is checked, uploaded and verified like the catalogue PDFs.
+`https://catalog.smartify.in/dorset` shows the Dorset digital locks price list in the same viewer, and `/onetouch` the OneTouch catalogue, co-branded as OneTouch × Smartify (`branded: true`, `partner`). Never present a partner's products as Smartify's own. The OneTouch PDF has a Smartify cover and enquiry page in place of the maker's cover and contact page; redo that when replacing it. Each extra page is one entry in `manifest.json` → `extras` (address, title, blurb, page count, date, PDF path, SHA-256 and size). To update it, replace the PDF in `files/`, update those values and open a PR; the PDF is checked, uploaded and verified like the catalogue PDFs.
 
 ## Updating the catalogue
 
