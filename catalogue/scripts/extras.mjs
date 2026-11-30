@@ -10,11 +10,19 @@ export function validateExtra(extra) {
   if (extra.source !== `files/${extra.filename}` || !/^[A-Za-z0-9-]+\.pdf$/.test(extra.filename) || !/^[a-f0-9]{64}$/.test(extra.sha256) || !Number.isSafeInteger(extra.bytes) || extra.bytes < 1) throw new Error(`Invalid PDF record for /${extra.slug}`);
 }
 
+// A collaboration page shows both marks, the partner's first, so it never reads as Smartify's own product.
+function lockup(extra) {
+  const smartify = '<a class="brand" href="https://smartify.in/"><img src="/images/smartify-logo.png" alt="Smartify"></a>';
+  if (!extra.partner) return smartify;
+  if (!/^\/images\/[a-z0-9-]+\.png$/.test(extra.partner.logo)) throw new Error(`Invalid partner logo for /${extra.slug}`);
+  return `<div class="lockup"><img src="${extra.partner.logo}" alt="${escapeHtml(extra.partner.name)}"><span aria-hidden="true">×</span>${smartify}</div>`;
+}
+
 function withHeader(html, extra) {
   const marker = '<div class="app">';
   if (!html.includes(marker)) throw new Error('Viewer template has no app wrapper');
-  const message = encodeURIComponent(`Hi, I saw the ${extra.title} on Smartify. Ref: ${extra.slug.toUpperCase()}`);
-  const header = `<header class="brandbar"><a class="brand" href="https://smartify.in/"><img src="/images/smartify-logo.png" alt="Smartify" height="28"></a><a class="button primary" href="https://wa.me/917949121212?text=${message}" rel="noopener">Enquire on WhatsApp</a></header>`;
+  const message = encodeURIComponent(`Hi, I saw the ${extra.title}. Ref: ${extra.slug.toUpperCase()}`);
+  const header = `<header class="brandbar">${lockup(extra)}<a class="button primary" href="https://wa.me/917949121212?text=${message}" rel="noopener">Enquire</a></header>`;
   return html.replace(marker, () => `${marker}\n    ${header}`);
 }
 

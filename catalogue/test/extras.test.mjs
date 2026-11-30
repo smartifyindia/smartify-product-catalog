@@ -45,6 +45,8 @@ test('/onetouch is the same viewer inside a Smartify header, with its own addres
   assert.equal(createHash('sha256').update(data).digest('hex'), extra.sha256);
   const html = extraPage(template, extra);
   assert.match(html, /class="brandbar"/);
+  assert.match(html, /onetouch-logo\.png" alt="OneTouch"><span aria-hidden="true">×<\/span>/);
+  assert.match(html, /<title>OneTouch × Smartify catalogue \| Smartify<\/title>/);
   assert.match(html, /wa\.me\/917949121212\?text=[^"]*Ref%3A%20ONETOUCH/);
   assert.match(html, /data-base="\/onetouch"/);
   assert.equal(extraPage(template, dorset).includes('brandbar'), false);

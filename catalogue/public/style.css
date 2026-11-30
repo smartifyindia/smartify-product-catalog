@@ -97,4 +97,5 @@ button:disabled{cursor:default}
 @media(prefers-reduced-motion:reduce){.loading span::before{animation:none}}
 
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#fff;border-bottom:1px solid var(--line)}
-.brandbar .brand{display:flex;align-items:center;min-height:40px}.brandbar img{display:block;height:28px;width:auto}
+.brandbar .brand{display:flex;align-items:center;min-height:40px}.brandbar img{display:block;height:24px;width:auto}
+.brandbar .lockup{display:flex;align-items:center;gap:10px;min-width:0}.brandbar .lockup>img{height:24px}.brandbar .lockup>span{color:var(--muted);font-size:15px}
