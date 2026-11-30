@@ -10,6 +10,7 @@
     "verify-catalog": "node scripts/verify-catalog.mjs",
     "catalogue:test": "node --test catalogue/test/*.test.mjs",
     "book:build": "node catalogue/book/build-book.mjs",
+    "editions:build": "node catalogue/book/web/build-editions.mjs",
     "catalogue:build": "node catalogue/scripts/build.mjs",
     "catalogue:bundle": "wrangler deploy --dry-run --config catalogue/wrangler.jsonc"
   },

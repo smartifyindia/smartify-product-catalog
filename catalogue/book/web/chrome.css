@@ -1,0 +1,56 @@
+/* The web editions' own chrome (every width). Classes start wx- so the book's styles never reach them by accident. */
+:root { --ink: #0F172A; --body: #475569; --cap: #5B6B80; --line: #DCE3EA; --band: #EEF2F5; --band2: #E8EDF1; --accent: #087E8C; --paper: #FFFFFF; --head: 60px; --bar: 76px; color-scheme: light; }
+/* Jumps to a section are instant: the pages are far apart, and a long glide only gets in the way. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+html.wx-locked { overflow: hidden; }
+
+/* Brochure variants: B is what a visitor without JavaScript gets (no prices). */
+html:not([data-v="a"]) .only-a { display: none !important; }
+html[data-v="a"] .only-b { display: none !important; }
+
+.wx-head { position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: var(--head); display: flex; align-items: center; gap: 8px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); background: #fff; border-bottom: 1px solid var(--line); }
+.wx-home { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; }
+.wx-home img { width: 28px; height: 28px; margin: 0; }
+.wx-head .wx-where { flex: 1; min-width: 0; font: 600 15px/1.3 'Inter', system-ui, sans-serif; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: 500 14px/1.2 'Inter', system-ui, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.wx-btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wx-btn.wx-fill { background: var(--accent); border-color: var(--accent); color: #fff; }
+.wx-btn:focus-visible, a.go:focus-visible, .wx-scroll:focus-visible, .wx-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wx-btn.wx-open { padding: 0 12px; }
+/* On a phone the header keeps the section name readable: "PDF" beside the arrow, and the list icon alone. */
+@media (max-width: 599.98px) {
+  .wx-head .wx-pdf em { display: none; }
+  .wx-head .wx-open { padding: 0; }
+  .wx-head .wx-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.wx-pdf em { font-style: normal; }
+.wx-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; }
+.wx-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+
+.wx-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+.wx-bar .wx-btn { min-height: 50px; font-size: 16px; }
+.wx-bar .wx-chat { flex: 1; max-width: 420px; }
+.wx-bar .wx-signup { flex: 1; max-width: 200px; color: var(--accent); border-color: var(--accent); }
+
+.wx-menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; font-family: 'Inter', system-ui, sans-serif; }
+.wx-menu:not([open]) { display: none; }
+.wx-menu-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: var(--head); padding: 0 12px 0 20px; background: #fff; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 17px; }
+.wx-menu ol.ixl { display: block; list-style: none; margin: 0 auto; padding: 4px 20px calc(32px + env(safe-area-inset-bottom)); max-width: 560px; }
+.wx-menu .ix { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center; min-height: 64px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); }
+.wx-menu .ix-t b { display: block; font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--ink); }
+.wx-menu .ix-t span { display: block; font-size: 13px; line-height: 1.4; color: var(--cap); margin-top: 2px; }
+.wx-menu .ix-art { display: flex; align-items: center; justify-content: center; }
+.wx-menu .ix-art .shot { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.wx-menu .ix-art .shot img { max-width: 100%; max-height: 100%; width: auto; height: auto; margin: 0; }
+.wx-menu .ix-art .mat { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 48px; height: 44px; border-radius: 6px; }
+.wx-menu .ix-art .mat > .tex { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.wx-menu .ix-art .mat > .shot { width: 76%; height: 76%; }
+.wx-menu .ix-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 44px; border-radius: 6px; background: var(--band); }
+.wx-menu .ix-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--cap); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Whole-row links laid over book items. */
+.linked { position: relative; }
+a.go { position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
+.wx-anchor { display: block; height: 0; scroll-margin-top: calc(var(--head) + 12px); }
+section.page[id] { scroll-margin-top: calc(var(--head) + 12px); }

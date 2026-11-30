@@ -406,12 +406,15 @@ export function protocolsPage(book, o) {
     const f = book.families.find(x => x.id === id);
     const items = famProducts(book, id);
     if (!f || !items.length) return '';
+    // Lume's network is unconfirmed: outside drafts its row is left out rather than printed half empty.
+    if (id === 'lume' && lumeOpen && !o.draft) return '';
     const raws = items.map(x => o.raw.get(x.sku));
     const protos = [...new Set(raws.map(r => r?.protocol).filter(Boolean))];
     const zigbee = protos.some(x => /Zigbee/.test(x));
     const wifi = protos.some(x => /Wi-?Fi/.test(x));
     const lume = id === 'lume' && lumeOpen;
-    const open = key => pend(key, o) || dash;
+    // Outside drafts an unconfirmed cell stays blank: a dash would read as "No".
+    const open = key => pend(key, o);
     const as = raws.flatMap(r => r?.assistants ?? []).join(' ');
     const hero = named(book, [T[id]])[0] ?? items[0];
     const cells = [
@@ -444,8 +447,10 @@ export function integrationsPage(book, o) {
     const via = prod ? `<span class="it-via">${thumbArt(prod, o, 'thumb')}<span><b>${esc(r.through)}</b>${pageRef(prod.sku)}</span></span>` : `<span class="it-via"><span class="it-own">${icon('cpu')}</span><span><b>${esc(r.through)}</b></span></span>`;
     return `<div class="itile"><div class="it-head">${art}${icon('arrow')}${via}</div><h3>${esc(r.name)}</h3>${covers ? `<p>${esc(covers)}</p>` : ''}${notes ? `<p class="it-note">${notes}</p>` : ''}</div>`;
   }).join('');
+  // Never one tile alone on the last row.
+  const lone = I.rows.filter(r => !r.pending || o.draft).length % 4 === 1;
   return section('d-table d-integrations', `<div class="head2"><div><div class="label">${esc(I.label)}</div><h2>${esc(I.title)}</h2></div><p class="lede">${esc(I.lede)}</p></div>
-  <div class="itiles">${tiles}</div>`, I.label);
+  <div class="itiles"${lone ? ' style="grid-template-columns:repeat(3,1fr)"' : ''}>${tiles}</div>`, I.label);
 }
 
 export function choosingPage(book, o) {
@@ -459,10 +464,11 @@ export function choosingPage(book, o) {
       const row = x && visible([fullSpecs(x, o.raw.get(x.sku), book, o).find(y => y.label === r.rating[1])], o.draft)[0];
       if (row) rating = `<span class="chip${row.status === 'pending' ? ' pending' : ''}">${esc(row.status === 'pending' ? 'Confirming' : units(row.value))}</span>${items.length > 1 ? `<small>${esc(x.name)}</small>` : ''}`;
     }
-    const note = `${esc(r.note)}${r.pending ? ` ${pend(r.pending, o)}` : ''}`;
+    // Outside drafts the lead-in to an open item ("Curtain weight and track:") goes with it.
+    const note = r.pending && !o.draft ? esc(r.note.replace(/(^|\.\s+)[^.]*:\s*$/, '$1').trim()) : `${esc(r.note)}${r.pending ? ` ${pend(r.pending, o)}` : ''}`;
     return `<div class="lcard"><div class="lc-head"><span class="lc-ic">${icon(r.icon)}</span><h3>${esc(r.load)}</h3></div>
       <div class="lc-prods">${items.map(x => `<span class="lc-p">${thumbArt(x, o, 'thumb')}<span><b>${esc(x.name)}</b>${pageRef(x.sku)}</span></span>`).join('')}</div>
-      ${rating ? `<div class="lc-rate">${rating}</div>` : ''}<p class="lc-note">${note}</p></div>`;
+      ${rating ? `<div class="lc-rate">${rating}</div>` : ''}${note ? `<p class="lc-note">${note}</p>` : ''}</div>`;
   }).join('');
   return section('d-table d-choosing', `<div class="head2"><div><div class="label">${esc(C3.label)}</div><h2>${esc(C3.title)}</h2></div><p class="lede">${esc(C3.lede)}</p></div>
   <div class="lcards">${cards}</div>`, C3.label);
@@ -492,17 +498,24 @@ function boxKey() {
 
 export function boxesPage(book, o) {
   const B = X.BOXES;
-  const blocks = B.families.map(id => {
-    const f = book.families.find(x => x.id === id);
-    const rows = famProducts(book, id).map(x => {
+  const data = B.families.map(id => ({
+    id,
+    f: book.families.find(x => x.id === id),
+    rows: famProducts(book, id).map(x => {
       const r = fullSpecs(x, o.raw.get(x.sku), book, o);
       const get = l => visible([r.find(y => y.label === l)], o.draft)[0];
-      return `<tr><td class="nm"><div class="modc">${thumbArt(x, o, 'thumb')}<b>${esc(x.name)}</b></div></td><td>${cell(get(X.PRODUCT.backBox))}</td><td>${cell(get('Dimensions'))}</td><td>${cell(get('Neutral'))}</td></tr>`;
-    }).join('');
-    return { n: famProducts(book, id).length, html: `<tr class="fam"><td colspan="4">${esc(f?.name ?? id)}</td></tr>${rows}` };
+      return { x, box: get(X.PRODUCT.backBox), dims: get('Dimensions'), neutral: get('Neutral') };
+    }),
+  }));
+  // Outside drafts: no Neutral column while no product has one confirmed.
+  const neutral = o.draft || data.some(d => d.rows.some(r => r.neutral));
+  const cols = neutral ? 4 : 3;
+  const blocks = data.map(({ id, f, rows }) => {
+    const body = rows.map(r => `<tr><td class="nm"><div class="modc">${thumbArt(r.x, o, 'thumb')}<b>${esc(r.x.name)}</b></div></td><td>${cell(r.box)}</td><td>${cell(r.dims)}</td>${neutral ? `<td>${cell(r.neutral)}</td>` : ''}</tr>`).join('');
+    return { n: rows.length, html: `<tr class="fam"><td colspan="${cols}">${esc(f?.name ?? id)}</td></tr>${body}` };
   });
   // Two columns: TAC and Interface on the left, TOQ and Layer on the right.
-  const col = parts => `<table class="dt dense"><colgroup><col style="width:190px"><col><col style="width:190px"><col style="width:96px"></colgroup><thead><tr>${B.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${parts.map(b => b.html).join('')}</tbody></table>`;
+  const col = parts => `<table class="dt dense"><colgroup><col style="width:190px"><col><col style="width:190px">${neutral ? '<col style="width:96px">' : ''}</colgroup><thead><tr>${B.head.slice(0, cols).map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${parts.map(b => b.html).join('')}</tbody></table>`;
   return section('d-table d-boxes', `<div class="head2"><div><div class="label">${esc(B.label)}</div><h2>${esc(B.title)}</h2><p class="lede">${esc(B.lede)}</p></div><figure class="bkey">${boxKey()}<figcaption>${esc(B.key)}</figcaption></figure></div>
   <div class="dcols2">${col([blocks[0], blocks[2]])}${col([blocks[1], blocks[3]])}</div>`, B.label);
 }
@@ -686,7 +699,7 @@ export function convergiaPages(prod, raw, book, o) {
 
 // --- The book ----------------------------------------------------------------------------------------
 
-const DEALER_STARTS = {
+export const DEALER_STARTS = {
   system: ' d-system d-arch', protocols: ' d-table d-protocols', integrations: ' d-table d-integrations', choosing: ' d-table d-choosing', electrician: ' d-electrician',
   boxes: ' d-table d-boxes', setup: ' d-setup', ...Object.fromEntries(X.ORDER.map(id => [id, ` d-open fam-${id}`])),
   specs: ' d-table d-appendix', partner: ' d-partner', portal: ' d-portal', support: ' d-support', back: ' d-back',

@@ -68,7 +68,7 @@ function proofLine(facts, o) {
 }
 
 /** Which page each chapter starts on: the first page matching the chapter, or the photo page just before it. */
-const CHAPTER_START = {
+export const CHAPTER_START = {
   scenes: ' scene-strip', tac: ' range-open', toq: ' range toq', interface: ' range-wide', layer: ' explain layer-how',
   lume: ' explain dimming', reach: ' light', aware: ' explain sensors', how: ' explain stack', core: ' range core',
   privacy: ' photo privacy', specs: ' specs-page', prices: ' prices', back: ' back',
@@ -263,11 +263,12 @@ export function layerHow(book, o = {}) {
 
 export function layerPick(book, o = {}) {
   const P = C.LAYER.pick;
-  const rows = P.rows.map(([job, name, note]) => {
-    const x = named1(book, name);
-    if (!x) return '';
-    return `<tr><td class="job">${esc(job)}</td><td class="mod"><div class="modc">${onMaterial(x, o, 'oak', 'thumb')}<b>${esc(x.name)}</b>${pageRef(x.sku)}</div></td><td>${cell(specValue(x, 'Load', o) ?? specValue(x, 'Output', o))}</td><td>${cell(specValue(x, 'Size', o))}</td><td class="note">${esc(note)}</td></tr>`;
-  }).join('');
+  const picked = P.rows.map(([job, name, note]) => ({ job, note, x: named1(book, name) })).filter(r => r.x)
+    .map(r => ({ ...r, handles: specValue(r.x, 'Load', o) ?? specValue(r.x, 'Output', o) }));
+  // Without drafts' "Confirming", a mostly empty "Handles" column would read as a hole: it is left out.
+  const handles = o.draft || picked.filter(r => r.handles).length * 2 > picked.length;
+  const head = handles ? P.head.map(h => `<th>${esc(h)}</th>`) : P.head.filter((_, i) => i !== 2).map((h, i) => `<th style="width:${['270px', '310px', '210px', 'auto'][i]}">${esc(h)}</th>`);
+  const rows = picked.map(({ job, note, x, handles: h }) => `<tr><td class="job">${esc(job)}</td><td class="mod"><div class="modc">${onMaterial(x, o, 'oak', 'thumb')}<b>${esc(x.name)}</b>${pageRef(x.sku)}</div></td>${handles ? `<td>${cell(h)}</td>` : ''}<td>${cell(specValue(x, 'Size', o))}</td><td class="note">${esc(note)}</td></tr>`).join('');
   const layer = familyProducts(book, 'layer');
   const depth = visible([factRow(book.facts, 'layer_box_depth', P.check.depth)], o.draft);
   const neutral = visible([neutralRow(layer)], o.draft)[0];
@@ -277,7 +278,7 @@ export function layerPick(book, o = {}) {
     neutral ? `<div><h3>${esc(P.check.neutral)}</h3><p class="${neutral.status === 'pending' ? 'pending' : ''}">${esc(neutral.value)}</p></div>` : '',
   ].filter(Boolean);
   return section('explain layer-pick', `<div class="label">${esc(P.label)}</div><h2>${esc(P.title)}</h2>${p(P.body)}
-  <table class="pick"><thead><tr>${P.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+  <table class="pick"><thead><tr>${head.join('')}</tr></thead><tbody>${rows}</tbody></table>
   <div class="check"><div class="label">${esc(P.check.label)}</div><div class="c${checks.length}">${checks.join('')}</div></div>`, 'Layer');
 }
 
@@ -451,11 +452,15 @@ export function specStrips(products, o = {}) {
   const famName = id => o.families?.find(f => f.id === id)?.name ?? id ?? '';
   const per = Math.ceil(items.length / Math.max(1, Math.ceil(items.length / SPEC_ROWS_PER_PAGE)));
   const pages = [];
+  // A column with nothing to print at all (every value pending, outside drafts) is left out.
+  const widths = [190, 300, 210, 110, null];
+  const columns = SPEC_COLUMNS.map(([head, labels], i) => ({ head, labels, width: widths[i] }))
+    .filter(c => o.draft || items.some(x => visible(x.specs, false).some(r => c.labels.includes(r.label))));
   for (let i = 0; i < items.length; i += per) {
     const chunk = items.slice(i, i + per);
     const body = chunk.map((x, j) => {
       const rows = visible(x.specs, o.draft);
-      const cells = SPEC_COLUMNS.map(([, labels]) => {
+      const cells = columns.map(({ labels }) => {
         const r = labels.map(l => rows.find(y => y.label === l)).find(Boolean);
         return `<td${r?.status === 'pending' ? ' class="pending"' : ''}>${esc(r?.value ?? '')}</td>`;
       });
@@ -463,8 +468,8 @@ export function specStrips(products, o = {}) {
       return `<tr${first && j ? ' class="fam-start"' : ''}><td class="fam">${first ? esc(famName(x.family)) : ''}</td><td class="nm">${esc(x.name)}</td>${cells.join('')}</tr>`;
     });
     pages.push(section('specs-page', `<div class="label">Reference</div><h2>${i === 0 ? 'Specifications' : 'Specifications, continued'}</h2>
-  <table><colgroup><col style="width:110px"><col style="width:170px"><col style="width:190px"><col style="width:300px"><col style="width:210px"><col style="width:110px"><col></colgroup>
-  <thead><tr><th>Range</th><th>Product</th>${SPEC_COLUMNS.map(([h]) => `<th>${h}</th>`).join('')}</tr></thead>
+  <table><colgroup><col style="width:110px"><col style="width:170px">${columns.map(c => (c.width ? `<col style="width:${c.width}px">` : '<col>')).join('')}</colgroup>
+  <thead><tr><th>Range</th><th>Product</th>${columns.map(c => `<th>${c.head}</th>`).join('')}</tr></thead>
   <tbody>${body.join('')}</tbody></table>`, 'Specifications'));
   }
   return pages;

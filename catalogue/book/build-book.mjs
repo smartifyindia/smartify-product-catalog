@@ -26,7 +26,7 @@ const THUMB_PX = Number(process.env.BOOK_THUMB_PX ?? 112);
 const SHADOW_SCALE = Number(process.env.BOOK_SHADOW_SCALE ?? 1.5);
 const MAX_BYTES = 15 * 1024 * 1024;
 
-const FILES = { a: 'Smartify-Catalogue-2026-27-A.pdf', b: 'Smartify-Catalogue-2026-27-B.pdf', dealer: 'Smartify-Catalogue-2026-27-Dealer.pdf' };
+export const FILES = { a: 'Smartify-Catalogue-2026-27-A.pdf', b: 'Smartify-Catalogue-2026-27-B.pdf', dealer: 'Smartify-Catalogue-2026-27-Dealer.pdf' };
 export const EDITIONS = Object.keys(FILES);
 
 const exists = p => access(p).then(() => true, () => false);
@@ -81,53 +81,64 @@ async function trimShrink(src, width, dir) {
   return out;
 }
 
-export async function buildVariant(variant, { final = false, outDir, log = console.log, maxBytes = MAX_BYTES } = {}) {
+/**
+ * Compose a book as HTML plus its assets, inside the temp folder `work`. `draft` prints pending facts as "Confirming";
+ * the published editions and --final leave them out.
+ */
+export async function composeBook(variant, { draft, work, log = console.log }) {
   const [productsAll, families, finishes, facts] = await Promise.all(
     ['products.json', 'catalogue/book/families.json', 'catalogue/book/finishes.json', 'catalogue/book/facts.json'].map(f => readJson(join(ROOT, f))));
   assertFamiliesResolve(families, productsAll);
   const book = loadBook({ products: productsAll, families, finishes, facts });
-  if (final) assertFinal(book, { finishes });
-  // The dealer book also holds its own open items (dealer-copy.mjs PENDING), which the customer book never prints.
-  if (final && variant === 'dealer' && dealerPending().length) throw new Error(`Pending facts: ${dealerPending().join(', ')}`);
 
+  const heroSkus = new Set(book.families.map(f => f.opener.heroSku));
+  const missing = [];
+  for (const p of book.products.values()) {
+    // A cleaned render (make-renders.py: Aware Motion's top face cropped, Wave Pro's clips keyed out) wins over the cache.
+    const clean = join(HERE, 'assets', 'renders', `${p.sku}.png`);
+    const path = (await exists(clean)) ? clean : (await resolvePhoto(p.sku, { products: productsAll })).path;
+    if (!path) { missing.push(p.sku); continue; }
+    p.photo = await shrink(path, heroSkus.has(p.sku) ? HERO_PX : PHOTO_PX, work);
+    p.thumb = await trimShrink(path, THUMB_PX, work); // the small render in its drawing's node
+  }
+  // TAC finish tiles: the product's own render in each finish, trimmed to the plate.
+  for (const p of book.products.values()) {
+    const base = finishes[p.family]?.renders?.[p.name];
+    if (!base) continue;
+    for (const f of finishes[p.family].finishes ?? []) {
+      const src = join(ROOT, 'images', `${base} - ${f.name}.png`);
+      if (await exists(src)) p.finishRenders.push({ name: f.name, photo: await trimShrink(src, TILE_PX, work) });
+    }
+  }
+  for (const list of Object.values(finishes)) {
+    for (const f of list?.finishes ?? []) {
+      if (f.image && !f.photo) f.image = pathToFileURL(await shrink(join(ROOT, f.image), FINISH_PX, work)).href;
+    }
+  }
+
+  const assets = join(work, 'assets');
+  await cp(join(HERE, 'assets'), assets, { recursive: true });
+  const css = await localFonts();
+  if (css) await cp(FONT_DIR, join(assets, 'fonts'), { recursive: true });
+  else log('Fonts: download failed, falling back to the Google Fonts link');
+
+  const rooms = await loadRooms(join(HERE, 'assets', 'rooms'));
+  const html = useLocalFonts(variant === 'dealer'
+    ? dealerHtml(book, { products: productsAll, facts, draft, assetBase: 'assets', rooms, finishes })
+    : bookHtml(book, { variant, draft, assetBase: 'assets', rooms, finishes }), css);
+  return { html, assets, book, finishes, products: productsAll, missing };
+}
+
+/** `final` is the print build and its gates; `publicEdition` is the published web download: pending facts left out, no gates. */
+export async function buildVariant(variant, { final = false, publicEdition = false, outDir, log = console.log, maxBytes = MAX_BYTES } = {}) {
   const work = await mkdtemp(join(tmpdir(), 'book-build-'));
   try {
-    const heroSkus = new Set(book.families.map(f => f.opener.heroSku));
-    const missing = [];
-    for (const p of book.products.values()) {
-      // A cleaned render (make-renders.py: Aware Motion's top face cropped, Wave Pro's clips keyed out) wins over the cache.
-      const clean = join(HERE, 'assets', 'renders', `${p.sku}.png`);
-      const path = (await exists(clean)) ? clean : (await resolvePhoto(p.sku, { products: productsAll })).path;
-      if (!path) { missing.push(p.sku); continue; }
-      p.photo = await shrink(path, heroSkus.has(p.sku) ? HERO_PX : PHOTO_PX, work);
-      p.thumb = await trimShrink(path, THUMB_PX, work); // the small render in its drawing's node
-    }
-    // TAC finish tiles: the product's own render in each finish, trimmed to the plate.
-    for (const p of book.products.values()) {
-      const base = finishes[p.family]?.renders?.[p.name];
-      if (!base) continue;
-      for (const f of finishes[p.family].finishes ?? []) {
-        const src = join(ROOT, 'images', `${base} - ${f.name}.png`);
-        if (await exists(src)) p.finishRenders.push({ name: f.name, photo: await trimShrink(src, TILE_PX, work) });
-      }
-    }
-    for (const list of Object.values(finishes)) {
-      for (const f of list?.finishes ?? []) {
-        if (f.image && !f.photo) f.image = pathToFileURL(await shrink(join(ROOT, f.image), FINISH_PX, work)).href;
-      }
-    }
-
-    const assets = join(work, 'assets');
-    await cp(join(HERE, 'assets'), assets, { recursive: true });
-    const css = await localFonts();
-    if (css) await cp(FONT_DIR, join(assets, 'fonts'), { recursive: true });
-    else log('Fonts: download failed, falling back to the Google Fonts link');
-
-    const rooms = await loadRooms(join(HERE, 'assets', 'rooms'));
-    const html = useLocalFonts(variant === 'dealer'
-      ? dealerHtml(book, { products: productsAll, facts, draft: !final, assetBase: 'assets', rooms, finishes })
-      : bookHtml(book, { variant, draft: !final, assetBase: 'assets', rooms, finishes }), css);
+    const { html, assets, book, finishes, missing } = await composeBook(variant, { draft: !final && !publicEdition, work, log });
+    if (final) assertFinal(book, { finishes });
+    // The dealer book also holds its own open items (dealer-copy.mjs PENDING), which the customer book never prints.
+    if (final && variant === 'dealer' && dealerPending().length) throw new Error(`Pending facts: ${dealerPending().join(', ')}`);
     if (final && missing.length) throw new Error(`Final build refused: missing photos: ${missing.join(', ')}`);
+    if (publicEdition && missing.length) throw new Error(`Public edition refused: missing photos: ${missing.join(', ')}`);
     // Render beside the other temp files; the final-named PDF only appears once every check has passed.
     const outPath = join(outDir, FILES[variant]);
     const tmpPdf = join(work, FILES[variant]);
@@ -135,10 +146,10 @@ export async function buildVariant(variant, { final = false, outDir, log = conso
     const fontProblems = [...fonts.errors.map(f => `failed to load: ${f}`), ...['Inter'].filter(f => !fonts.loaded.includes(f)).map(f => `never loaded: ${f}`)];
     if (fontProblems.length) {
       const msg = `FONT PROBLEM (${FILES[variant]}): ${fontProblems.join('; ')}. The PDF would fall back to a system font.`;
-      if (final) throw new Error(msg);
+      if (final || publicEdition) throw new Error(msg);
       log(`!!! ${msg}`);
     }
-    if (final && overflow.length) throw new Error(`Final build refused: overflow on ${overflow.map(x => `p${x.page} ${x.selector}`).join('; ')}`);
+    if ((final || publicEdition) && overflow.length) throw new Error(`${final ? 'Final build' : 'Public edition'} refused: overflow on ${overflow.map(x => `p${x.page} ${x.selector}`).join('; ')}`);
     const { size } = await stat(tmpPdf);
     if (size > maxBytes) throw new Error(`${FILES[variant]} is ${(size / 1048576).toFixed(1)} MB, over the ${(maxBytes / 1048576).toFixed(0)} MB limit`);
     await mkdir(outDir, { recursive: true });

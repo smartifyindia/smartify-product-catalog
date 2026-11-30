@@ -11,6 +11,8 @@ before(async () => {
     serviceBindings: { ASSETS: request => {
       const path = new URL(request.url).pathname;
       if (path === '/p/missing') return new Response('Not found', { status: 404 });
+      if (path === '/brochure' || path === '/technical') return new Response(`<html>${path.slice(1)}</html>`, { headers: { 'Content-Type': 'text/html' } });
+      if (path.length > 1 && path.endsWith('/')) return new Response(null, { status: 307, headers: { Location: path.slice(0, -1) } });
       return new Response(path === '/p/convergia' ? '<html>Convergia</html>' : '<html>Catalogue</html>', { headers: { 'Content-Type': 'text/html' } });
     } } }));
   const bucket = await mf.getR2Bucket('CATALOGUE');
@@ -113,4 +115,35 @@ test('plain-text errors carry the security headers; PDF 200 gets only referrer a
   assert.equal(ok.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
   assert.equal(ok.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.equal(ok.headers.get('Content-Security-Policy'), null);
+});
+
+test('/brochure and /technical serve their page with or without a trailing slash, never a redirect', async () => {
+  for (const [path, body] of [['/brochure', 'brochure'], ['/brochure/', 'brochure'], ['/brochure?v=a', 'brochure'], ['/technical', 'technical'], ['/Technical/', 'technical']]) {
+    const r = await get(path, { redirect: 'manual' });
+    assert.equal(r.status, 200, path);
+    assert.equal(await r.text(), `<html>${body}</html>`);
+    assert.match(r.headers.get('Content-Security-Policy'), /script-src 'self'/);
+    assert.equal(r.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(r.headers.get('Cache-Control'), 'no-cache');
+  }
+});
+test('edition files named by content are cached for good; everything else still revalidates', async () => {
+  assert.match((await get('/editions/img/0123456789ab.webp')).headers.get('Cache-Control'), /immutable/);
+  for (const path of ['/', '/p/convergia', '/release.json']) assert.equal((await get(path)).headers.get('Cache-Control'), 'no-cache');
+});
+test('only the three edition PDF names are served, under content-addressed paths', async () => {
+  const bucket = await mf.getR2Bucket('CATALOGUE');
+  for (const name of ['A', 'B', 'Dealer']) {
+    const k = `files/${'b'.repeat(64)}/Smartify-Catalogue-2026-27-${name}.pdf`;
+    await bucket.put(k, '%PDF-1.7');
+    const r = await get(`/${k}?download=1`);
+    assert.equal(r.status, 200, name);
+    assert.match(r.headers.get('Content-Disposition'), /^attachment;/);
+    await r.body.cancel();
+  }
+  for (const bad of ['Smartify-Catalogue-2026-27-C', 'Smartify-Catalogue-2027-28-A', 'Smartify-Catalogue-2026-27-Dealer-x']) {
+    const k = `files/${'b'.repeat(64)}/${bad}.pdf`;
+    await bucket.put(k, '%PDF-1.7');
+    assert.equal((await get(`/${k}`)).status, 404, bad);
+  }
 });

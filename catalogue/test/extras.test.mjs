@@ -35,5 +35,5 @@ test('page links stay under the page address; the catalogue root is unchanged', 
 });
 
 test('reserved or odd addresses are refused', () => {
-  for (const slug of ['p', 'files', 'index', 'Dorset', 'a/b', '']) assert.throws(() => validateExtra({ ...dorset, slug }), /Invalid page address/);
+  for (const slug of ['p', 'files', 'index', 'brochure', 'technical', 'editions', 'Dorset', 'a/b', '']) assert.throws(() => validateExtra({ ...dorset, slug }), /Invalid page address/);
 });

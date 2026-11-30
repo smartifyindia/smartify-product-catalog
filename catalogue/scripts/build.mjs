@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { verifyFile } from './guards.mjs';
 import { fillTemplate, linkData, pageValues, rootValues, validateLinks } from './links.mjs';
 import { extraPage, validateExtra } from './extras.mjs';
+import { copyEditions, verifyEditions } from './editions.mjs';
 import { renderPreviews } from './previews.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -20,6 +21,8 @@ for (const extra of extras) {
   validateExtra(extra);
   await verifyFile(join(root, extra.source), extra);
 }
+// The web editions of the books are committed artifacts; a bad or missing file fails the build before anything is written.
+await verifyEditions(join(root, 'editions'));
 const out = join(root, 'dist');
 await rm(out, { recursive: true, force: true }); await mkdir(out, { recursive: true });
 await cp(join(root, 'public'), out, { recursive: true });
@@ -53,6 +56,8 @@ for (const extra of extras) {
   await writeFile(join(out, `${extra.slug}.html`), extraPage(template, extra));
   await renderPreviews({ pdfPath: join(root, extra.source), pdfjsDir: pdfjs, entries: [{ page: 1, slug: extra.slug }], outDir: join(out, 'previews') });
 }
+// /brochure, /technical and /editions/*: added beside the current catalogue, never over it.
+const editions = await copyEditions(join(root, 'editions'), out);
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-await writeFile(join(out, 'release.json'), JSON.stringify({ commit, version: manifest.version, files: manifest.files, extras }, null, 2) + '\n');
-console.log(`Catalogue built for ${commit}; both PDF checksums verified. PDFs remain outside static assets.`);
+await writeFile(join(out, 'release.json'), JSON.stringify({ commit, version: manifest.version, files: manifest.files, extras, editions: { version: editions.version, pdfs: editions.pdfs } }, null, 2) + '\n');
+console.log(`Catalogue built for ${commit}; PDF checksums verified; editions ${editions.version} added. PDFs remain outside static assets.`);

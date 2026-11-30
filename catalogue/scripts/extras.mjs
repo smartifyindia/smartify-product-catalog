@@ -2,7 +2,7 @@
 import { SITE, escapeHtml, fillTemplate } from './links.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED = new Set(['p', 'files', 'images', 'previews', 'vendor', 'index', 'release', 'pages', '404']);
+const RESERVED = new Set(['p', 'files', 'images', 'previews', 'vendor', 'index', 'release', 'pages', '404', 'brochure', 'technical', 'editions']);
 
 export function validateExtra(extra) {
   if (!SLUG.test(extra.slug) || RESERVED.has(extra.slug)) throw new Error(`Invalid page address: ${extra.slug}`);
