@@ -32,6 +32,9 @@ for (const extra of release.extras ?? []) {
   if (!r.ok || !page.includes(`property="og:url" content="${origin}/${extra.slug}"`)) throw new Error(`Page /${extra.slug} is not available`);
   documents.push({ item: extra, page });
 }
+// Cloudflare adds its own scripts to HTML (bot checks and the like) that differ on every request, so two copies of a
+// page are never byte-identical. Compare what the build put there: the title, share tags and file references.
+const fingerprint = html => [...html.matchAll(/<title>[^<]*<\/title>|property="og:[a-z:]+" content="[^"]*"|\/(?:files|editions)\/[A-Za-z0-9/_.-]+/g)].map(m => m[0]).join('\n');
 // The web editions: both addresses, with and without the trailing slash, their preview image, an asset and their PDFs.
 const { pdfs } = release.editions;
 for (const [route, keys] of [['brochure', ['a', 'b']], ['technical', ['dealer']]]) {
@@ -39,7 +42,7 @@ for (const [route, keys] of [['brochure', ['a', 'b']], ['technical', ['dealer']]
   const page = await r.text();
   if (r.status !== 200 || !r.headers.get('Content-Type')?.includes('text/html') || !page.includes(`property="og:url" content="${origin}/${route}"`)) throw new Error(`Page /${route} is not available`);
   const slashed = await get(`/${route}/`, { redirect: 'manual' });
-  if (slashed.status !== 200 || await slashed.text() !== page) throw new Error(`Page /${route}/ does not match /${route}`);
+  if (slashed.status !== 200 || fingerprint(await slashed.text()) !== fingerprint(page)) throw new Error(`Page /${route}/ does not match /${route}`);
   const og = page.match(/property="og:image" content="([^"]+)"/)?.[1];
   const image = og && await get(og.slice(origin.length));
   if (!image?.ok || image.headers.get('Content-Type') !== 'image/jpeg' || (await image.arrayBuffer()).byteLength < 5000) throw new Error(`Preview image of /${route} is not a JPEG`);
