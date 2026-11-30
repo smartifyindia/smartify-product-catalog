@@ -1,4 +1,4 @@
-const PDF_PATH = /^\/files\/[a-f0-9]{64}\/(?:SmartifyB2C-(?:mobile|full-quality)|Dorset-Digital-Locks|Smartify-Catalogue-2026-27-(?:A|B|Dealer))\.pdf$/;
+const PDF_PATH = /^\/files\/[a-f0-9]{64}\/(?:SmartifyB2C-(?:mobile|full-quality)|Dorset-Digital-Locks|OneTouch-Product-Catalogue|Smartify-Catalogue-2026-27-(?:A|B|Dealer))\.pdf$/;
 // The web editions of the books: one page each, with or without a trailing slash, never a redirect.
 const EDITION_PAGE = /^\/(brochure|technical)\/?$/i;
 // Their files are named by content, so they can be kept for good.
@@ -31,7 +31,7 @@ export default {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response('Method not allowed', { status: 405, headers: { ...SECURITY, Allow: 'GET, HEAD', 'Cache-Control': 'no-store' } });
     }
-    if ((url.pathname.startsWith('/p/') || url.pathname.toLowerCase() === '/dorset') && url.pathname !== url.pathname.toLowerCase()) {
+    if ((url.pathname.startsWith('/p/') || ['/dorset', '/onetouch'].includes(url.pathname.toLowerCase())) && url.pathname !== url.pathname.toLowerCase()) {
       url.pathname = url.pathname.toLowerCase();
       return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.toString(), 'Cache-Control': 'no-cache' } });
     }

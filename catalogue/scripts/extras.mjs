@@ -10,6 +10,14 @@ export function validateExtra(extra) {
   if (extra.source !== `files/${extra.filename}` || !/^[A-Za-z0-9-]+\.pdf$/.test(extra.filename) || !/^[a-f0-9]{64}$/.test(extra.sha256) || !Number.isSafeInteger(extra.bytes) || extra.bytes < 1) throw new Error(`Invalid PDF record for /${extra.slug}`);
 }
 
+function withHeader(html, extra) {
+  const marker = '<div class="app">';
+  if (!html.includes(marker)) throw new Error('Viewer template has no app wrapper');
+  const message = encodeURIComponent(`Hi, I saw the ${extra.title} on Smartify. Ref: ${extra.slug.toUpperCase()}`);
+  const header = `<header class="brandbar"><a class="brand" href="https://smartify.in/"><img src="/images/smartify-logo.png" alt="Smartify" height="28"></a><a class="button primary" href="https://wa.me/917949121212?text=${message}" rel="noopener">Enquire on WhatsApp</a></header>`;
+  return html.replace(marker, () => `${marker}\n    ${header}`);
+}
+
 const SAVE_DIALOG = /<dialog id="save"[\s\S]*?<\/dialog>/;
 
 export function extraPage(template, extra) {
@@ -35,7 +43,9 @@ export function extraPage(template, extra) {
     .replace(SAVE_DIALOG, () => dialog)
     .replace(marker, `${marker} data-base="/${extra.slug}" data-name="${escapeHtml(extra.title)}" data-size="595x842"`)
     .replace('aria-label="Catalogue" ', `aria-label="${escapeHtml(extra.title)}" `);
-  return fillTemplate(shaped, {
+  // A branded page gets a slim Smartify header with an enquiry button above another brand's document.
+  const framed = extra.branded ? withHeader(shaped, extra) : shaped;
+  return fillTemplate(framed, {
     TITLE: `${extra.title} | Smartify`,
     DESCRIPTION: `${extra.title}: ${extra.blurb}. ${extra.pages} pages.`,
     OG_TITLE: `${extra.title} | Smartify`,
