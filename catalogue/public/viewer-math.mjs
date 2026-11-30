@@ -68,11 +68,12 @@ export function startPage(hash, pathname, links, count) {
   return /^#page=/.test(hash) ? pageFromHash(hash, count) : pageFromPath(pathname, links, count);
 }
 
-export function pathForPage(index, links) {
+// `base` is the viewer's own address: '/' for the catalogue, or a single-document page such as '/dorset'.
+export function pathForPage(index, links, base = '/') {
   const link = links.find(item => item[0] === index + 1);
-  return index === 0 ? '/' : link ? `/p/${link[1]}` : `/#page=${index + 1}`;
+  return index === 0 ? base : link ? `/p/${link[1]}` : `${base}#page=${index + 1}`;
 }
 
-export function titleForPage(index, links) {
-  return links.find(item => item[0] === index + 1)?.[2] || 'Smartify product catalogue';
+export function titleForPage(index, links, name = 'Smartify product catalogue') {
+  return links.find(item => item[0] === index + 1)?.[2] || name;
 }

@@ -25,9 +25,16 @@ if (!ready) throw new Error(`Live revision did not become ready (last answer: ${
 const landing = await get('/');
 if (!landing.ok || !landing.headers.get('Content-Type')?.includes('text/html')) throw new Error('Landing page not available');
 const html = await landing.text();
-for (const item of Object.values(release.files)) {
+const documents = Object.values(release.files).map(item => ({ item, page: html }));
+for (const extra of release.extras ?? []) {
+  const r = await get(`/${extra.slug}`);
+  const page = await r.text();
+  if (!r.ok || !page.includes(`property="og:url" content="${origin}/${extra.slug}"`)) throw new Error(`Page /${extra.slug} is not available`);
+  documents.push({ item: extra, page });
+}
+for (const { item, page } of documents) {
   const path = `/files/${item.sha256}/${item.filename}`;
-  if (!html.includes(path)) throw new Error(`Landing page missing ${item.filename}`);
+  if (!page.includes(path)) throw new Error(`Page missing ${item.filename}`);
   const head = await get(path, { method: 'HEAD' });
   if (head.status !== 200 || head.headers.get('Content-Type') !== 'application/pdf' || Number(head.headers.get('Content-Length')) !== item.bytes) throw new Error('Live PDF metadata mismatch');
   const partial = await get(path, { headers: { Range: 'bytes=0-4' } });

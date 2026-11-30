@@ -1,4 +1,4 @@
-const PDF_PATH = /^\/files\/[a-f0-9]{64}\/SmartifyB2C-(?:mobile|full-quality)\.pdf$/;
+const PDF_PATH = /^\/files\/[a-f0-9]{64}\/(?:SmartifyB2C-(?:mobile|full-quality)|Dorset-Digital-Locks)\.pdf$/;
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -27,7 +27,7 @@ export default {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response('Method not allowed', { status: 405, headers: { ...SECURITY, Allow: 'GET, HEAD', 'Cache-Control': 'no-store' } });
     }
-    if (url.pathname.startsWith('/p/') && url.pathname !== url.pathname.toLowerCase()) {
+    if ((url.pathname.startsWith('/p/') || url.pathname.toLowerCase() === '/dorset') && url.pathname !== url.pathname.toLowerCase()) {
       url.pathname = url.pathname.toLowerCase();
       return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.toString(), 'Cache-Control': 'no-cache' } });
     }

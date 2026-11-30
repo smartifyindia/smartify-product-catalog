@@ -59,6 +59,10 @@ npm run catalogue:bundle  # dry run only; no upload
 
 The deployment script refuses ordinary local execution. Running it with spoofed CI variables is prohibited by the workspace deployment policy.
 
+## Extra pages (a single PDF at its own address)
+
+`https://catalog.smartify.in/dorset` shows the Dorset digital locks price list in the same viewer. Each extra page is one entry in `manifest.json` → `extras` (address, title, blurb, page count, date, PDF path, SHA-256 and size). To update it, replace the PDF in `files/`, update those values and open a PR; the PDF is checked, uploaded and verified like the catalogue PDFs.
+
 ## Updating the catalogue
 
 Replace `files/SmartifyB2C-mobile.pdf` and `files/SmartifyB2C-full-quality.pdf`. Review the mobile PDF visually against the original. Update version, page count, SHA-256 values and byte sizes in `manifest.json`; preserve the filename/source fields. Replace the cover image if needed. Commit the PDFs through Git LFS, run the validation above, and submit a PR. The builder generates both URLs, displayed sizes and the added date from the manifest. The same permanent landing-page link continues to work.
