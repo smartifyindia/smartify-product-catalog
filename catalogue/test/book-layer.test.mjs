@@ -102,9 +102,11 @@ test('the rooms manifest lists every Layer plate the book uses, generated, and n
   for (const id of ['layer-box-close', 'layer-plate-off', 'layer-box-relay-1', 'layer-box-dimmer-analog']) assert.equal(ids.has(id), false, id);
 });
 
-test('the exploded view keeps the module in true proportion: only the tilt follows the plate (Task 9d fix)', async () => {
+test('the exploded view keeps the module in true proportion: only the tilt follows the plate (Task 9d fix)', async t => {
   // Load the plate script's geometry and check the module quad: 52 x 47 mm must not read as squashed.
+  // The plates are built on a designer's machine and committed; CI has no Python imaging libraries.
   const { execFileSync } = await import('node:child_process');
+  try { execFileSync('python3', ['-c', 'import numpy, PIL, scipy'], { stdio: 'ignore' }); } catch { return t.skip('Python imaging libraries are not installed here'); }
   const script = fileURLToPath(new URL('catalogue/book/make-layer-plates.py', root));
   const out = execFileSync('python3', ['-c', `
 import importlib.util, json
