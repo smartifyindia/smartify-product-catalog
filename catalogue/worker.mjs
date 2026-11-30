@@ -1,4 +1,8 @@
-const PDF_PATH = /^\/files\/[a-f0-9]{64}\/(?:SmartifyB2C-(?:mobile|full-quality)|Dorset-Digital-Locks)\.pdf$/;
+const PDF_PATH = /^\/files\/[a-f0-9]{64}\/(?:SmartifyB2C-(?:mobile|full-quality)|Dorset-Digital-Locks|Smartify-Catalogue-2026-27-(?:A|B|Dealer))\.pdf$/;
+// The web editions of the books: one page each, with or without a trailing slash, never a redirect.
+const EDITION_PAGE = /^\/(brochure|technical)\/?$/i;
+// Their files are named by content, so they can be kept for good.
+const EDITION_FILE = /^\/editions\/(?:css|js|img|fonts|og)\/[a-z0-9-]+\.[a-z0-9]+$/;
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -32,12 +36,13 @@ export default {
       return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.toString(), 'Cache-Control': 'no-cache' } });
     }
     if (!url.pathname.startsWith('/files/')) {
-      let response = await env.ASSETS.fetch(request);
+      const edition = EDITION_PAGE.exec(url.pathname)?.[1].toLowerCase();
+      let response = await env.ASSETS.fetch(edition ? new Request(new URL(`/${edition}`, url), request) : request);
       // A mistyped or retired /p/<name> link still opens the catalogue instead of a dead page.
       if (response.status === 404 && /^\/p\/[^/]+\/?$/.test(url.pathname)) response = await env.ASSETS.fetch(new Request(new URL('/', url), request));
       const headers = new Headers(response.headers);
       for (const [key, value] of Object.entries(SECURITY)) headers.set(key, value);
-      headers.set('Cache-Control', 'no-cache');
+      headers.set('Cache-Control', EDITION_FILE.test(url.pathname) && (response.status === 200 || response.status === 304) ? 'public, max-age=31536000, immutable' : 'no-cache');
       return new Response(response.body, { status: response.status, headers });
     }
     if (!PDF_PATH.test(url.pathname)) return new Response('Not found', { status: 404, headers: { ...SECURITY, 'Cache-Control': 'no-store' } });

@@ -3,6 +3,7 @@ import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertDeploymentContext, verifyFile } from './guards.mjs';
+import { verifyEditions } from './editions.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -21,7 +22,9 @@ if (execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd
 const release = JSON.parse(await readFile(join(root, 'dist/release.json')));
 if (release.commit !== revision) throw new Error('Build revision does not match checkout');
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json')));
-const documents = [...Object.values(manifest.files), ...(manifest.extras ?? [])];
+// The editions' PDFs go to the same bucket, under the same content-addressed keys.
+const editions = await verifyEditions(join(root, 'editions'));
+const documents = [...Object.values(manifest.files), ...(manifest.extras ?? []), ...Object.values(editions.pdfs).map(item => ({ ...item, source: `editions/${item.source}` }))];
 for (const item of documents) await verifyFile(join(root, item.source), item);
 
 const account = 'b9f8db8151b55e4e33b0190fd0805f38';

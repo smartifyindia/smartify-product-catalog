@@ -9,6 +9,8 @@
     "check-catalog": "node scripts/build-catalog.mjs --check",
     "verify-catalog": "node scripts/verify-catalog.mjs",
     "catalogue:test": "node --test catalogue/test/*.test.mjs",
+    "book:build": "node catalogue/book/build-book.mjs",
+    "editions:build": "node catalogue/book/web/build-editions.mjs",
     "catalogue:build": "node catalogue/scripts/build.mjs",
     "catalogue:bundle": "wrangler deploy --dry-run --config catalogue/wrangler.jsonc"
   },
@@ -16,6 +18,7 @@
     "@napi-rs/canvas": "1.0.13",
     "miniflare": "5.20261019.2-beta",
     "pdfjs-dist": "6.4.299",
+    "playwright-core": "^1.65.1",
     "sharp": "0.35.5",
     "wrangler": "4.152.0"
   },

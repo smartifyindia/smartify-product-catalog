@@ -23,6 +23,36 @@ Every page except the cover has a short link, `https://catalog.smartify.in/p/<na
 
 WhatsApp and other link previews never run JavaScript, so the build writes one HTML file per link (`dist/p/<name>.html`) with that page's own title, description and a 1200x630 preview image of the page (`dist/previews/<name>.jpg`, rendered from the mobile PDF). Names are public and shared, so do not rename one. When the catalogue PDF is re-exported, pages can move: the build refuses to run until you check each page number in `pages.json` against the new PDF and update its `pdfSha256`.
 
+## Web editions: /brochure and /technical
+
+- `https://catalog.smartify.in/brochure` is the customer book. `https://catalog.smartify.in/technical` is the dealer and installer book. The root viewer, `/p/*`, `/dorset` and the current PDFs are not affected.
+- They are real pages made from the same HTML as the books (`catalogue/book/`): designed pages scaled into one scroll at 900 px and up, one column per page below that. Copy is never rewritten for the web.
+- Brochure versions: a visitor gets A (with the price list, `Ref: CAT-A`) or B (no prices, `Ref: CAT-B`) half the time each, remembered in `localStorage`. `?v=a` or `?v=b` forces one. Without JavaScript it is B. The download button gives the PDF of the same version. Both versions are in one HTML file, so the price list is hidden in B, not secret.
+- Public rule: nothing pending is printed. No "Confirming"; anything that would be left empty is hidden. Draft book builds still show "Confirming", and `--final` is unchanged.
+- Every product and chapter has an anchor, named as in `pages.json` where there is one: `/brochure#tac-6`, `/technical#convergia`.
+
+### Rebuilding them
+
+CI has no product photos, so the editions are built on a laptop and committed:
+
+```sh
+node catalogue/book/photos.mjs --fetch   # only if the photo cache is missing or old (see the book docs)
+npm run editions:build                   # needs Google Chrome; writes catalogue/editions/
+npm run catalogue:test && npm run catalogue:build
+```
+
+Run it again after any change to `products.json` (prices included), `catalogue/book/` or its copy, then commit `catalogue/editions/`: nothing rebuilds them automatically. `npm run editions:build -- --web-only` keeps the committed PDFs, for work on the page layout only.
+
+`catalogue/editions/` holds `web/` (HTML, CSS, JS, images, fonts, preview images), `pdf/` (Git LFS) and `manifest.json` (version, size and SHA-256 of every file). `catalogue:build` refuses a missing, changed or unlisted file and a reference that resolves to nothing, then copies the pages to `dist/brochure.html`, `dist/technical.html` and `dist/editions/`. The deploy job uploads the three PDFs to the same bucket under `/files/<sha256>/` and checks them and both pages live. Each rebuild adds a new set of PDFs to Git LFS storage (about 42 MB).
+
+### Preview locally
+
+```sh
+npm run catalogue:build && WRANGLER_SEND_METRICS=false npx wrangler dev --config catalogue/wrangler.jsonc --local --port 8788
+```
+
+Then open `http://localhost:8788/brochure?v=a` and `http://localhost:8788/technical`. PDF buttons 404 locally unless the PDF is put into the local (not remote) bucket.
+
 ## Release pipeline
 
 `.github/workflows/catalogue-site.yml` validates PRs without production secrets. A matching push to `main`, or an explicit dispatch from `main`, runs validation and then deploys automatically, with no manual approval step. The `catalogue-production` GitHub environment holds the Cloudflare secret and allows only the `main` branch. The script still refuses to deploy from anywhere else, or from a run whose revision is no longer the latest `main`.
