@@ -31,7 +31,7 @@ const SUMMARY_SPECS = [
   [/^Humidity Measurement Range$/, 'humidity_sense', 'Reads humidity'],
   [/^Dimensions \(Magnet\)$/, 'magnet', 'Magnet'],
 ];
-const LABELS = { operating_temp: 'Operating temperature', box: 'Wall box', box_module: 'Box modules', lan_devices: 'Devices', socket_count: 'Sockets', smart_or_plain: 'Smart or plain', fan: 'Fan channel', socket: 'Socket' };
+const LABELS = { operating_temp: 'Operating temperature', box: 'Wall box', box_module: 'Box modules', side_by_side: 'Side by side', lan_devices: 'Devices', socket_count: 'Sockets', smart_or_plain: 'Smart or plain', fan: 'Fan channel', socket: 'Socket' };
 const labelFor = field => LABELS[field] ?? field.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 
 function splitHeadline(product) {

@@ -17,7 +17,7 @@ export const DIAGRAM_BY_TYPE = {
   'Zigbee Scene Control Switch': 'scene',
   'Zigbee Scene Control Switch (Battery)': 'scene',
   'Zigbee Rotary Control Dial': 'dial',
-  'Zigbee Fan Control Switch': 'fan',
+  'Fan Regulator (Non-Smart)': 'fan',
   'Zigbee Shutter / Curtain Control Switch': 'curtain',
   'Shutter / Curtain Motor Controller': 'curtain',
   'Modular Power Socket': 'socket',
@@ -68,15 +68,15 @@ const SPEC_ORDER = ['Channels', 'Load', 'Direct load', 'Fan channel', 'Socket', 
   'DALI devices', 'Devices', 'Power', 'Battery', 'Network', 'Size', 'Magnet', 'Plate', 'Wall box', 'Box modules', 'Installation', 'Neutral', 'Operating temperature'];
 const SPEC_MAX = 9;
 // Already said under "You need".
-const IN_NEEDS = new Set(['Wall box', 'Box modules', 'Neutral']);
+const IN_NEEDS = new Set(['Wall box', 'Box modules', 'Neutral', 'Side by side']);
 
-function specStrip(prod, o) {
+function specStrip(prod, o, max = SPEC_MAX) {
   const rows = visible(prod.specs, o.draft).filter(r => !IN_NEEDS.has(r.label));
   const rank = r => { const i = SPEC_ORDER.indexOf(r.label); return i === -1 ? SPEC_ORDER.length : i; };
   // A short warranty row ("5 years") from the book-wide fact, always kept in the strip.
   const years = o.facts?.warranty?.status === 'confirmed' ? o.facts.warranty.value.match(/^\d+ years?\b/)?.[0] : null;
   const warranty = years ? [{ label: P.HEAD.warranty, value: years, status: 'confirmed' }] : [];
-  const picked = [...[...rows].sort((a, b) => rank(a) - rank(b)).slice(0, SPEC_MAX - warranty.length), ...warranty];
+  const picked = [...[...rows].sort((a, b) => rank(a) - rank(b)).slice(0, max - warranty.length), ...warranty];
   return `<dl class="pp-specs">${picked.map(r => `<div><dt>${esc(r.label)}</dt><dd${r.status === 'pending' ? ' class="pending"' : ''}>${esc(r.status === 'pending' ? r.value : units(r.value))}</dd></div>`).join('')}</dl>`;
 }
 
@@ -91,7 +91,8 @@ function needs(prod, copy, o) {
   };
   fromSpec('Wall box', v => (v ? `A wall box: ${v}` : 'Wall box'));
   fromSpec('Box modules', v => (v ? `A ${v} modular box` : 'Modular box size'));
-  fromSpec('Neutral', v => (v ? `Neutral wire: ${v}` : 'Neutral wire'));
+  fromSpec('Side by side', v => (v ? `Plates side by side: ${v}` : 'Side by side'));
+  fromSpec('Neutral', v => (v === 'Needed' ? 'Neutral wire needed' : v ? `Neutral wire: ${v}` : 'Neutral wire'));
   return out;
 }
 
@@ -236,7 +237,10 @@ export function productPage(prod, o = {}) {
   const list = items => `<ul>${items.map(i => `<li${i.pending ? ' class="pending"' : ''}>${esc(i.text ?? i)}</li>`).join('')}</ul>`;
   const small = HIDDEN.has(prod.family) ? ' small' : '';
   const [look, panel] = leftPanel(prod, o);
-  return section(`product fam-${prod.family}${small}${look}" data-product="${esc(prod.sku)}" data-diagram="${kind}`, `<div class="pp-left">
+  // A long "You need" list takes its room from the drawing and a shorter spec strip.
+  const need = needs(prod, copy, o);
+  const dense = need.length >= 6 ? ' dense' : '';
+  return section(`product fam-${prod.family}${small}${dense}${look}" data-product="${esc(prod.sku)}" data-diagram="${kind}`, `<div class="pp-left">
     ${panel}
     ${finishBlock(prod, o)}
   </div>
@@ -245,8 +249,8 @@ export function productPage(prod, o = {}) {
     <h2 class="pp-name">${esc(prod.name)}</h2>
     <p class="pp-does">${esc(copy.does)}</p>
     <div class="pp-how"><div class="label sub">${esc(P.HEAD.how)}</div><figure class="pp-dg">${DRAW[kind]({ ...copy.dg, img: thumbSrc(prod) })}</figure><p class="pp-note">${esc(copy.how)}</p></div>
-    <div class="pp-lists"><div><h3>${esc(P.HEAD.goodFor)}</h3>${list(copy.goodFor)}</div><div><h3>${esc(P.HEAD.need)}</h3>${list(needs(prod, copy, o))}</div></div>
-    <div class="pp-foot">${specStrip(prod, o)}${worksWith(prod, o)}</div>
+    <div class="pp-lists"><div><h3>${esc(P.HEAD.goodFor)}</h3>${list(copy.goodFor)}</div><div><h3>${esc(P.HEAD.need)}</h3>${list(need)}</div></div>
+    <div class="pp-foot">${specStrip(prod, o, dense ? 6 : SPEC_MAX)}${worksWith(prod, o)}</div>
   </div>`, prod.name);
 }
 

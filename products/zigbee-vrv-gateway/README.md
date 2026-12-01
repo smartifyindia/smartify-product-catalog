@@ -12,21 +12,21 @@
 
 Your entire HVAC system. One tap.
 
-Commercial-grade air conditioning, brought into your smart home. The VRV Gateway connects your VRV/VRF system to — so every unit, every zone, responds to your preferences without requiring a separate app or remote.
+Commercial-grade air conditioning, brought into your smart home. The VRV Gateway connects your VRV/VRF system to your smart home — so every unit, every zone, responds to your preferences without requiring a separate app or remote.
 
 ---
 
 ## Technical Overview
 
-A dedicated gateway that integrates VRV/VRF HVAC systems into a Zigbee-based smart automation ecosystem. Connects to the VRV/VRF outdoor unit via LAN cable and communicates wirelessly with a Zigbee gateway.
+A dedicated gateway that integrates VRV/VRF HVAC systems into a Zigbee-based smart automation ecosystem. Connects to the VRF communication port (X, Y) of the VRV/VRF system and communicates wirelessly with a Zigbee gateway.
 
 Enables remote control, real-time monitoring, and automation of the entire VRV/VRF air conditioning system through the Zigbee automation platform — without modifying the HVAC hardware.
 
 Key Specifications
 - Device Type: VRV/VRF to Zigbee Integration Gateway
-- HVAC Connection: Wired LAN to outdoor unit
+- HVAC Connection: VRF communication port (X, Y)
 - Wireless: Zigbee 3.0 (to Zigbee gateway)
-- Installation: Indoor, wired to outdoor unit
+- Installation: Indoor, wired to the VRF communication port
 
 ⚠ Communication bridge only — does not switch electrical loads. VRV/VRF system compatibility must be confirmed before installation.
 

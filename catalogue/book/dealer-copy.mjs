@@ -167,12 +167,12 @@ export const CHOOSING = {
     { load: 'CV strip, fixed colour', icon: 'strip', products: ['Lume CV Dim'], rating: ['Lume CV Dim', 'Load'], note: '12 V or 24 V CV power supply.' },
     { load: 'CV strip, RGB and tunable white', icon: 'rgb', products: ['Lume CV RGB+'], rating: ['Lume CV RGB+', 'Load'], note: '12 V or 24 V CV power supply.' },
     { load: 'CC tunable white', icon: 'tunable', products: ['Lume CC-CCT'], rating: ['Lume CC-CCT', 'Load'], note: 'Constant-current loads only, matched to the output current.' },
-    { load: 'Ceiling fans', icon: 'fan', products: ['TAC F', 'TOQ 4T+2F', 'TOQ 8T+1F'], rating: ['TOQ 4T+2F', 'Fan channel'], note: 'TAC F rating and BLDC fans:', pending: 'bldc' },
+    { load: 'Ceiling fans', icon: 'fan', products: ['TAC F', 'TOQ 4T+2F', 'TOQ 8T+1F'], rating: ['TOQ 4T+2F', 'Fan channel'], note: 'TAC F is a non-smart regulator, 150 W maximum. BLDC fans:', pending: 'bldc' },
     { load: 'Geysers and pumps', icon: 'heater', products: ['TAC HL', 'Layer Relay 1 HL'], rating: ['Layer Relay 1 HL', 'Load'], note: 'Dedicated circuit, cable sizing and protection. Largest geyser and pump:', pending: 'geyser_max' },
     { load: 'AC curtain and blind motors', icon: 'curtain', products: ['TAC SH', 'Layer Shutter'], rating: ['Layer Shutter', 'Load'], note: 'AC motors only, not DC. Curtain weight and track:', pending: 'curtain_limits' },
     { load: 'Sockets', icon: 'plug', products: ['TAC S', 'TOQ 4T+1S'], rating: ['TOQ 4T+1S', 'Socket'], note: 'TAC S is switched by a TAC load channel or a Layer relay.' },
     { load: 'ACs and TVs', icon: 'tv', products: ['Reach IR', 'Reach IR+', 'Reach IR Pro'], rating: ['Reach IR', 'Infrared range'], note: 'IR needs line of sight to the AC or TV.' },
-    { load: 'Central VRV and VRF', icon: 'ac', products: ['Core VRV'], rating: null, note: 'X, Y port to the outdoor unit. Confirm compatibility first.' },
+    { load: 'Central VRV and VRF', icon: 'ac', products: ['Core VRV'], rating: null, note: 'Wired to the VRF communication port (X, Y). Confirm compatibility first.' },
   ],
 };
 
@@ -182,7 +182,7 @@ export const ELECTRICIAN = {
   lede: 'Most problems on site start at the wiring stage. These are cheap to get right before the walls close.',
   items: [
     { icon: 'bolt', title: 'Run a neutral to every switch box', body: 'Many switch boxes in India carry only the live wire. A neutral is cheap to run now and costly later. Smartify does not use no-neutral modules: they cause LED glow and flicker.', pendingLabel: 'Neutral per model', pending: 'neutral' },
-    { icon: 'box', title: 'Size and depth of the back box', body: 'TAC needs an 86 box at least 50 mm deep. TOQ is sized by module count, from 2M to 12M. Depths vary by box brand, so check each box. Every wall product is on the back-box page.' },
+    { icon: 'box', title: 'Size and depth of the back box', body: 'TAC takes an 86 mm, 2M or 2/3/4-gang GI box at least 50 mm deep; TAC 6+ needs 3 inches. TOQ is sized by module count, from 2M to 12M. Depths vary by box brand, so check each box. Every wall product is on the back-box page.' },
     { icon: 'shield', title: 'Metal back boxes', body: 'Metal back boxes are fine, unless the device is fully enclosed in metal.' },
     { icon: 'flash', title: 'LED switch-on surge', body: 'LED drivers draw a high surge at switch-on, so the LED rating matters more than the amp rating. Loads above 4 A go through a contactor or SSR.' },
     { icon: 'heater', title: 'A dedicated circuit for geysers', body: 'A geyser of about 3 kW draws about 16 A. Give it its own circuit, with cable sizing and protection for the load, and switch it with a heavy-load product.' },
@@ -218,7 +218,7 @@ export const SETUP = {
 
 export const RANGES = {
   core: { lede: 'Gateways for the Zigbee 3.0 mesh. Core LAN and Core Matter sit on the wired LAN; Core Matter adds Matter and Apple Home. Convergia is an on-premise appliance for KNX, AV and IP cameras. Core VRV and Core DALI bridge central AC and DALI lighting into the mesh.', photo: 'router-shelf' },
-  tac: { lede: 'Tactile Zigbee 3.0 switches on an 86 × 86 mm plate with 10.5 mm projection, for an 86 box at least 50 mm deep. Load switches carry relays; scene switches carry none and trigger scenes on the Core. Above the direct-load rating, switch through a contactor or SSR.', photo: 'oak' },
+  tac: { lede: 'Tactile switches on an 86 × 86 mm plate, for an 86 mm, 2M or 2/3/4-gang GI box; wired plates need a neutral. Smart ones use Zigbee 3.0; TAC F and TAC S are not smart. Load switches carry relays; scene switches carry none and trigger scenes on the Core. Above the direct-load rating, switch through a contactor or SSR.', photo: 'oak' },
   toq: { lede: 'Capacitive glass touch panels on Zigbee 3.0. A 10 A relay per channel with up to 4 A direct load recommended, fan channels of 120 W and sockets of 6 A. Sized by module count, from a 2M to a 12M box.', photo: 'toq-wall' },
   interface: { lede: 'Wall touchscreens and a scene controller. Interface 10 and Interface 4 run on Wi-Fi with a Zigbee gateway inside and switch no loads. Interface Scene is a battery Zigbee scene controller with no relay.', photo: 'dining' },
   layer: { lede: 'Zigbee 3.0 modules behind an existing switch, in the box or on a DIN rail: relays, phase-cut dimmers, a 0–10 V controller and a shutter module for AC curtain motors. Layer modules list Home Assistant as native.', photo: 'layer-switch-on' },

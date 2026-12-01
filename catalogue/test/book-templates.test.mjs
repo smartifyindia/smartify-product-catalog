@@ -205,7 +205,8 @@ test('unconfirmed figures print Confirming in drafts and are left out of final b
     const body = text(page(final, cls));
     assert.equal(body.includes('Confirming'), false, cls);
   }
-  for (const s of ['Box depth needed', 'Neutral wire', 'Output per channel', 'Max strip length']) assert.equal(text(final).includes(s), false, s);
+  assert.equal(text(page(final, 'layer-pick')).includes('Neutral wire'), false);
+  for (const s of ['Box depth needed', 'Output per channel', 'Max strip length']) assert.equal(text(final).includes(s), false, s);
   const book = await realBook();
   for (const f of ['layer_box_depth']) assert.ok(book.pending.some(p => p.field === f), `${f} blocks a final build`);
   const lume = book.families.find(f => f.id === 'lume').groups.flatMap(g => g.skus);
@@ -263,7 +264,7 @@ test('every enabled product has exactly one product page, and no product page ho
 
 // Independent of DIAGRAM_BY_TYPE: what each kind of device should be drawn as, read from its device_type words.
 const expectedDrawing = type => [
-  [/with Scene Control/, 'mixed'], [/Scene Control$|Scene Control Switch|\(Battery\)/, 'scene'], [/Rotary/, 'dial'], [/Fan Control Switch/, 'fan'],
+  [/with Scene Control/, 'mixed'], [/Scene Control$|Scene Control Switch|\(Battery\)/, 'scene'], [/Rotary/, 'dial'], [/Fan Regulator/, 'fan'],
   [/Touch Control Panel/, 'touch'], [/Shutter|Curtain/, 'curtain'], [/Socket$/, 'socket'], [/Phase-Cut/, 'dimmer'], [/0-10V/, 'analog'],
   [/Relay|Smart Switch/, 'relay'], [/LUX|Motion \+/, 'pir'], [/mmWave/, 'presence'], [/Contact/, 'contact'], [/Vibration/, 'vibration'],
   [/LED/, 'strip'], [/VRV/, 'vrv'], [/DALI/, 'dali'], [/Local Smart Automation/, 'convergia'], [/Gateway|Coordinator/, 'hub'], [/IR/, 'ir'],
@@ -306,7 +307,8 @@ test('unconfirmed product facts print Confirming in drafts and are left out of f
   const tac2 = book.products.get([...book.products.values()].find(x => x.name === 'TAC 2').sku);
   const page = list => list.find(x => x.includes(`data-product="${tac2.sku}"`));
   assert.match(text(page(draft)), /Load Confirming/);
-  assert.match(text(page(draft)), /Neutral wire: Confirming/);
+  const toq = [...book.products.values()].find(x => x.name === 'TOQ 4T');
+  assert.match(text(draft.find(x => x.includes(`data-product="${toq.sku}"`))), /Neutral wire: Confirming/);
   assert.equal(text(page(final)).includes('Confirming'), false);
   for (const x of final) assert.equal(text(x).includes('Confirming'), false);
 });
@@ -523,7 +525,8 @@ test('warranty wording comes from facts.json: proof line, summary, warranty page
 test('no competitor brand names anywhere in the rendered A and B books', async () => {
   const brands = ['Aqara', 'Tuya', 'Sonoff', 'Wipro', 'Havells', 'Legrand', 'Schneider', 'Philips Hue', 'Keus'];
   for (const variant of ['a', 'b']) for (const draft of [true, false]) {
-    const body = text(await fullBook(variant, draft)).toLowerCase();
+    // The owner asked for the gang box TAC 6+ needs side by side to be named (2026-12-01); no other mention is allowed.
+    const body = text(await fullBook(variant, draft)).replaceAll('Schneider gang box (MM1102/1103/1104)', '').toLowerCase();
     for (const b of brands) assert.equal(body.includes(b.toLowerCase()), false, `${b} in ${variant}`);
   }
 });

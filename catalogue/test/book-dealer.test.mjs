@@ -110,7 +110,8 @@ test('dealer copy and the rendered dealer book pass the copy rule', async () => 
   assert.ok(lines.length > 100);
   for (const line of lines) for (const re of BANNED) assert.equal(re.test(line), false, `${re} in copy: ${line}`);
   for (const draft of [true, false]) {
-    const body = text(await dealer({ draft }));
+    // The owner asked for the gang box TAC 6+ needs side by side to be named (2026-12-01); no other mention is allowed.
+    const body = text(await dealer({ draft })).replaceAll('Schneider gang box (MM1102/1103/1104)', '');
     for (const re of BANNED) assert.equal(re.test(body), false, `${re}: …${body.match(re) && body.slice(Math.max(0, body.search(re) - 60), body.search(re) + 60)}…`);
     for (const b of ['Aqara', 'Tuya', 'Sonoff', 'Wipro', 'Havells', 'Legrand', 'Schneider', 'Philips Hue', 'Keus', 'Intel', 'NUC']) assert.equal(body.includes(b), false, b);
   }
@@ -142,7 +143,7 @@ test('every wall-mounted product page has a Back box and a Dimensions row', asyn
   }
   const boxes = text(page(html, 'd-table d-boxes'));
   for (const p of wall) assert.ok(boxes.includes(p.name), p.name);
-  assert.match(boxes, /86 mm box, at least 50 mm deep/);
+  assert.match(boxes, /86 mm, 2M or 2\/3\/4-gang GI box, at least 50 mm deep/);
   assert.match(boxes, /12M modular box/);
 });
 
