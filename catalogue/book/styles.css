@@ -388,6 +388,7 @@ table.pick { width: 100%; border-collapse: collapse; margin-top: 22px; table-lay
 .pp-dg { margin-top: 6px; }
 .pp-dg svg { width: 100%; height: auto; max-height: 226px; }
 .pp-note { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+.product.dense .pp-dg svg { max-height: 194px; }
 .pp-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 12px; }
 .pp-lists h3 { font-size: 15px; }
 .pp-lists ul { list-style: none; margin-top: 4px; }

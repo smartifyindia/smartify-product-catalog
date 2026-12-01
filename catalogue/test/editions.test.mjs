@@ -104,11 +104,11 @@ test('the public books leave no holes where a pending fact was; drafts still sho
     assert.match(draft[name], /Confirming/);
   }
   const heads = (html, cls) => [...html.split('<section class="page').find(s => s.startsWith(` ${cls}`)).matchAll(/<th[^>]*>(.*?)<\/th>/g)].map(m => m[1].replace(/<[^>]+>/g, ''));
-  assert.equal(heads(pub.customer, 'specs-page').includes('Neutral'), false);
+  assert.ok(heads(pub.customer, 'specs-page').includes('Neutral')); // confirmed for wired TAC
   assert.ok(heads(draft.customer, 'specs-page').includes('Neutral'));
   assert.equal(heads(pub.customer, 'explain layer-pick').includes('Handles'), false);
   assert.ok(heads(draft.customer, 'explain layer-pick').includes('Handles'));
-  assert.equal(heads(pub.dealer, 'd-table d-boxes').includes('Neutral'), false);
+  assert.ok(heads(pub.dealer, 'd-table d-boxes').includes('Neutral'));
   const matrix = html => html.split('<section class="page').find(s => s.startsWith(' d-table d-protocols'));
   assert.doesNotMatch(matrix(pub.dealer), /<b>Lume<\/b>/);
   assert.match(matrix(draft.dealer), /<b>Lume<\/b>/);

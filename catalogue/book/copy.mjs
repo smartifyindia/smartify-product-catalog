@@ -151,7 +151,7 @@ export const TAC = {
   lede: 'Buttons you press, on an 86 × 86 mm plate. Each button runs a light, a fan, a curtain or a scene.',
   cols: [
     'Scene names are engraved on the buttons, so everyone at home can see what each button does.',
-    'TAC fits a standard 86 mm wall box, at least 50 mm deep. It works with Core, the app and your voice assistant.',
+    'TAC fits an 86 mm, 2M or 2/3/4-gang GI box, and wired plates need a neutral. Smart TAC switches work with Core, the app and voice; TAC F and TAC S are not smart.',
   ],
   finishTiles: [['tile-white', 'White', 'on pale stone'], ['tile-grey', 'Grey', 'on a white wall'], ['tile-gold', 'Gold', 'on light oak']],
   detail: 'The scene name is engraved on the button.',

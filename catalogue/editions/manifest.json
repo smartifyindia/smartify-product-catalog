@@ -1,29 +1,25 @@
 {
-  "version": "2026-11-30",
+  "version": "2026-12-01",
   "files": {
-    "web/assets/css/brochure-c1619a7f0f59.css": {
-      "sha256": "c1619a7f0f59cefa804b7867056bfeb3791f0c1c1493551bbbb7bf10ab55d353",
-      "bytes": 42659
+    "web/assets/css/brochure-f83fbc2ac3c3.css": {
+      "sha256": "f83fbc2ac3c3480fc8b597483e1bf3d02fe1131503ac27f669e0913042e6dd6c",
+      "bytes": 42708
     },
-    "web/assets/css/chrome-5f3068025873.css": {
-      "sha256": "5f30680258738d9c7c5c0e9879e425b6e0f50caa16e46abb6571005c361c23c0",
-      "bytes": 11199
+    "web/assets/css/chrome-8b7bcf41a8be.css": {
+      "sha256": "8b7bcf41a8be620d97cb95bfd991794be5c2038c7da784c9eb5fe9ef057fe211",
+      "bytes": 10453
     },
-    "web/assets/css/chrome-ad98ecd58b55.css": {
-      "sha256": "ad98ecd58b55f81cfdff1764a5b5bdff9ef15fb9fb3ca5be7981ef9156f8f9c0",
-      "bytes": 11458
+    "web/assets/css/chrome-e4dc46669281.css": {
+      "sha256": "e4dc46669281e9625774992f383446050330b1d25b0e05527a8b46401d3c31cc",
+      "bytes": 10712
     },
     "web/assets/css/mobile-96484de67895.css": {
       "sha256": "96484de678957f8b2c4333e6befb08d7075d394a99565ee5247f682e79fbfb98",
       "bytes": 37245
     },
-    "web/assets/css/technical-371a1293525a.css": {
-      "sha256": "371a1293525affd33e62c44358a6f66d81d334e7468620dc27cdd931823efe15",
-      "bytes": 76118
-    },
-    "web/assets/fonts/40a44c0ac0fc.woff2": {
-      "sha256": "40a44c0ac0fcb54e85122468c8b1507d2c49801770e85d91b08683518ccb68fe",
-      "bytes": 35348
+    "web/assets/css/technical-ee1026fa1bf3.css": {
+      "sha256": "ee1026fa1bf3eb9a6287eb9d4b67526987ccb0aa296a90b21b89f9107a29049e",
+      "bytes": 76186
     },
     "web/assets/fonts/a28eb6d3ccb5.woff2": {
       "sha256": "a28eb6d3ccb534ae0c94ca999371df024aab60b08c3c8a5720ee9e32fa0faaa2",
@@ -32,10 +28,6 @@
     "web/assets/fonts/c940764593d0.woff2": {
       "sha256": "c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4",
       "bytes": 48432
-    },
-    "web/assets/fonts/e71a3bea5993.woff2": {
-      "sha256": "e71a3bea5993009ab159b89d52d88ba515efd57e8d9324a94c681bfc72c9ac0f",
-      "bytes": 57300
     },
     "web/assets/img/0115ac4538c9.webp": {
       "sha256": "0115ac4538c92124f3d6b094881382913e99416f3818b4a7a17bcf3b4a3b1b1a",
@@ -1445,39 +1437,39 @@
       "sha256": "fa76e5402d7b00b3746fd770566b8edfb13f46240bfea0200df86274050860dd",
       "bytes": 38004
     },
-    "web/assets/og/technical-7ed74f6640e8.jpg": {
-      "sha256": "7ed74f6640e8347525dcec3759a1e2e00c90d4f822b52a5bcb93ad6c43324a6c",
-      "bytes": 59530
+    "web/assets/og/technical-285ad8d4cd1a.jpg": {
+      "sha256": "285ad8d4cd1abd3e6359af5247dae522dc9e2134dcecd7174809495e131854f0",
+      "bytes": 59532
     },
     "web/brochure.html": {
-      "sha256": "3313de82a3fde724619949480c646e8f4c5e3c40afcea8c832bb1d015b5a0597",
-      "bytes": 330719
+      "sha256": "191e80694677a266eb74794527c1b519c9016aafb9415627f3d52d1822615059",
+      "bytes": 332732
     },
     "web/technical.html": {
-      "sha256": "cd443edbbd135432de2122f916f191b26fe811166764ee9e95f110f91daed3a1",
-      "bytes": 445379
+      "sha256": "e6a0d89f6262001b8a9d07891575314293667cc78c34023ee4b3dee2428612df",
+      "bytes": 448246
     }
   },
   "pdfs": {
     "a": {
       "source": "pdf/Smartify-Catalogue-2026-27-A.pdf",
       "filename": "Smartify-Catalogue-2026-27-A.pdf",
-      "sha256": "f2e31640f8666e02ca9f16ef70c2eff156141ea64904c09f304c542857e598fc",
-      "bytes": 15290145,
+      "sha256": "f9fb979e81c4640faa5f2ce0e91e4ca196b2178eb780e23659fa3ff094d46470",
+      "bytes": 15294565,
       "pages": 87
     },
     "b": {
       "source": "pdf/Smartify-Catalogue-2026-27-B.pdf",
       "filename": "Smartify-Catalogue-2026-27-B.pdf",
-      "sha256": "15e38b9c62b5673f9e961b05b96d9087a5636dbe7b1094fd3374122602badf4e",
-      "bytes": 15282461,
+      "sha256": "283a100b390a5625166650dd9f0c76f359ef4437796343bbc9bb4a961032da0a",
+      "bytes": 15286883,
       "pages": 86
     },
     "dealer": {
       "source": "pdf/Smartify-Catalogue-2026-27-Dealer.pdf",
       "filename": "Smartify-Catalogue-2026-27-Dealer.pdf",
-      "sha256": "567ac889e7c7e80889d4d3e30d464ca661c3bf5a2378a9b7fb7573b8a11abf60",
-      "bytes": 13117886,
+      "sha256": "ae8c5ba876deacab4635b5fdc3a3bbaa58e49c7e9cfd53870ad4672b89f600a8",
+      "bytes": 13116062,
       "pages": 75
     }
   }

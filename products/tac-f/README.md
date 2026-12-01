@@ -2,30 +2,29 @@
 
 ![TAC F](../../images/TAC%20Fan%20Speed%20Controller.png)
 
-> Your fan. Fully in control.
+> Your fan speed, at the wall.
 
-**SKU:** `38688864221` · **Protocol:** Zigbee 3.0 · **Device Type:** Zigbee Fan Control Switch
+**SKU:** `38688864221` · **Protocol:**  · **Device Type:** Fan Regulator (Non-Smart)
 
 ---
 
 ## Description
 
-Your fan. Fully in control.
+Your fan speed, at the wall.
 
-Speed, on, off — from the wall or from anywhere. The TAC F gives your ceiling fan the same smart control as every other device in your home.
+The TAC F is a wall fan regulator in the TAC plate style. It is not smart: you set the speed at the plate.
 
 ---
 
 ## Technical Overview
 
-A Zigbee smart fan control panel for ceiling fans up to 150W. Provides on/off and speed control with a dedicated fan control interface.
+A non-smart wall fan regulator for ceiling fans up to 150W, in the TAC plate style.
 
-Integrates with the Zigbee automation ecosystem. Available in PP or anti-glare glass in black, white, or gold.
+It is operated at the plate only: no app, voice or hub. Available in PP or anti-glare glass in black, white, or gold.
 
 Key Specifications
 - Control: Fan on/off + speed
 - Fan Load: Up to 150W
-- Protocol: Zigbee 3.0
 - Materials: PP or AG glass
 - Colours: Black, White, Gold
 - Installation: Wall-mounted
@@ -39,16 +38,15 @@ Key Specifications
 | Specification | Value |
 |---|---|
 | Input Voltage | 110–240V AC 50/60Hz |
-| Communication Protocol | Zigbee |
 | Product Size | 86 × 86 × 10.5 mm |
 | Bottom Shell Depth | 28mm |
 | Installation | 86 mounting box (depth >50mm) |
 | Working Temperature | -10°C to +60°C |
 | Working Humidity | ≤95% RH (non-condensing) |
 
-**Compatibility:** Zigbee automation platforms
+**Compatibility:** —
 
-**Voice Assistants:** Amazon Alexa · Google Home · Siri / Apple HomeKit
+**Voice Assistants:** —
 
 ---
 
@@ -62,7 +60,7 @@ Key Specifications
 
 ## Dependencies
 
-Zigbee coordinator or hub
+None
 
 ## Limitations
 

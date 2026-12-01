@@ -232,7 +232,7 @@ function features(prod, rows) {
   if (dev && /\d/.test(dev.value)) out.push(['cpu', dev.value]);
   const box = get('Back box');
   const inst = get('Installation')?.value ?? '';
-  if (box && /86 mm/.test(box.value)) out.push(['box', '86 box']);
+  if (box && /86 mm/.test(box.value)) out.push(['box', '86 / 2M / GI box']);
   else if (box && /modular/.test(box.value)) out.push(['box', box.value.replace(' box', '')]);
   else if (/battery/i.test(get('Power')?.value ?? '') || get('Battery') || /wireless/i.test(inst)) out.push(['battery', 'Battery']);
   else if (/DIN/i.test(inst)) out.push(['din', /flush/i.test(inst) ? 'Box or DIN rail' : 'DIN rail']);
@@ -262,7 +262,7 @@ function needsList(prod, raw, o) {
     .map(s => (/^Zigbee coordinator or hub$/i.test(s) ? X.PRODUCT.core : data(s)));
   const items = deps.map(text => ({ text }));
   const neutral = visible([specOf(prod, 'Neutral')], o.draft)[0];
-  if (neutral) items.push({ text: `Neutral: ${neutral.value}`, pending: neutral.status === 'pending' });
+  if (neutral) items.push({ text: neutral.value === 'Needed' ? 'Neutral wire needed' : `Neutral: ${neutral.value}`, pending: neutral.status === 'pending' });
   return `<ul class="dneeds">${items.map(i => `<li${i.pending ? ' class="pending"' : ''}>${esc(i.text)}</li>`).join('')}</ul>`;
 }
 

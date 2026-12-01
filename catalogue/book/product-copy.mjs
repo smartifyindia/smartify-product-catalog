@@ -176,11 +176,11 @@ export const PRODUCTS = {
     need: ['Correctly sized cable and circuit protection', 'A qualified electrician', 'Core, the hub, for the app and schedules'],
   },
   'TAC F': {
-    does: 'Turns a ceiling fan on and off and sets its speed, from the wall, the app or your voice.',
-    how: 'The fan channel sets the speed, not only on and off. Use it with a ceiling fan within its rated load.',
+    does: 'A fan regulator: turns a ceiling fan on and off and sets its speed at the wall.',
+    how: 'It is not a smart switch. It has no app, voice or hub control. Use it with a ceiling fan of up to 150 W.',
     dg: { button: 'Fan', caption: 'Fan control on the plate', wire: 'Fan channel', fan: 'Ceiling fan', speed: 'Speed, from slow to fast' },
     goodFor: ['Bedrooms and living rooms with a ceiling fan', 'Next to a TAC 2 or TAC 3 for the lights'],
-    need: [HUB, SPARKY],
+    need: [SPARKY],
   },
   'TAC SH': {
     does: 'Opens, stops and closes motorised curtains and blinds from the wall, the app or a schedule.',
@@ -451,8 +451,8 @@ export const PRODUCTS = {
   },
   'Core VRV': {
     does: 'Connects a central VRV or VRF air-conditioning system to the hub, so its indoor units work from the app.',
-    how: 'It is wired to the system’s communication port and talks to the hub over Zigbee. It does not switch power.',
-    dg: { hubLabel: ['Core', 'the hub'], via: 'Zigbee', gateway: ['Core VRV', 'gateway'], port: 'Wired', outdoor: 'VRV or VRF system', indoor: 'Indoor units' },
+    how: 'It is wired to the system’s VRF communication port (X, Y) and talks to the hub over Zigbee. It does not switch power.',
+    dg: { hubLabel: ['Core', 'the hub'], via: 'Zigbee', gateway: ['Core VRV', 'gateway'], port: 'X, Y port', outdoor: 'VRV or VRF system', indoor: 'Indoor units' },
     goodFor: ['Homes with central air-conditioning'],
     need: ['A compatible VRV or VRF system, checked before installation', 'Core, the hub', 'Its external power adapter'],
   },
