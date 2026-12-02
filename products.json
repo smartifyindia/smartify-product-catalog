@@ -1766,6 +1766,56 @@
     "enabled": true
   },
   {
+    "sku": "611",
+    "name": "TOQ 6T+1F+1S",
+    "slug": "toq-6tplus1fplus1s",
+    "brand": "Smartify",
+    "category": [
+      "Smart Panels",
+      "Touch Switches"
+    ],
+    "device_type": "Zigbee Touch Control Panel with Fan Control and Socket",
+    "protocol": "Zigbee 3.0",
+    "technology": [
+      "Wireless"
+    ],
+    "assistants": [
+      "Amazon Alexa",
+      "Google Home",
+      "Siri / Apple HomeKit"
+    ],
+    "description": {
+      "consumer": "Lights, a fan and a socket on one wall panel.\n\nSix touch buttons for your lights and scenes, a fan control with speed keys, and a power socket for everyday use. The TOQ 6T+1F+1S replaces a mixed switchboard with a single glass panel.",
+      "technical": "A Zigbee wall panel combining 6 capacitive touch buttons, 1 dedicated fan channel and an integrated 6A utility socket in a single glass panel.\n\nEach button is independently configurable for toggle or momentary operation. The fan channel has its own on/off button and up/down speed keys. Dimming is not built into the panel: for dimmable lights, add a retrofit dimmer module behind the panel and control the level from the button or the app. Available in white or black glass with silver, gold, or black bezel.\n\nKey Specifications\n- Buttons: 6 capacitive touch\n- Fan Channels: 1 (up to 120W)\n- Socket: 1 integrated (6A)\n- Relay: 10A per button channel\n- Direct Load: Up to 4A per button channel\n- Protocol: Zigbee 3.0\n- Installation: Wall-mounted\n\n⚠ For loads above 4A on button channels, use an external SSR or contactor. Socket rated at 6A."
+    },
+    "specs": {
+      "summary": "",
+      "channels": "6 + 1 fan",
+      "max_switching_capacity": "10A per button channel",
+      "recommended_load": "Up to 4A per button channel; fan up to 120W",
+      "installation": "Wall-mounted",
+      "compatibility": "Zigbee automation platforms"
+    },
+    "pricing": {
+      "srp_inr": 21651,
+      "gst_rate": "18",
+      "hsn": "85369090"
+    },
+    "limitations": "For loads above 4A on button channels use external SSR or contactor. Socket rated 6A. Dimming needs a separate retrofit dimmer module.",
+    "dependencies": "Zigbee coordinator or hub",
+    "images": {
+      "hero": "../../images/TOQ Fan Light Control with Socket - Black Gold.png",
+      "all": [
+        "../../images/TOQ Fan Light Control with Socket - Black Gold.png"
+      ],
+      "hero_url": "../../images/TOQ%20Fan%20Light%20Control%20with%20Socket%20-%20Black%20Gold.png",
+      "all_urls": [
+        "../../images/TOQ%20Fan%20Light%20Control%20with%20Socket%20-%20Black%20Gold.png"
+      ]
+    },
+    "enabled": true
+  },
+  {
     "sku": "38687106141",
     "name": "TOQ 8T",
     "slug": "toq-8t",
