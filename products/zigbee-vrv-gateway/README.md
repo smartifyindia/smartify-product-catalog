@@ -44,7 +44,7 @@ Key Specifications
 
 **Compatibility:** Zigbee automation platforms
 
-**Voice Assistants:** —
+**Voice Assistants:** Amazon Alexa · Google Home · Siri / Apple HomeKit
 
 ---
 
