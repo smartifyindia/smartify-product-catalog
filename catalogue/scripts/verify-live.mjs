@@ -22,9 +22,16 @@ for (let attempt = 0; attempt < 30; attempt++) {
   await new Promise(resolve => setTimeout(resolve, 10000));
 }
 if (!ready) throw new Error(`Live revision did not become ready (last answer: ${last}). Inspect CI/Cloudflare; do not deploy manually.`);
-const landing = await get('/');
-if (!landing.ok || !landing.headers.get('Content-Type')?.includes('text/html')) throw new Error('Landing page not available');
-const html = await landing.text();
+// The bare domain is no longer a page: it sends everyone to the brochure (a temporary redirect).
+const landing = await get('/', { redirect: 'manual' });
+if (landing.status !== 302 || landing.headers.get('Location') !== `${origin}/brochure`) throw new Error(`Root does not redirect to /brochure (HTTP ${landing.status}, ${landing.headers.get('Location')})`);
+// The viewer still runs under every /p/<name> link, so one of those pages carries the viewer's PDF links.
+const { pages } = JSON.parse(await readFile(new URL('../dist/pages.json', import.meta.url)));
+const sample = pages.find(entry => entry.slug === 'convergia') || pages[0];
+const linked = await get(`/p/${sample.slug}`);
+const linkedHtml = await linked.text();
+if (!linked.ok || !linked.headers.get('Content-Type')?.includes('text/html')) throw new Error('Viewer page not available');
+const html = linkedHtml;
 const documents = Object.values(release.files).map(item => ({ item, page: html }));
 for (const extra of release.extras ?? []) {
   const r = await get(`/${extra.slug}`);
@@ -71,11 +78,7 @@ for (const { item, page } of documents) {
   console.log(`Verified live ${item.filename}: ${bytes} bytes`);
 }
 // A page link must be its own HTML page whose preview image is that page, since WhatsApp never runs the viewer.
-const { pages } = JSON.parse(await readFile(new URL('../dist/pages.json', import.meta.url)));
-const sample = pages.find(entry => entry.slug === 'convergia') || pages[0];
-const linked = await get(`/p/${sample.slug}`);
-const linkedHtml = await linked.text();
-if (!linked.ok || !linkedHtml.includes(`property="og:image" content="https://catalog.smartify.in/previews/${sample.slug}.jpg"`)) throw new Error(`Page link /p/${sample.slug} is missing its own preview tags`);
+if (!linkedHtml.includes(`property="og:image" content="https://catalog.smartify.in/previews/${sample.slug}.jpg"`)) throw new Error(`Page link /p/${sample.slug} is missing its own preview tags`);
 const preview = await get(`/previews/${sample.slug}.jpg`);
 if (!preview.ok || preview.headers.get('Content-Type') !== 'image/jpeg' || (await preview.arrayBuffer()).byteLength < 5000) throw new Error('Page preview image is not a JPEG');
 console.log(`Verified live page link /p/${sample.slug}`);

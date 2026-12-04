@@ -25,21 +25,26 @@ function rangeFor(value, size) {
   return { offset: start, length: end - start + 1 };
 }
 
+// The brochure is the front door: the bare domain, and any retired /p/<name> link, lead there. A 302, not a 301, so a browser
+// never keeps the redirect for good. The query string rides along (/?v=a still picks a brochure version).
+const toBrochure = url => new Response(null, { status: 302, headers: { ...SECURITY, Location: `${url.origin}/brochure${url.search}`, 'Cache-Control': 'no-cache' } });
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response('Method not allowed', { status: 405, headers: { ...SECURITY, Allow: 'GET, HEAD', 'Cache-Control': 'no-store' } });
     }
+    if (url.pathname === '/' || url.pathname === '/index.html') return toBrochure(url);
     if ((url.pathname.startsWith('/p/') || ['/dorset', '/onetouch'].includes(url.pathname.toLowerCase())) && url.pathname !== url.pathname.toLowerCase()) {
       url.pathname = url.pathname.toLowerCase();
       return new Response(null, { status: 301, headers: { ...SECURITY, Location: url.toString(), 'Cache-Control': 'no-cache' } });
     }
     if (!url.pathname.startsWith('/files/')) {
       const edition = EDITION_PAGE.exec(url.pathname)?.[1].toLowerCase();
-      let response = await env.ASSETS.fetch(edition ? new Request(new URL(`/${edition}`, url), request) : request);
-      // A mistyped or retired /p/<name> link still opens the catalogue instead of a dead page.
-      if (response.status === 404 && /^\/p\/[^/]+\/?$/.test(url.pathname)) response = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+      const response = await env.ASSETS.fetch(edition ? new Request(new URL(`/${edition}`, url), request) : request);
+      // A mistyped or retired /p/<name> link opens the brochure instead of a dead page.
+      if (response.status === 404 && /^\/p\/[^/]+\/?$/.test(url.pathname)) return toBrochure(url);
       const headers = new Headers(response.headers);
       for (const [key, value] of Object.entries(SECURITY)) headers.set(key, value);
       headers.set('Cache-Control', EDITION_FILE.test(url.pathname) && (response.status === 200 || response.status === 304) ? 'public, max-age=31536000, immutable' : 'no-cache');
