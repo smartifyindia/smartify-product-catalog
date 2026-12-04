@@ -1,8 +1,8 @@
 # Public PDF catalogue
 
-Permanent URL: https://catalog.smartify.in/ (only live after the first successful pipeline run).
+Permanent URL: https://catalog.smartify.in/brochure. The bare domain https://catalog.smartify.in/ redirects there (HTTP 302, query string kept), and so does a mistyped or retired `/p/<name>` link. The old 60-slide viewer still runs under every `/p/<name>` link and under `#page=N`.
 
-**Share the page link, not the PDF.** `https://catalog.smartify.in/` never changes and always opens the latest catalogue. PDF URLs include a content hash and change with every edition, so a PDF sent over WhatsApp can never be updated. The page's Share button shares only the page link. `/#page=12` opens a specific page.
+**Share the page link, not the PDF.** `https://catalog.smartify.in/brochure` never changes and always opens the latest catalogue. PDF URLs include a content hash and change with every edition, so a PDF sent over WhatsApp can never be updated. The page's Share button shares only the page link. `/#page=12` opens a specific page.
 
 The catalogue is a 60-slide, 16:9 landscape deck, so the page is a fixed full-screen viewer (no page scroll, so it never competes with the viewer's own gestures) that shows one page at a time at the largest size that fits. Swipe or use the arrows to turn pages; pinch, double-tap or +/- to zoom (pages re-render sharply at the new zoom); the page counter opens an overview grid of all pages. Keyboard: arrows, Space, Home/End, +/-/0. On phones, turning the phone sideways gives a larger page. The self-hosted PDF.js reader fetches PDF byte ranges on demand and keeps only the current page and its neighbours in memory, with canvases capped at 8 million pixels. The default download is the approved 13.3 MB mobile PDF; the 146.9 MB original is a separate option preserved byte-for-byte. There are no third-party script, font, or analytics requests. The page text layer is not rendered, so PDF text is not selectable in the viewer (the downloaded PDF keeps it). If the viewer cannot start, open and download links remain available. `og-catalogue.jpg` is a JPEG because WhatsApp link previews are unreliable with WebP.
 
@@ -19,7 +19,7 @@ The catalogue is a 60-slide, 16:9 landscape deck, so the page is a fixed full-sc
 
 ## Page links
 
-Every page except the cover has a short link, `https://catalog.smartify.in/p/<name>`, for example `/p/convergia`, `/p/tac-sh`, `/p/core-matter`. It opens the viewer on that page, and the Share button copies the link for the page on screen. Names are lower-case and in `catalogue/pages.json` (slug, page, title, one-line blurb); `+` becomes `-plus`, so TAC 6+ is `/p/tac-6-plus`. A mistyped or retired name opens the catalogue instead of an error, and `#page=N` links keep working.
+Every page except the cover has a short link, `https://catalog.smartify.in/p/<name>`, for example `/p/convergia`, `/p/tac-sh`, `/p/core-matter`. It opens the viewer on that page, and the Share button copies the link for the page on screen. Names are lower-case and in `catalogue/pages.json` (slug, page, title, one-line blurb); `+` becomes `-plus`, so TAC 6+ is `/p/tac-6-plus`. A mistyped or retired name opens the brochure instead of an error.
 
 WhatsApp and other link previews never run JavaScript, so the build writes one HTML file per link (`dist/p/<name>.html`) with that page's own title, description and a 1200x630 preview image of the page (`dist/previews/<name>.jpg`, rendered from the mobile PDF). Names are public and shared, so do not rename one. When the catalogue PDF is re-exported, pages can move: the build refuses to run until you check each page number in `pages.json` against the new PDF and update its `pdfSha256`.
 

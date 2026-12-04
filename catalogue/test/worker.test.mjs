@@ -74,13 +74,13 @@ test('write methods are not permitted', async () => {
   assert.equal(r.status, 405); assert.equal(r.headers.get('Allow'), 'GET, HEAD');
 });
 test('page responses revalidate and include security headers', async () => {
-  const r = await get('/');
+  const r = await get('/p/convergia');
   assert.equal(r.status, 200); assert.equal(r.headers.get('Cache-Control'), 'no-cache');
   assert.equal(r.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.match(r.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
 });
 test('reader can load same-origin modules and its PDF worker without allowing remote scripts', async () => {
-  const policy = (await get('/')).headers.get('Content-Security-Policy');
+  const policy = (await get('/p/convergia')).headers.get('Content-Security-Policy');
   const directives = Object.fromEntries(policy.split(';').map(part => part.trim().split(/\s+/)).map(([key, ...values]) => [key, values]));
   assert.ok(directives['script-src'].includes("'self'"));
   assert.ok(directives['worker-src'].includes("'self'"));
@@ -94,10 +94,23 @@ test('serves a product link as its own page with the security headers', async ()
   assert.equal(await r.text(), '<html>Convergia</html>');
   assert.match(r.headers.get('Content-Security-Policy'), /default-src 'self'/);
 });
-test('a retired or mistyped product link opens the catalogue instead of a 404', async () => {
-  const r = await get('/p/missing');
-  assert.equal(r.status, 200);
-  assert.equal(await r.text(), '<html>Catalogue</html>');
+test('a retired or mistyped product link opens the brochure instead of a 404', async () => {
+  const r = await get('/p/missing', { redirect: 'manual' });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('Location'), 'https://catalog.smartify.in/brochure');
+});
+test('the bare domain sends everyone to the brochure, temporarily, keeping the query string', async () => {
+  for (const [path, location] of [['/', 'https://catalog.smartify.in/brochure'], ['/?v=a', 'https://catalog.smartify.in/brochure?v=a'], ['/index.html', 'https://catalog.smartify.in/brochure']]) {
+    const r = await get(path, { redirect: 'manual' });
+    assert.equal(r.status, 302, path);
+    assert.equal(r.headers.get('Location'), location, path);
+    assert.equal(r.headers.get('Cache-Control'), 'no-cache');
+    assert.equal(r.headers.get('X-Content-Type-Options'), 'nosniff');
+  }
+  const head = await get('/', { method: 'HEAD', redirect: 'manual' });
+  assert.equal(head.status, 302);
+  assert.equal(head.headers.get('Location'), 'https://catalog.smartify.in/brochure');
+  assert.equal(await get('/', { method: 'DELETE', redirect: 'manual' }).then(r => r.status), 405);
 });
 test('product links are lower-case, so a capitalised link redirects', async () => {
   const r = await get('/p/Convergia', { redirect: 'manual' });
@@ -129,7 +142,7 @@ test('/brochure and /technical serve their page with or without a trailing slash
 });
 test('edition files named by content are cached for good; everything else still revalidates', async () => {
   assert.match((await get('/editions/img/0123456789ab.webp')).headers.get('Cache-Control'), /immutable/);
-  for (const path of ['/', '/p/convergia', '/release.json']) assert.equal((await get(path)).headers.get('Cache-Control'), 'no-cache');
+  for (const path of ['/p/convergia', '/release.json']) assert.equal((await get(path)).headers.get('Cache-Control'), 'no-cache');
 });
 test('only the three edition PDF names are served, under content-addressed paths', async () => {
   const bucket = await mf.getR2Bucket('CATALOGUE');
