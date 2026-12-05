@@ -134,6 +134,15 @@ Give every IR or RF remote control — your AC, TV, set-top box, curtain motor �
 | — | [Reach IR](products/ir-blaster-wifi/README.md) | Universal IR remote — every appliance, one app |
 | — | [Reach IR+](products/irplusrf-blaster-wifi/README.md) | IR and 433MHz RF — controls AC, curtains, fans, and more |
 
+### Curtain Remotes
+
+Handheld RF 433 MHz remotes for motorised curtains. Pick a channel, then open, close or stop.
+
+| | Product | Channels |
+|---|---|---|
+| <img src="images/AOK%20Curtain%20Remote%20-%202%20Channel.png" width="70" /> | [AOK Curtain Remote (2 Channel)](products/aok-curtain-remote-2ch/README.md) | 2 |
+| <img src="images/AOK%20Curtain%20Remote%20-%206%20Channel.png" width="70" /> | [AOK Curtain Remote (6 Channel)](products/aok-curtain-remote-6ch/README.md) | 6 |
+
 ---
 
 ### LED Controllers

@@ -454,6 +454,92 @@
     "enabled": true
   },
   {
+    "sku": "38700000062",
+    "name": "AOK Curtain Remote (2 Channel)",
+    "slug": "aok-curtain-remote-2ch",
+    "brand": "Smartify",
+    "category": [
+      "Curtain & Shutter Control"
+    ],
+    "device_type": "RF Curtain Remote",
+    "protocol": "RF 433 MHz",
+    "technology": [
+      "Wireless"
+    ],
+    "assistants": [],
+    "description": {
+      "consumer": "Control your curtains from the sofa.\n\nA slim handheld remote for motorised curtains. Pick a curtain on the 2-channel selector, then open, close or stop it with a single press.",
+      "technical": "A 2-channel RF 433 MHz handheld remote for motorised curtains. Each channel pairs with a separate curtain motor, so one remote runs up to 2 curtains or curtain groups.\n\nKey Specifications\n- Channels: 2\n- Controls: Open / Stop / Close, channel selector\n- Protocol: RF 433 MHz\n- Sold per: unit\n\n⚠ Pairs with RF 433 MHz curtain motors. Confirm the motor has an RF 433 receiver before pairing."
+    },
+    "specs": {
+      "summary": "Communication Protocol: RF 433 MHz | Channels: 2 | Sold per: unit",
+      "channels": "2 curtain channels",
+      "installation": "Handheld (no installation)",
+      "compatibility": "RF 433 MHz curtain motors"
+    },
+    "pricing": {
+      "srp_inr": 5530,
+      "gst_rate": "18",
+      "hsn": "8526"
+    },
+    "limitations": "Pairs with RF 433 MHz curtain motors. Confirm the motor has an RF 433 receiver before pairing.",
+    "dependencies": "An RF 433 MHz curtain motor",
+    "images": {
+      "hero": "../../images/AOK Curtain Remote - 2 Channel.png",
+      "all": [
+        "../../images/AOK Curtain Remote - 2 Channel.png"
+      ],
+      "hero_url": "../../images/AOK%20Curtain%20Remote%20-%202%20Channel.png",
+      "all_urls": [
+        "../../images/AOK%20Curtain%20Remote%20-%202%20Channel.png"
+      ]
+    },
+    "enabled": true
+  },
+  {
+    "sku": "38700000063",
+    "name": "AOK Curtain Remote (6 Channel)",
+    "slug": "aok-curtain-remote-6ch",
+    "brand": "Smartify",
+    "category": [
+      "Curtain & Shutter Control"
+    ],
+    "device_type": "RF Curtain Remote",
+    "protocol": "RF 433 MHz",
+    "technology": [
+      "Wireless"
+    ],
+    "assistants": [],
+    "description": {
+      "consumer": "Control your curtains from the sofa.\n\nA slim handheld remote for motorised curtains. Pick a curtain on the 6-channel selector, then open, close or stop it with a single press.",
+      "technical": "A 6-channel RF 433 MHz handheld remote for motorised curtains. Each channel pairs with a separate curtain motor, so one remote runs up to 6 curtains or curtain groups.\n\nKey Specifications\n- Channels: 6\n- Controls: Open / Stop / Close, channel selector\n- Protocol: RF 433 MHz\n- Sold per: unit\n\n⚠ Pairs with RF 433 MHz curtain motors. Confirm the motor has an RF 433 receiver before pairing."
+    },
+    "specs": {
+      "summary": "Communication Protocol: RF 433 MHz | Channels: 6 | Sold per: unit",
+      "channels": "6 curtain channels",
+      "installation": "Handheld (no installation)",
+      "compatibility": "RF 433 MHz curtain motors"
+    },
+    "pricing": {
+      "srp_inr": 5530,
+      "gst_rate": "18",
+      "hsn": "8526"
+    },
+    "limitations": "Pairs with RF 433 MHz curtain motors. Confirm the motor has an RF 433 receiver before pairing.",
+    "dependencies": "An RF 433 MHz curtain motor",
+    "images": {
+      "hero": "../../images/AOK Curtain Remote - 6 Channel.png",
+      "all": [
+        "../../images/AOK Curtain Remote - 6 Channel.png"
+      ],
+      "hero_url": "../../images/AOK%20Curtain%20Remote%20-%206%20Channel.png",
+      "all_urls": [
+        "../../images/AOK%20Curtain%20Remote%20-%206%20Channel.png"
+      ]
+    },
+    "enabled": true
+  },
+  {
     "sku": "38616756936",
     "name": "Convergia",
     "slug": "convergia",
