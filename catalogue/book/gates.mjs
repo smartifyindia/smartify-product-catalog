@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { inBook } from './data.mjs';
 
 const ALLOWED_HOSTS = [
   'smartify.in', 'catalog.smartify.in', 'business.smartify.in', 'wa.me',
@@ -18,7 +19,7 @@ export function assertFinal(book, { finishes = {} } = {}) {
 
 // Every product name in families.json must match an enabled product.
 export function assertFamiliesResolve(families, products) {
-  const enabled = new Set(products.filter(p => p.enabled !== false).map(p => p.name));
+  const enabled = new Set(products.filter(inBook).map(p => p.name));
   const missing = [];
   for (const f of families) {
     for (const name of [f.hero, ...f.groups.flatMap(g => g.products)]) {

@@ -31,7 +31,7 @@ const SUMMARY_SPECS = [
   [/^Humidity Measurement Range$/, 'humidity_sense', 'Reads humidity'],
   [/^Dimensions \(Magnet\)$/, 'magnet', 'Magnet'],
 ];
-const LABELS = { operating_temp: 'Operating temperature', box: 'Wall box', box_module: 'Box modules', side_by_side: 'Side by side', lan_devices: 'Devices', socket_count: 'Sockets', smart_or_plain: 'Smart or plain', fan: 'Fan channel', socket: 'Socket' };
+const LABELS = { operating_temp: 'Operating temperature', box: 'Wall box', box_module: 'Box modules', side_by_side: 'Side by side', lan_devices: 'Devices', socket_count: 'Sockets', smart_or_plain: 'Smart or plain', fan: 'Fan channel', socket: 'Socket', cut_out: 'Furniture cut-out', behind_wall: 'Behind the wall', projection: 'Stands out' };
 const labelFor = field => LABELS[field] ?? field.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 
 function splitHeadline(product) {
@@ -80,8 +80,13 @@ function specRows(product, facts) {
   return rows.map(r => r.row);
 }
 
+// Enabled in products.json but deliberately not in the books: no photo yet, and RF compatibility with our Zigbee motor
+// is unconfirmed (owner decision pending). Remove a name here when its product page is ready.
+export const BOOK_EXCLUDED = new Set(['AOK Curtain Remote (2 Channel)', 'AOK Curtain Remote (6 Channel)']);
+export const inBook = p => p.enabled !== false && !BOOK_EXCLUDED.has(p.name);
+
 export function loadBook({ products, families, finishes = {}, facts = [] }) {
-  const enabled = products.filter(p => p.enabled !== false);
+  const enabled = products.filter(inBook);
   const byName = new Map(enabled.map(p => [p.name, p]));
   const familyOf = new Map();
   const outFamilies = families.map(f => {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { loadBook, readJson } from '../book/data.mjs';
+import { loadBook, readJson, inBook } from '../book/data.mjs';
 import { loadRooms } from '../book/compose.mjs';
 import { dealerHtml, dealerPending } from '../book/dealer.mjs';
 import { scanForbidden } from '../book/gates.mjs';
@@ -29,7 +29,7 @@ test('every enabled product has exactly one dealer product page, and each produc
   const prods = sections(html).filter(x => x.startsWith(' d-prod '));
   const skus = prods.map(x => [...x.matchAll(/data-product="([^"]+)"/g)].map(m => m[1]));
   for (const s of skus) assert.equal(s.length, 1);
-  const enabled = (await json('products.json')).filter(p => p.enabled !== false).map(p => p.sku).sort();
+  const enabled = (await json('products.json')).filter(inBook).map(p => p.sku).sort();
   assert.deepEqual(skus.flat().sort(), enabled);
 });
 
@@ -61,7 +61,8 @@ test('no numeric inventory codes and no supplier name, URL or host in the dealer
   const products = await json('products.json');
   for (const p of products) assert.equal(body.includes(p.sku), false, p.sku);
   const ims = Object.values(await json('catalogue/book/ims-codes.json'));
-  for (const code of ims) assert.equal(new RegExp(`(?<![\\d.,×x-])${code}(?![\\d.])`).test(body), false, `inventory code ${code}`);
+  // A measurement such as the "103 × 56 mm" cut-out is not stock code 103.
+  for (const code of ims) assert.equal(new RegExp(`(?<![\\d.,×x-])${code}(?![\\d.]| × \\d+ mm)`).test(body), false, `inventory code ${code}`);
   assert.equal(/smartify-business|inventory|ims\./i.test(body), false);
   const { writeFile, mkdtemp } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');

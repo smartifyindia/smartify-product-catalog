@@ -65,7 +65,7 @@ const HIDDEN = new Set(['layer', 'lume', 'core']);
 const thumbSrc = prod => (prod.thumb ?? prod.photo ? fileUrl(prod.thumb ?? prod.photo) : null);
 // Spec rows in print order; anything else the product has follows.
 const SPEC_ORDER = ['Channels', 'Load', 'Direct load', 'Fan channel', 'Socket', 'Sockets', 'Smart or plain', 'Range', 'Angle', 'Infrared range', 'RF', 'Display', 'Output',
-  'DALI devices', 'Devices', 'Power', 'Battery', 'Network', 'Size', 'Magnet', 'Plate', 'Wall box', 'Box modules', 'Installation', 'Neutral', 'Operating temperature'];
+  'DALI devices', 'Devices', 'Power', 'Battery', 'Network', 'Size', 'Furniture cut-out', 'Behind the wall', 'Stands out', 'Magnet', 'Plate', 'Wall box', 'Box modules', 'Installation', 'Neutral', 'Operating temperature'];
 const SPEC_MAX = 9;
 // Already said under "You need".
 const IN_NEEDS = new Set(['Wall box', 'Box modules', 'Neutral', 'Side by side']);

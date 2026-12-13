@@ -461,7 +461,10 @@ export function specStrips(products, o = {}) {
     const body = chunk.map((x, j) => {
       const rows = visible(x.specs, o.draft);
       const cells = columns.map(({ labels }) => {
-        const r = labels.map(l => rows.find(y => y.label === l)).find(Boolean);
+        let r = labels.map(l => rows.find(y => y.label === l)).find(Boolean);
+        // TOQ has both a panel size and a module count: the table shows the box first, then the glass.
+        const box = r?.label === 'Size' && rows.find(y => y.label === 'Box modules');
+        if (box) r = { ...r, value: `${box.value} box, ${r.value}` };
         return `<td${r?.status === 'pending' ? ' class="pending"' : ''}>${esc(r?.value ?? '')}</td>`;
       });
       const first = j === 0 || chunk[j - 1].family !== x.family;

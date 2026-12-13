@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { inBook } from './data.mjs';
 
 const run = promisify(execFile);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -117,7 +118,7 @@ export async function fetchAll({ env = process.env, cacheDir = CACHE_DIR } = {})
 
   const counts = { ims: 0, fallback: 0, missing: 0 };
   const missing = [];
-  for (const p of products.filter(p => p.enabled !== false)) {
+  for (const p of products.filter(inBook)) {
     const { source } = await resolvePhoto(p.sku, { cacheDir, products });
     counts[source]++;
     if (source === 'missing') missing.push(`${p.sku} ${p.name}`);
