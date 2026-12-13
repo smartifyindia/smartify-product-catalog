@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadBook, readJson } from '../book/data.mjs';
+import { loadBook, readJson, inBook } from '../book/data.mjs';
 
 const mk = (sku, name, extra = {}) => ({
   sku, name, slug: name.toLowerCase().replace(/\W+/g, '-'), enabled: true,
@@ -70,7 +70,7 @@ test('every enabled product belongs to exactly one group', async () => {
   const [products, fam, fin, facts] = await Promise.all(['../../products.json', '../book/families.json', '../book/finishes.json', '../book/facts.json']
     .map(p => readJson(new URL(p, import.meta.url))));
   const book = loadBook({ products, families: fam, finishes: fin, facts });
-  const enabled = products.filter(p => p.enabled !== false).map(p => p.sku);
+  const enabled = products.filter(inBook).map(p => p.sku);
   const seen = book.families.flatMap(f => f.groups.flatMap(g => g.skus));
   assert.equal(new Set(seen).size, seen.length, 'a sku is in two groups');
   assert.deepEqual([...seen].sort(), [...enabled].sort());

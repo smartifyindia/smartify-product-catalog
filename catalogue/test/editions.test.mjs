@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import sharp from 'sharp';
 import { copyEditions, verifyEditions, publishedPath } from '../scripts/editions.mjs';
-import { loadBook, readJson } from '../book/data.mjs';
+import { loadBook, readJson, inBook } from '../book/data.mjs';
 import { loadRooms } from '../book/compose.mjs';
 import { bookHtml } from '../book/templates.mjs';
 import { dealerHtml } from '../book/dealer.mjs';
@@ -22,7 +22,7 @@ const manifest = JSON.parse(readFileSync(join(DIR, 'manifest.json')));
 const page = name => readFileSync(join(DIR, 'web', `${name}.html`), 'utf8');
 const text = html => html.replace(/<(style|script|head)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
 const OPEN = /Confirming|Being confirmed/i;
-const enabled = async () => (await json('products.json')).filter(p => p.enabled !== false);
+const enabled = async () => (await json('products.json')).filter(inBook);
 const sections = html => html.split(/(?=<section )/).slice(1).map(s => s.slice(0, s.indexOf('</section>')));
 
 async function pdfText(key) {
@@ -124,7 +124,8 @@ test('/technical: no price of any kind, no inventory code, and the portal addres
     for (const p of await enabled()) assert.equal(body.includes(p.sku), false, p.sku);
     assert.equal(/smartify-business|inventory|ims\./i.test(body), false);
   }
-  for (const code of Object.values(await json('catalogue/book/ims-codes.json'))) assert.equal(new RegExp(`(?<![\\d.,×x-])${code}(?![\\d.])`).test(text(html)), false, `inventory code ${code}`);
+  // A measurement such as the "103 × 56 mm" cut-out is not stock code 103.
+  for (const code of Object.values(await json('catalogue/book/ims-codes.json'))) assert.equal(new RegExp(`(?<![\\d.,×x-])${code}(?![\\d.]| × \\d+ mm)`).test(text(html)), false, `inventory code ${code}`);
   assert.equal((text(html).match(/business\.smartify\.in/g) ?? []).length, 1);
   assert.match(html, /href="https:\/\/business\.smartify\.in\/sign-up\/">Sign up<\/a>/);
   assert.match(html, /Ref%3A%20CAT-D/);

@@ -182,7 +182,7 @@ export const ELECTRICIAN = {
   lede: 'Most problems on site start at the wiring stage. These are cheap to get right before the walls close.',
   items: [
     { icon: 'bolt', title: 'Run a neutral to every switch box', body: 'Many switch boxes in India carry only the live wire. A neutral is cheap to run now and costly later. Smartify does not use no-neutral modules: they cause LED glow and flicker.', pendingLabel: 'Neutral per model', pending: 'neutral' },
-    { icon: 'box', title: 'Size and depth of the back box', body: 'TAC takes an 86 mm, 2M or 2/3/4-gang GI box at least 50 mm deep; TAC 6+ needs 3 inches. TOQ is sized by module count, from 2M to 12M. Depths vary by box brand, so check each box. Every wall product is on the back-box page.' },
+    { icon: 'box', title: 'Size and depth of the back box', body: 'TAC takes an 86 mm, 2M or 2/3/4-gang GI box at least 50 mm deep; TAC 6+ needs 3 inches. TOQ is sized by module count, from 2M to 12M; it goes 37.1 mm behind the wall, so a standard GI box depth works. Every wall product is on the back-box page.' },
     { icon: 'shield', title: 'Metal back boxes', body: 'Metal back boxes are fine, unless the device is fully enclosed in metal.' },
     { icon: 'flash', title: 'LED switch-on surge', body: 'LED drivers draw a high surge at switch-on, so the LED rating matters more than the amp rating. Loads above 4 A go through a contactor or SSR.' },
     { icon: 'heater', title: 'A dedicated circuit for geysers', body: 'A geyser of about 3 kW draws about 16 A. Give it its own circuit, with cable sizing and protection for the load, and switch it with a heavy-load product.' },
@@ -195,7 +195,7 @@ export const ELECTRICIAN = {
 export const BOXES = {
   label: 'Back boxes and dimensions',
   title: 'Back boxes and dimensions',
-  lede: 'Every wall product, for site surveys. Sizes are width × height × depth from the product data.',
+  lede: 'Every wall product, for site surveys. Sizes come from the product data; TOQ shows the glass, width × height, and the furniture cut-out.',
   head: ['Product', 'Back box', 'Dimensions', 'Neutral'],
   families: ['tac', 'toq', 'interface', 'layer'],
   key: 'Back boxes, schematic: the TAC 86 box and the TOQ module sizes.',

@@ -134,7 +134,7 @@ const sentenceCase = label => label.split(' ').map((w, i) => (i === 0 || ACRONYM
 const RENAME = { Size: 'Dimensions', 'Wall box': 'Back box', 'Box modules': 'Back box' };
 const ORDER = ['Protocol', 'Network', 'Buttons', 'Channels', 'Load', 'Direct load', 'Fan channel', 'Socket', 'Sockets', 'USB', 'Smart or plain', 'Output',
   'Devices', 'DALI types', 'Range', 'Angle', 'Light sensing', 'Infrared range', 'RF', 'Radar', 'Display', 'Reads temperature', 'Reads humidity',
-  'Power', 'Battery', 'Back box', 'Dimensions', 'With base', 'Plate', 'Shell depth', 'Magnet', 'Installation', 'Neutral', 'Operating temperature', 'Humidity'];
+  'Power', 'Battery', 'Back box', 'Dimensions', 'Furniture cut-out', 'Behind the wall', 'Stands out', 'With base', 'Plate', 'Shell depth', 'Magnet', 'Installation', 'Neutral', 'Operating temperature', 'Humidity'];
 const LAST = ['Range per hop', 'Compatible with', 'VRV/VRF brands'];
 
 function dataPairs(raw) {
@@ -504,7 +504,8 @@ export function boxesPage(book, o) {
     rows: famProducts(book, id).map(x => {
       const r = fullSpecs(x, o.raw.get(x.sku), book, o);
       const get = l => visible([r.find(y => y.label === l)], o.draft)[0];
-      return { x, box: get(X.PRODUCT.backBox), dims: get('Dimensions'), neutral: get('Neutral') };
+      const dims = get('Dimensions'), cut = get('Furniture cut-out');
+      return { x, box: get(X.PRODUCT.backBox), dims: dims && cut ? { ...dims, value: `${dims.value}, cut-out ${cut.value}` } : dims, neutral: get('Neutral') };
     }),
   }));
   // Outside drafts: no Neutral column while no product has one confirmed.

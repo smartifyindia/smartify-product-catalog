@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-01",
+  "version": "2026-12-13",
   "files": {
     "web/assets/css/brochure-f83fbc2ac3c3.css": {
       "sha256": "f83fbc2ac3c3480fc8b597483e1bf3d02fe1131503ac27f669e0913042e6dd6c",
@@ -1437,39 +1437,39 @@
       "sha256": "fa76e5402d7b00b3746fd770566b8edfb13f46240bfea0200df86274050860dd",
       "bytes": 38004
     },
-    "web/assets/og/technical-285ad8d4cd1a.jpg": {
-      "sha256": "285ad8d4cd1abd3e6359af5247dae522dc9e2134dcecd7174809495e131854f0",
-      "bytes": 59532
+    "web/assets/og/technical-9150f6637769.jpg": {
+      "sha256": "9150f6637769d7205d862dad5f9f32aa89eec3cbd13c0a5a0ae4a77863e144c9",
+      "bytes": 59564
     },
     "web/brochure.html": {
-      "sha256": "191e80694677a266eb74794527c1b519c9016aafb9415627f3d52d1822615059",
-      "bytes": 332732
+      "sha256": "6367086d16ef45a0952d44c2da6088cb2e88dbfb081e6d9dd316276f024158f0",
+      "bytes": 334788
     },
     "web/technical.html": {
-      "sha256": "e6a0d89f6262001b8a9d07891575314293667cc78c34023ee4b3dee2428612df",
-      "bytes": 448246
+      "sha256": "1d12f487716996e63076c6e2e1fc0116cee5bdcd3754b64df565e47e42f10ffc",
+      "bytes": 450986
     }
   },
   "pdfs": {
     "a": {
       "source": "pdf/Smartify-Catalogue-2026-27-A.pdf",
       "filename": "Smartify-Catalogue-2026-27-A.pdf",
-      "sha256": "f9fb979e81c4640faa5f2ce0e91e4ca196b2178eb780e23659fa3ff094d46470",
-      "bytes": 15294565,
+      "sha256": "4f4924a6a1ece6bb7fdac3af8b0f55210f8b7d87c6a631b3e44a52a78eaa328e",
+      "bytes": 15298099,
       "pages": 87
     },
     "b": {
       "source": "pdf/Smartify-Catalogue-2026-27-B.pdf",
       "filename": "Smartify-Catalogue-2026-27-B.pdf",
-      "sha256": "283a100b390a5625166650dd9f0c76f359ef4437796343bbc9bb4a961032da0a",
-      "bytes": 15286883,
+      "sha256": "a85ed61dc5a411d8519077c898f55c6c32fba3a5fc741be2daead221c32a0d48",
+      "bytes": 15290316,
       "pages": 86
     },
     "dealer": {
       "source": "pdf/Smartify-Catalogue-2026-27-Dealer.pdf",
       "filename": "Smartify-Catalogue-2026-27-Dealer.pdf",
-      "sha256": "ae8c5ba876deacab4635b5fdc3a3bbaa58e49c7e9cfd53870ad4672b89f600a8",
-      "bytes": 13116062,
+      "sha256": "84217e6ee0b9fcc934d908716999f361375f8bef6513a3b78ad7c17504839705",
+      "bytes": 13120560,
       "pages": 75
     }
   }
