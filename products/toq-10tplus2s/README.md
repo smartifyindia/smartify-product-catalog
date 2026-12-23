@@ -1,6 +1,6 @@
 # TOQ 10T+3S
 
-![TOQ 10T+3S](../../images/TOQ%2010%20Button%20Panel%20-%20Black.png)
+![TOQ 10T+3S](../../images/TOQ%2010T%20plus%203S%20-%20Black%20Gold.png)
 
 > Ten circuits, three sockets. Total control.
 

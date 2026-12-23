@@ -1,6 +1,6 @@
 # TOQ 4T+2F+1S
 
-![TOQ 4T+2F+1S](../../images/TOQ%20Fan%20Light%20Control%20with%20Socket%20-%20Black%20Gold.png)
+![TOQ 4T+2F+1S](../../images/TOQ%204T%20plus%202F%20plus%201S%20-%20Black%20Gold.png)
 
 > Everything a room needs. One panel.
 

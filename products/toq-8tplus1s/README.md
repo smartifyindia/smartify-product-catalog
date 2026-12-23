@@ -1,6 +1,6 @@
 # TOQ 8T+1S
 
-![TOQ 8T+1S](../../images/TOQ%20Fan%20Control%20with%20Socket%20-%20White.png)
+![TOQ 8T+1S](../../images/TOQ%208T%20plus%201S%20-%20Black%20Gold.png)
 
 > Eight circuits, a power outlet. Nothing missing.
 

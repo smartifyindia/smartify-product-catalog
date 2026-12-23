@@ -99,14 +99,14 @@ IMAGE_MAP = {
 
     # TOQ Series
     "TOQ 4T":       ["TOQ 4T - Black Gold", "TOQ Overview"],
-    "TOQ 4T+1S":    ["TOQ Fan Control with Socket - White"],
+    "TOQ 4T+1S":    ["TOQ 4T plus 1S - Black Gold"],
     "TOQ 8T":       ["TOQ 8T - Black Gold"],
     "TOQ 10T":      ["TOQ 10 Button Panel - Black", "TOQ Overview"],
-    "TOQ 8T+1F":    ["TOQ Dual Fan Control with Socket - Black Gold"],
-    "TOQ 4T+2F":    ["TOQ Fan Light Control with Socket - Black Gold"],
-    "TOQ 8T+1S":    ["TOQ Fan Control with Socket - White"],
-    "TOQ 4T+2F+1S": ["TOQ Fan Light Control with Socket - Black Gold"],
-    "TOQ 10T+3S":   ["TOQ 10 Button Panel - Black"],
+    "TOQ 8T+1F":    ["TOQ 8T plus 1F - Black Gold"],
+    "TOQ 4T+2F":    ["TOQ 4T plus 2F - Black Gold"],
+    "TOQ 8T+1S":    ["TOQ 8T plus 1S - Black Gold"],
+    "TOQ 4T+2F+1S": ["TOQ 4T plus 2F plus 1S - Black Gold"],
+    "TOQ 10T+3S":   ["TOQ 10T plus 3S - Black Gold"],
 
     # TAC Series
     "TAC 1":  ["TAC 1 Gang - White", "TAC 1 Gang - Grey", "TAC 1 Gang - Gold", "TAC Overview - White", "TAC Overview - Grey", "TAC Overview - Gold", "TAC D1 Series Overview"],
