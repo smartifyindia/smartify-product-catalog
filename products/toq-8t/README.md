@@ -1,11 +1,6 @@
 # TOQ 8T
 
-![TOQ 8T](../../images/TOQ%20-%20Grey.png)
-
-### Gallery
-
-<img src="../../images/TOQ%20-%20Grey.png" width="200" />
-<img src="../../images/TOQ%20-%20Black.png" width="200" />
+![TOQ 8T](../../images/TOQ%208T%20-%20Black%20Gold.png)
 
 > Eight circuits. One surface.
 

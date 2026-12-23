@@ -98,9 +98,9 @@ IMAGE_MAP = {
     "Zigbee mmWave Sensor (Ceiling Mounted)":   ["Zigbee mmWave Sensor (Ceiling Mounted)"],
 
     # TOQ Series
-    "TOQ 4T":       ["TOQ - Grey", "TOQ - Black", "TOQ Overview"],
+    "TOQ 4T":       ["TOQ 4T - Black Gold", "TOQ Overview"],
     "TOQ 4T+1S":    ["TOQ Fan Control with Socket - White"],
-    "TOQ 8T":       ["TOQ - Grey", "TOQ - Black"],
+    "TOQ 8T":       ["TOQ 8T - Black Gold"],
     "TOQ 10T":      ["TOQ 10 Button Panel - Black", "TOQ Overview"],
     "TOQ 8T+1F":    ["TOQ Dual Fan Control with Socket - Black Gold"],
     "TOQ 4T+2F":    ["TOQ Fan Light Control with Socket - Black Gold"],

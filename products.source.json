@@ -2,7 +2,7 @@
   "artifact": "products.json",
   "generator": "scripts/build-catalog.mjs",
   "records": 49,
-  "sha256": "acc4ec9a5896f71ecefc9c9553fa15d0831c2f9ee21ddf5301af7901e3cd33bf",
-  "commit": "750a252babaf0bfee1e586be353d555dfd581fe0",
-  "generatedAt": "2026-12-05"
+  "sha256": "b02ce4444e4e2bb95e18b4110b3ff00eab4f7eeb7859d73823f830f17733ed0e",
+  "commit": "fb9dab4e25ca3acfa252f9444c2a15047e2a7a0b",
+  "generatedAt": "2026-12-23"
 }

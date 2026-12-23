@@ -37,16 +37,14 @@
   "limitations": "For loads above 4A use external SSR or contactor.",
   "dependencies": "Zigbee coordinator or hub",
   "images": {
-    "hero": "../../images/TOQ - Grey.png",
+    "hero": "../../images/TOQ 4T - Black Gold.png",
     "all": [
-      "../../images/TOQ - Grey.png",
-      "../../images/TOQ - Black.png",
+      "../../images/TOQ 4T - Black Gold.png",
       "../../images/TOQ Overview.png"
     ],
-    "hero_url": "../../images/TOQ%20-%20Grey.png",
+    "hero_url": "../../images/TOQ%204T%20-%20Black%20Gold.png",
     "all_urls": [
-      "../../images/TOQ%20-%20Grey.png",
-      "../../images/TOQ%20-%20Black.png",
+      "../../images/TOQ%204T%20-%20Black%20Gold.png",
       "../../images/TOQ%20Overview.png"
     ]
   },

@@ -1,11 +1,10 @@
 # TOQ 4T
 
-![TOQ 4T](../../images/TOQ%20-%20Grey.png)
+![TOQ 4T](../../images/TOQ%204T%20-%20Black%20Gold.png)
 
 ### Gallery
 
-<img src="../../images/TOQ%20-%20Grey.png" width="200" />
-<img src="../../images/TOQ%20-%20Black.png" width="200" />
+<img src="../../images/TOQ%204T%20-%20Black%20Gold.png" width="200" />
 <img src="../../images/TOQ%20Overview.png" width="200" />
 
 > Four touches. Your whole room.
