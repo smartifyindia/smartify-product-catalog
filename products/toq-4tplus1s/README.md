@@ -1,6 +1,6 @@
 # TOQ 4T+1S
 
-![TOQ 4T+1S](../../images/TOQ%20Fan%20Control%20with%20Socket%20-%20White.png)
+![TOQ 4T+1S](../../images/TOQ%204T%20plus%201S%20-%20Black%20Gold.png)
 
 > Control your room. Charge your devices. One panel.
 

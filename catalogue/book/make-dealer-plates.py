@@ -22,12 +22,11 @@ ROOMS = os.path.join(HERE, 'assets', 'rooms')
 P = os.path.join(WT, 'catalogue', '.photos')
 FILES = {
   'tac': os.path.join(WT, 'images', 'TAC 6 Scene Switch - Grey.png'),
-  'toq': os.path.join(WT, 'images', 'TOQ - Black.png'),
   'if10': os.path.join(P, '38694583069.png'),
   'core': os.path.join(P, '38678840105.png'),
   'reach': os.path.join(P, '38668925286.png'),
 }
-msp.render = lambda key: msp.mp.trim(Image.open(FILES[key]))
+msp.render = lambda key: msp.mp.toq_front() if key == 'toq' else msp.mp.trim(Image.open(FILES[key]))
 
 
 def refill(im, box, grow=(7, 7, 10, 12)):

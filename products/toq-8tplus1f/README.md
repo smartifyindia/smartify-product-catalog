@@ -1,6 +1,6 @@
 # TOQ 8T+1F
 
-![TOQ 8T+1F](../../images/TOQ%20Dual%20Fan%20Control%20with%20Socket%20-%20Black%20Gold.png)
+![TOQ 8T+1F](../../images/TOQ%208T%20plus%201F%20-%20Black%20Gold.png)
 
 > Lights and fans. One elegant panel.
 

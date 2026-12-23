@@ -7,7 +7,8 @@ Sources: assets/rooms/src/<id>.jpg (generated rooms/textures, 1024 px). Output: 
 and <id>-half.jpg (800x900 single-page crop) where listed in HALF. The Interface and Core openers (dining,
 router-shelf) are generated with the product in them: make-scene-plates.py."""
 import os
-from PIL import Image, ImageFilter, ImageEnhance, ImageChops
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -71,7 +72,37 @@ def prod(path):
 
 
 TAC = lambda n: prod(os.path.join(IMG, f'TAC 6 Scene Switch - {n}.png'))
-TOQ = lambda: prod(os.path.join(IMG, 'TOQ - Black.png'))
+
+
+# Corners of the glass (edges extended to a point: top left, top right, bottom right, bottom left) in the
+# angled TOQ 4T photo, which is the only real one we have. The room walls face the camera, so the glass is
+# straightened from it.
+TOQ_PHOTO = os.path.join(IMG, 'TOQ 4T - Black Gold.png')
+TOQ_GLASS = [(231.9, 329.9), (811.9, 55.3), (777.4, 638.5), (283.8, 963.0)]
+
+
+def toq_front(side=900, rim=11, radius=34):
+    """The real TOQ 4T glass seen from the front, on its slim gold frame. The glass and icons are the photo's own pixels."""
+    inner = side - 2 * rim
+    rows, rhs = [], []
+    for (u, v), (x, y) in zip([(0, 0), (inner, 0), (inner, inner), (0, inner)], TOQ_GLASS):
+        rows += [[u, v, 1, 0, 0, 0, -u * x, -v * x], [0, 0, 0, u, v, 1, -u * y, -v * y]]
+        rhs += [x, y]
+    glass = Image.open(TOQ_PHOTO).convert('RGBA').transform(
+        (inner, inner), Image.PERSPECTIVE, tuple(np.linalg.solve(np.array(rows), np.array(rhs))), Image.BICUBIC)
+
+    def rounded(size, r):
+        m = Image.new('L', (size * 2, size * 2), 0)
+        ImageDraw.Draw(m).rounded_rectangle((0, 0, size * 2 - 1, size * 2 - 1), r * 2, fill=255)
+        return m.resize((size, size), Image.LANCZOS)
+
+    out = Image.new('RGBA', (side, side), (201, 168, 98, 0))
+    out.putalpha(rounded(side, radius + rim))
+    out.paste(glass.convert('RGB'), (rim, rim), rounded(inner, radius))
+    return out
+
+
+TOQ = toq_front
 
 
 def PHOTO(sku):

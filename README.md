@@ -57,15 +57,15 @@ Large-format Zigbee touch panels with capacitive buttons, premium finishes, and 
 
 | | Product | Buttons | Fan | Socket |
 |---|---|---|---|---|
-| <img src="images/TOQ%20-%20Grey.png" width="70" /> | [TOQ 4T](products/toq-4t/README.md) | 4 | — | — |
-| <img src="images/TOQ%20Fan%20Control%20with%20Socket%20-%20White.png" width="70" /> | [TOQ 4T+1S](products/toq-4tplus1s/README.md) | 4 | — | 1 |
-| <img src="images/TOQ%20Fan%20Light%20Control%20with%20Socket%20-%20Black%20Gold.png" width="70" /> | [TOQ 4T+2F](products/toq-4tplus2f/README.md) | 4 | 2 | — |
-| <img src="images/TOQ%20Fan%20Light%20Control%20with%20Socket%20-%20Black%20Gold.png" width="70" /> | [TOQ 4T+2F+1S](products/toq-4tplus2fplus1s/README.md) | 4 | 2 | 1 |
-| <img src="images/TOQ%20-%20Black.png" width="70" /> | [TOQ 8T](products/toq-8t/README.md) | 8 | — | — |
-| <img src="images/TOQ%20Dual%20Fan%20Control%20with%20Socket%20-%20Black%20Gold.png" width="70" /> | [TOQ 8T+1F](products/toq-8tplus1f/README.md) | 8 | 1 | — |
-| <img src="images/TOQ%20Fan%20Control%20with%20Socket%20-%20White.png" width="70" /> | [TOQ 8T+1S](products/toq-8tplus1s/README.md) | 8 | — | 1 |
+| <img src="images/TOQ%204T%20-%20Black%20Gold.png" width="70" /> | [TOQ 4T](products/toq-4t/README.md) | 4 | — | — |
+| <img src="images/TOQ%204T%20plus%201S%20-%20Black%20Gold.png" width="70" /> | [TOQ 4T+1S](products/toq-4tplus1s/README.md) | 4 | — | 1 |
+| <img src="images/TOQ%204T%20plus%202F%20-%20Black%20Gold.png" width="70" /> | [TOQ 4T+2F](products/toq-4tplus2f/README.md) | 4 | 2 | — |
+| <img src="images/TOQ%204T%20plus%202F%20plus%201S%20-%20Black%20Gold.png" width="70" /> | [TOQ 4T+2F+1S](products/toq-4tplus2fplus1s/README.md) | 4 | 2 | 1 |
+| <img src="images/TOQ%208T%20-%20Black%20Gold.png" width="70" /> | [TOQ 8T](products/toq-8t/README.md) | 8 | — | — |
+| <img src="images/TOQ%208T%20plus%201F%20-%20Black%20Gold.png" width="70" /> | [TOQ 8T+1F](products/toq-8tplus1f/README.md) | 8 | 1 | — |
+| <img src="images/TOQ%208T%20plus%201S%20-%20Black%20Gold.png" width="70" /> | [TOQ 8T+1S](products/toq-8tplus1s/README.md) | 8 | — | 1 |
 | <img src="images/TOQ%2010%20Button%20Panel%20-%20Black.png" width="70" /> | [TOQ 10T](products/toq-10t/README.md) | 10 | — | — |
-| <img src="images/TOQ%2010%20Button%20Panel%20-%20Black.png" width="70" /> | [TOQ 10T+3S](products/toq-10tplus2s/README.md) | 10 | — | 3 |
+| <img src="images/TOQ%2010T%20plus%203S%20-%20Black%20Gold.png" width="70" /> | [TOQ 10T+3S](products/toq-10tplus2s/README.md) | 10 | — | 3 |
 
 ---
 

@@ -1,6 +1,6 @@
 # TOQ 4T+2F
 
-![TOQ 4T+2F](../../images/TOQ%20Fan%20Light%20Control%20with%20Socket%20-%20Black%20Gold.png)
+![TOQ 4T+2F](../../images/TOQ%204T%20plus%202F%20-%20Black%20Gold.png)
 
 > Four circuits, two fans. One surface.
 
